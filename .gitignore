@@ -1,0 +1,51 @@
+# =========================
+# OS & Editor files
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# Python & Environments
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Jupyter Notebooks
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# Secrets & Local Configs
+# =========================
+.env
+.env.*
+*.pem
+*.key
+
+# =========================
+# Large Data & Temp Artifacts (task.md rule: do not commit heavy binary snapshots)
+# =========================
+data/raw/
+data/interim/
+data/PROCESSED/hourly/
+data/**/*.parquet
+*.parquet.tmp
+*.csv.tmp
+*.json.tmp
+*.tmp
+models/*.pkl
+models/*.joblib

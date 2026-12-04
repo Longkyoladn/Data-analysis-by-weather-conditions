@@ -1,0 +1,64 @@
+city_id,display_name,province_name,latitude,longitude,elevation,region,geojson_name
+an_giang,Long Xuyên,An Giang,10.5,105.5,0.0,Đồng bằng sông Cửu Long,An Giang
+ba_ria_vung_tau,Vũng Tàu,Bà Rịa - Vũng Tàu,10.25,107.0,0.0,Đông Nam Bộ,Ba Ria - Vung Tau
+bac_giang,Bắc Giang,Bắc Giang,21.25,106.25,4.0,Đông Bắc Bộ,Bac Giang
+bac_kan,Bắc Kạn,Bắc Kạn,22.25,105.75,683.0,Đông Bắc Bộ,Bac Kan
+bac_lieu,Bạc Liêu,Bạc Liêu,9.25,105.75,2.0,Đồng bằng sông Cửu Long,Bac Lieu
+bac_ninh,Bắc Ninh,Bắc Ninh,21.25,106.0,8.0,Đồng bằng sông Hồng,Bac Ninh
+ben_tre,Bến Tre,Bến Tre,10.25,106.5,3.0,Đồng bằng sông Cửu Long,Ben Tre
+binh_dinh,Quy Nhơn,Bình Định,13.75,109.25,0.0,Duyên hải Nam Trung Bộ,Binh Dinh
+binh_duong,Thủ Dầu Một,Bình Dương,11.0,106.75,8.0,Đông Nam Bộ,Binh Duong
+binh_phuoc,Đồng Xoài,Bình Phước,11.5,107.0,162.0,Đông Nam Bộ,Binh Phuoc
+binh_thuan,Phan Thiết,Bình Thuận,11.0,108.0,34.0,Duyên hải Nam Trung Bộ,Binh Thuan
+ca_mau,Cà Mau,Cà Mau,9.25,105.25,1.0,Đồng bằng sông Cửu Long,Ca Mau
+can_tho,Cần Thơ,Cần Thơ,10.0,105.75,5.0,Đồng bằng sông Cửu Long,Can Tho city
+cao_bang,Cao Bằng,Cao Bằng,22.75,106.25,550.0,Đông Bắc Bộ,Cao Bang
+da_nang,Đà Nẵng,Đà Nẵng,16.0,108.25,1.0,Duyên hải Nam Trung Bộ,Da Nang city
+dak_lak,Buôn Ma Thuột,Đắk Lắk,12.75,108.0,375.0,Tây Nguyên,Dak Lak
+dak_nong,Gia Nghĩa,Đắk Nông,12.0,107.75,643.0,Tây Nguyên,Dak Nong
+dien_bien,Điện Biên Phủ,Điện Biên,21.5,103.0,605.0,Tây Bắc Bộ,Dien Bien
+dong_nai,Biên Hòa,Đồng Nai,11.0,106.75,8.0,Đông Nam Bộ,Dong Nai
+dong_thap,Cao Lãnh,Đồng Tháp,10.5,105.75,2.0,Đồng bằng sông Cửu Long,Dong Thap
+gia_lai,Pleiku,Gia Lai,14.0,108.0,754.0,Tây Nguyên,Gia Lai
+ha_giang,Hà Giang,Hà Giang,22.75,105.0,95.0,Đông Bắc Bộ,Ha Giang
+ha_nam,Phủ Lý,Hà Nam,20.5,106.0,5.0,Đồng bằng sông Hồng,Ha Nam
+ha_noi,Hà Nội,Hà Nội,21.0,105.75,13.0,Đồng bằng sông Hồng,Ha Noi city
+ha_tinh,Hà Tĩnh,Hà Tĩnh,18.25,106.0,7.0,Bắc Trung Bộ,Ha Tinh
+hai_duong,Hải Dương,Hải Dương,21.0,106.25,2.0,Đồng bằng sông Hồng,Hai Duong
+hai_phong,Hải Phòng,Hải Phòng,20.75,106.75,3.0,Đồng bằng sông Hồng,Hai Phong city
+hau_giang,Vị Thanh,Hậu Giang,9.75,105.5,1.0,Đồng bằng sông Cửu Long,Hau Giang
+hoa_binh,Hòa Bình,Hòa Bình,20.75,105.25,143.0,Tây Bắc Bộ,Hoa Binh
+hung_yen,Hưng Yên,Hưng Yên,20.75,106.0,4.0,Đồng bằng sông Hồng,Hung Yen
+khanh_hoa,Nha Trang,Khánh Hòa,12.25,109.25,0.0,Duyên hải Nam Trung Bộ,Khanh Hoa
+kien_giang,Rạch Giá,Kiên Giang,10.0,105.0,0.0,Đồng bằng sông Cửu Long,Kien Giang
+kon_tum,Kon Tum,Kon Tum,14.25,108.0,854.0,Tây Nguyên,Kon Tum
+lai_chau,Lai Châu,Lai Châu,22.5,103.5,1311.0,Tây Bắc Bộ,Lai Chau
+lam_dong,Đà Lạt,Lâm Đồng,12.0,108.5,1568.0,Tây Nguyên,Lam Dong
+lang_son,Lạng Sơn,Lạng Sơn,21.75,106.75,342.0,Đông Bắc Bộ,Lang Son
+lao_cai,Lào Cai,Lào Cai,22.5,104.0,338.0,Tây Bắc Bộ,Lao Cai
+long_an,Tân An,Long An,10.5,106.5,2.0,Đồng bằng sông Cửu Long,Long An
+nam_dinh,Nam Định,Nam Định,20.5,106.25,3.0,Đồng bằng sông Hồng,Nam Dinh
+nghe_an,Vinh,Nghệ An,18.75,105.75,0.0,Bắc Trung Bộ,Nghe An
+ninh_binh,Ninh Bình,Ninh Bình,20.25,106.0,8.0,Đồng bằng sông Hồng,Ninh Binh
+ninh_thuan,Phan Rang - Tháp Chàm,Ninh Thuận,11.5,109.0,10.0,Duyên hải Nam Trung Bộ,Ninh Thuan
+phu_tho,Việt Trì,Phú Thọ,21.25,105.5,14.0,Đông Bắc Bộ,Phu Tho
+phu_yen,Tuy Hòa,Phú Yên,13.0,109.25,9.0,Duyên hải Nam Trung Bộ,Phu Yen
+quang_binh,Đồng Hới,Quảng Bình,17.5,106.5,32.0,Bắc Trung Bộ,Quang Binh
+quang_nam,Tam Kỳ,Quảng Nam,15.5,108.5,33.0,Duyên hải Nam Trung Bộ,Quang Nam
+quang_ngai,Quảng Ngãi,Quảng Ngãi,15.0,108.75,108.0,Duyên hải Nam Trung Bộ,Quang Ngai
+quang_ninh,Hạ Long,Quảng Ninh,21.0,107.0,0.0,Đông Bắc Bộ,Quang Ninh
+quang_tri,Đông Hà,Quảng Trị,16.75,107.0,36.0,Bắc Trung Bộ,Quang Tri
+soc_trang,Sóc Trăng,Sóc Trăng,9.5,106.0,2.0,Đồng bằng sông Cửu Long,Soc Trang
+son_la,Sơn La,Sơn La,21.25,104.0,658.0,Tây Bắc Bộ,Son La
+tay_ninh,Tây Ninh,Tây Ninh,11.25,106.0,6.0,Đông Nam Bộ,Tay Ninh
+thai_binh,Thái Bình,Thái Bình,20.5,106.25,3.0,Đồng bằng sông Hồng,Thai Binh
+thai_nguyen,Thái Nguyên,Thái Nguyên,21.5,105.75,52.0,Đông Bắc Bộ,Thai Nguyen
+thanh_hoa,Thanh Hóa,Thanh Hóa,19.75,105.75,3.0,Bắc Trung Bộ,Thanh Hoa
+thua_thien_hue,Huế,Thừa Thiên Huế,16.5,107.5,2.0,Bắc Trung Bộ,Thua Thien - Hue
+tien_giang,Mỹ Tho,Tiền Giang,10.25,106.25,0.0,Đồng bằng sông Cửu Long,Tien Giang
+tp_hcm,TP. Hồ Chí Minh,TP. Hồ Chí Minh,10.75,106.75,4.0,Đông Nam Bộ,Ho Chi Minh city
+tra_vinh,Trà Vinh,Trà Vinh,10.0,106.25,2.0,Đồng bằng sông Cửu Long,Tra Vinh
+tuyen_quang,Tuyên Quang,Tuyên Quang,21.75,105.25,83.0,Đông Bắc Bộ,Tuyen Quang
+vinh_long,Vĩnh Long,Vĩnh Long,10.25,106.0,6.0,Đồng bằng sông Cửu Long,Vinh Long
+vinh_phuc,Vĩnh Yên,Vĩnh Phúc,21.25,105.5,14.0,Đồng bằng sông Hồng,Vinh Phuc
+yen_bai,Yên Bái,Yên Bái,21.75,105.0,61.0,Tây Bắc Bộ,Yen Bai

@@ -1,0 +1,136 @@
+{
+  "dataset_version": "era5_hourly_vietnam_63_locations_2010_2024_v1",
+  "source_schema": {
+    "file_count": 15,
+    "column_count": 82,
+    "files": [
+      {
+        "file": "era5_hourly_2010.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2011.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2012.parquet",
+        "rows": 553392,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2013.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2014.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2015.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2016.parquet",
+        "rows": 553392,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2017.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2018.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2019.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2020.parquet",
+        "rows": 553392,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2021.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2022.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2023.parquet",
+        "rows": 551880,
+        "columns": 82
+      },
+      {
+        "file": "era5_hourly_2024.parquet",
+        "rows": 553392,
+        "columns": 82
+      }
+    ],
+    "dataset_version": "era5_hourly_vietnam_63_locations_2010_2024_v1",
+    "total_rows": 8284248
+  },
+  "hourly_audit": {
+    "total_rows": 8284248,
+    "location_count": 63,
+    "missing_locations": [],
+    "unexpected_locations": [],
+    "duplicate_location_timestamp": 0,
+    "missing_by_column": {},
+    "timestamp_utc_min": "2010-01-01 00:00:00+00:00",
+    "timestamp_utc_max": "2024-12-31 23:00:00+00:00",
+    "anomalies": {
+      "rh_gt_100_count": 1645,
+      "rh_lt_0_count": 0,
+      "rh_max": 101.6869125366211,
+      "rh_min": 12.031185150146484,
+      "precip_lt_0_count": 0,
+      "precip_trace_drizzle_0_to_01mm_count": 2820441,
+      "precip_measurable_ge_01mm_count": 2182239,
+      "wind_lt_0_count": 0,
+      "cloud_lt_0_or_gt_1_count": 0,
+      "wind_dir_out_of_range_count": 0,
+      "negative_zero_counts": {
+        "total_precipitation_mm": 0,
+        "wind_direction_10m_deg": 0,
+        "total_cloud_cover_fraction": 0
+      }
+    }
+  },
+  "cleaning_log": {
+    "timezone_converted_to": "Asia/Ho_Chi_Minh",
+    "date_range": [
+      "2010-01-01",
+      "2024-12-31"
+    ],
+    "rows_dropped_outside_range_spillover": 441,
+    "rows_after_date_filter": 8283807,
+    "first_day_hours_per_city_due_to_utc_offset": 17,
+    "rh_clipped_above_100": 1645,
+    "rh_clipped_below_0": 0,
+    "outliers_removed_by_iqr": 0,
+    "outlier_policy": "Preserved all natural meteorological extremes; inspected by province & season in 01_data_quality.ipynb"
+  },
+  "daily_contract_validation": {
+    "status": "PASSED",
+    "rows": 345177,
+    "cities": 63,
+    "date_min": "2010-01-01",
+    "date_max": "2024-12-31",
+    "duplicate_keys": 0,
+    "all_invariants_verified": true
+  }
+}
