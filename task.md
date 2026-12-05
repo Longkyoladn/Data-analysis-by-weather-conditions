@@ -8,7 +8,7 @@
 - Nhân sự: 5 thành viên, ký hiệu `TV1` đến `TV5` cho tới khi gán tên chính thức.
 - Nguồn dữ liệu chính: Open-Meteo Historical Weather API, sử dụng mô hình ERA5 cố định.
 - Phạm vi thời gian: `2010-01-01` đến `2024-12-31`.
-- Phạm vi địa lý: 18 thành phố đại diện các vùng của Việt Nam.
+- Phạm vi địa lý: 64 tỉnh thành việt nam 
 - Sản phẩm cuối: mã nguồn, dataset tái lập, notebook, mô hình phân cụm, mô hình dự đoán mưa, dashboard Streamlit, báo cáo và slide.
 
 ## 2. Mục tiêu và phạm vi
@@ -141,7 +141,7 @@ File `configs/locations.csv` do TV1 sở hữu:
 | `elevation` | float | Độ cao mét, cho phép thiếu nếu nguồn không có |
 | `region` | string | Chỉ dùng để diễn giải, không dùng làm feature phân cụm |
 
-Danh sách đề xuất gồm Điện Biên Phủ, Sơn La, Hà Giang, Lạng Sơn, Hà Nội, Hải Phòng, Vinh, Huế, Đà Nẵng, Quy Nhơn, Nha Trang, Pleiku, Buôn Ma Thuột, Đà Lạt, TP.HCM, Vũng Tàu, Cần Thơ và Cà Mau.
+Danh sách đề xuất bao gồm tất cả 64 tỉnh thành cũ của việt nam 
 
 ### 5.2. Dataset thời tiết đã xử lý
 
