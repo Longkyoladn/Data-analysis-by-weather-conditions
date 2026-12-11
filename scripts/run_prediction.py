@@ -434,7 +434,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--dataset-path",
         type=Path,
         default=DEFAULT_PREDICTION_DATASET_PATH,
-        help="Path to daily_prediction_dataset.parquet.",
+        help=(
+            "TV2 input Parquet; defaults to "
+            "<repo>/data/processed/tv4_prediction/daily_prediction_dataset.parquet. "
+            "Use this option when preprocessing used a custom --output-dir."
+        ),
     )
     parser.add_argument(
         "--locations-path",

@@ -6,6 +6,7 @@ import hashlib
 import json
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import date, datetime, timedelta
+from functools import partial
 from itertools import permutations
 from threading import Barrier, Event
 from unittest.mock import Mock
@@ -51,7 +52,7 @@ def _daily(start, end, cities=CITIES, *, extended=True):
                 "hours_in_day": 24,
                 "month": day.month,
                 "quarter": stamp.quarter,
-                "day_of_year": stamp.dayofyear,
+                "day_of_year": stamp.day_of_year,
                 "temperature_mean": temp,
                 "temperature_min": temp - 2,
                 "temperature_max": temp + 3,
@@ -1063,7 +1064,7 @@ def test_sel_09_authorized_window_reaches_evaluator_and_splits(holdout_files):
     for start in (TEST_START, shifted_start):
         _, registry, args = holdout_files(f"window_{start.isoformat()}")
         args["loader_fn"].return_value = frame.copy(deep=True)
-        evaluator = Mock(wraps=evaluate_holdout_snapshot)
+        evaluator = Mock(wraps=partial(evaluate_holdout_snapshot, expected_cities=set(CITIES)))
         args["evaluator_fn"] = evaluator
         result = run_holdout_evaluation(**args, test_start_date=start)
         args["loader_fn"].assert_called_once_with(
@@ -1102,6 +1103,67 @@ def test_sel_09_authorized_window_reaches_evaluator_and_splits(holdout_files):
         assert _file_state(root) == before
         args["loader_fn"].assert_not_called()
         args["evaluator_fn"].assert_not_called()
+
+
+@pytest.mark.stage_select
+@pytest.mark.parametrize("defect", ["missing", "unexpected"])
+def test_holdout_default_evaluator_rejects_noncanonical_cohort(holdout_files, defect):
+    """Synthetic input must not be sealed COMPLETED with a missing/replaced province."""
+    from src.prediction.artifacts import run_holdout_evaluation
+    from src.prediction.config import EXPECTED_CITY_COUNT, load_expected_cities
+
+    cities = sorted(load_expected_cities())
+    assert len(cities) == EXPECTED_CITY_COUNT == 63
+    broken = cities[:-1] if defect == "missing" else [*cities[:-1], "not_a_canonical_province"]
+    _, registry, args = holdout_files(f"cohort_{defect}")
+    args["loader_fn"].return_value = _daily(HISTORY_START, TEST_END, cities=broken)
+    args["evaluator_fn"] = None  # Exercise the official default, with only the loader replaced.
+    with pytest.raises(ValueError, match="missing_cities"):
+        run_holdout_evaluation(**args)
+    receipt = _read_json(_receipt_path(registry, args["lock_path"]))
+    assert receipt["status"] == "FAILED"
+    assert receipt["published_output_dir"] is None
+    assert not (args["output_dir"] / "metrics.json").exists()
+    assert not (args["output_dir"] / "test_predictions.parquet").exists()
+
+
+@pytest.mark.stage_select
+def test_holdout_default_evaluator_accepts_canonical_synthetic_cohort(holdout_files):
+    from src.prediction.artifacts import run_holdout_evaluation
+    from src.prediction.config import load_expected_cities
+    import pandas as pd
+
+    cities = sorted(load_expected_cities())
+    _, registry, args = holdout_files("canonical_cohort")
+    args["loader_fn"].return_value = _daily(HISTORY_START, TEST_END, cities=cities)
+    args["evaluator_fn"] = None
+    result = run_holdout_evaluation(**args)
+    assert result["status"] == "COMPLETED"
+    assert result["metrics"]["n_samples_test"] == (TEST_END - TEST_START).days * len(cities)
+    by_city = pd.read_csv(args["output_dir"] / "metrics_by_city.csv")
+    assert set(by_city["city_id"]) == set(cities)
+    assert _read_json(_receipt_path(registry, args["lock_path"]))["status"] == "COMPLETED"
+
+
+@pytest.mark.stage_data
+def test_preprocessing_prediction_default_paths_agree_outside_repo_cwd(tmp_path, monkeypatch):
+    from scripts.run_prediction import build_parser, DEFAULT_DEV_OUTPUT_DIR
+    from src.prediction import config
+    from src.preprocessing.config import PreprocessConfig
+
+    monkeypatch.chdir(tmp_path)
+    producer_output = PreprocessConfig().output_dir
+    expected_input = producer_output / "tv4_prediction" / "daily_prediction_dataset.parquet"
+    assert config.DEFAULT_PROCESSED_DIR == producer_output
+    assert config.DEFAULT_PREDICTION_DATASET_PATH == expected_input
+    parser = build_parser()
+    assert parser.parse_args(["--stage", "dev"]).dataset_path == expected_input
+    assert parser.parse_args(["--stage", "evaluate-test"]).dataset_path == expected_input
+    custom_path = tmp_path / "custom" / "daily_prediction_dataset.parquet"
+    assert parser.parse_args(["--stage", "dev", "--dataset-path", str(custom_path)]).dataset_path == custom_path
+    assert config.DEFAULT_OUTPUT_DIR == config.REPO_ROOT.parent / "_work_data" / "models" / "prediction"
+    assert DEFAULT_DEV_OUTPUT_DIR == config.DEFAULT_OUTPUT_DIR.parent / "prediction_dev"
+    assert config.DEFAULT_HOLDOUT_RECEIPT_REGISTRY_DIR == config.REPO_ROOT.parent / "_work_data" / "holdout_receipt_registry"
 
 
 @pytest.mark.stage_artifact

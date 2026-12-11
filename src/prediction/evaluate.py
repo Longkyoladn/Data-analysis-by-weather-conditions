@@ -922,6 +922,8 @@ def evaluate_holdout_snapshot(
     auth_ctx: dict[str, Any],
     df_holdout: pd.DataFrame,
     output_dir: Path,
+    *,
+    expected_cities: set[str] | None = None,
 ) -> dict[str, Any]:
     """Evaluate a locked model and frozen baselines on an authorized holdout snapshot.
 
@@ -929,8 +931,12 @@ def evaluate_holdout_snapshot(
     into assign_strict_splits(..., stage='test'), never refits baselines or models, and
     atomically writes official breakdown CSVs, predictions Parquet, inference last-day
     features Parquet, and metrics.json inside output_dir.
+
+    The default cohort is the canonical locations.csv, never the cities inferred
+    from the snapshot. expected_cities is injectable for small synthetic tests.
     """
     from src.prediction.artifacts import predict_rain
+    from src.prediction.config import load_expected_cities
     from src.prediction.data_loader import normalize_obs_date_column, validate_input_continuity
     from src.prediction.features import build_prediction_features
     from src.prediction.labeling import build_strict_next_day_label
@@ -1002,7 +1008,7 @@ def evaluate_holdout_snapshot(
     df_norm = normalize_obs_date_column(df_holdout)
     validate_input_continuity(
         df_norm,
-        expected_cities=None,
+        expected_cities=load_expected_cities() if expected_cities is None else expected_cities,
         expected_start_date=history_start,
         expected_end_date=test_end,
         strict=True,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -13,7 +15,7 @@ from src.preprocessing.aggregator import (
     compute_meteorological_wind_direction,
 )
 from src.preprocessing.cleaner import clean_hourly_dataframe
-from src.preprocessing.config import DAILY_CONTRACT_COLUMNS
+from src.preprocessing.config import DAILY_CONTRACT_COLUMNS, PreprocessConfig
 from src.preprocessing.validator import validate_daily_contract
 
 
@@ -180,3 +182,158 @@ def test_tv3_excludes_geo_and_tv4_no_cross_city_leakage():
         sub = pred[pred["city_id"] == cid].sort_values("date")
         assert pd.isna(sub.iloc[-1]["rain_tomorrow"])
         assert int(sub.iloc[0]["rain_tomorrow"]) == 1
+
+
+def _mock_pipeline_inputs(monkeypatch, frame, locations):
+    from src.preprocessing import pipeline
+
+    monkeypatch.setattr(pipeline, "load_locations", Mock(return_value=locations))
+    monkeypatch.setattr(
+        pipeline, "load_hourly_dataset",
+        Mock(return_value=(frame, {"dataset_version": "test_v1"})),
+    )
+    return pipeline
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["duplicate", "null_rain", "null_temperature", "null_timestamp", "null_location", "null_version"],
+)
+def test_pipeline_rejects_invalid_hourly_before_aggregation_or_export(monkeypatch, tmp_path, defect):
+    frame = _sample_hourly()
+    if defect == "duplicate":
+        frame = pd.concat([frame, frame.iloc[[2]]], ignore_index=True)
+    else:
+        column = {
+            "null_rain": "total_precipitation_mm",
+            "null_temperature": "temperature_2m_c",
+            "null_timestamp": "timestamp_utc",
+            "null_location": "location_id",
+            "null_version": "dataset_version",
+        }[defect]
+        frame.loc[0, column] = None
+    pipeline = _mock_pipeline_inputs(monkeypatch, frame, _sample_locations())
+    aggregate = Mock()
+    export = Mock()
+    monkeypatch.setattr(pipeline, "aggregate_to_daily", aggregate)
+    monkeypatch.setattr(pipeline, "export_all_outputs", export)
+
+    with pytest.raises(ValueError, match="Duplicate|Null values in required hourly"):
+        pipeline.run_preprocessing_pipeline(PreprocessConfig(output_dir=tmp_path / "out"))
+    aggregate.assert_not_called()
+    export.assert_not_called()
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.fixture(scope="module")
+def official_hourly():
+    """One synthetic city covering all source UTC hours, including 2025 spillover."""
+    timestamps = pd.date_range("2010-01-01", "2024-12-31 23:00", freq="h", tz="UTC")
+    template = _sample_hourly().iloc[1].to_dict()
+    frame = pd.DataFrame(template, index=range(len(timestamps)))
+    frame["timestamp_utc"] = timestamps
+    frame["cin_j_kg"] = np.nan  # Optional physical missingness must remain acceptable.
+    return frame
+
+
+@pytest.mark.parametrize("defect", ["hour", "day", "year", "first_year", "last_year", "first_hour", "last_hour", "off_grid"])
+def test_pipeline_rejects_incomplete_hourly_calendar(monkeypatch, tmp_path, official_hourly, defect):
+    timestamps = official_hourly["timestamp_utc"]
+    if defect == "off_grid":
+        frame = official_hourly.copy()
+        index = frame.index[len(frame) // 2]
+        frame.loc[index, "timestamp_utc"] += pd.Timedelta(minutes=30)
+    else:
+        if defect == "hour":
+            missing = timestamps.eq(pd.Timestamp("2020-06-15 10:00", tz="UTC"))
+        elif defect == "day":
+            missing = timestamps.dt.tz_convert("Asia/Ho_Chi_Minh").dt.date == pd.Timestamp("2020-06-15").date()
+        elif defect in ("year", "first_year", "last_year"):
+            year = {"year": 2015, "first_year": 2010, "last_year": 2024}[defect]
+            missing = timestamps.dt.year == year
+        else:
+            stamp = "2010-01-01 00:00" if defect == "first_hour" else "2024-12-31 16:00"
+            missing = timestamps.eq(pd.Timestamp(stamp, tz="UTC"))
+        frame = official_hourly.loc[~missing]
+    pipeline = _mock_pipeline_inputs(monkeypatch, frame, _sample_locations().iloc[[0]])
+    export = Mock()
+    monkeypatch.setattr(pipeline, "export_all_outputs", export)
+
+    with pytest.raises(ValueError, match="Hourly calendar coverage"):
+        pipeline.run_preprocessing_pipeline(PreprocessConfig(output_dir=tmp_path / "out"))
+    export.assert_not_called()
+    assert not (tmp_path / "out").exists()
+
+
+def test_pipeline_accepts_documented_boundary_and_exports_readable_tv4(
+    monkeypatch, tmp_path, official_hourly,
+):
+    from src.prediction.config import TV2_PREDICTION_DATASET_COLUMNS
+    from src.prediction.data_loader import load_daily_prediction_dataset
+
+    pipeline = _mock_pipeline_inputs(monkeypatch, official_hourly, _sample_locations().iloc[[0]])
+    result = pipeline.run_preprocessing_pipeline(
+        PreprocessConfig(output_dir=tmp_path, build_tv3=False),
+    )
+    report = result["quality_report"]
+    assert report["hourly_coverage"]["status"] == "PASSED"
+    assert report["hourly_audit"]["missing_by_column"]["cin_j_kg"] == len(official_hourly)
+    assert report["cleaning_log"]["rows_dropped_outside_range_spillover"] == 7
+    assert report["daily_contract_validation"]["status"] == "PASSED"
+
+    path = tmp_path / "tv4_prediction" / "daily_prediction_dataset.parquet"
+    produced = pd.read_parquet(path)
+    assert tuple(produced.columns) == TV2_PREDICTION_DATASET_COLUMNS
+    assert len(produced) == len(pd.date_range("2010-01-01", "2024-12-31"))
+    assert produced.iloc[0]["hours_in_day"] == 17
+    assert produced.iloc[1:]["hours_in_day"].eq(24).all()
+    assert str(produced.iloc[-1]["date"]) == "2024-12-31"
+    assert pd.isna(produced.iloc[-1]["rain_tomorrow"])
+    # Dev loader reads only <= 2023, never evaluating the real holdout.
+    consumed = load_daily_prediction_dataset(path, "test_v1")
+    assert str(consumed["obs_date"].max()) == "2023-12-31"
+
+
+def test_daily_contract_can_require_complete_official_calendar():
+    clean, _ = clean_hourly_dataframe(_sample_hourly())
+    daily, _ = aggregate_to_daily(clean, _sample_locations())
+    # Existing generic helper remains usable for small fixtures.
+    assert validate_daily_contract(daily, "test_v1", 2)["status"] == "PASSED"
+    with pytest.raises(ValueError, match="daily calendar coverage"):
+        validate_daily_contract(
+            daily, "test_v1", 2,
+            expected_start_date="2010-01-01", expected_end_date="2024-12-31",
+            expected_city_ids=set(_sample_locations()["city_id"]),
+        )
+
+
+def test_daily_contract_rejects_one_city_gap_even_when_global_dates_are_complete():
+    clean, _ = clean_hourly_dataframe(_sample_hourly())
+    daily, _ = aggregate_to_daily(clean, _sample_locations())
+    full = pd.concat([daily.assign(date=day.date()) for day in pd.date_range("2020-01-01", "2020-01-03")])
+    gap = full.loc[~((full["city_id"] == "ha_noi") & (full["date"] == pd.Timestamp("2020-01-02").date()))]
+    with pytest.raises(ValueError, match="ha_noi: daily calendar coverage"):
+        validate_daily_contract(
+            gap, "test_v1", 2,
+            expected_start_date="2020-01-01", expected_end_date="2020-01-03",
+        )
+
+
+def test_tv4_labels_do_not_jump_over_missing_calendar_day():
+    clean, _ = clean_hourly_dataframe(_sample_hourly())
+    _, extended = aggregate_to_daily(clean, _sample_locations())
+    consecutive = pd.concat([
+        extended.assign(date=day.date(), precipitation_sum=float(day.day))
+        for day in pd.date_range("2024-12-28", "2024-12-31")
+    ], ignore_index=True)
+    gap = consecutive.loc[
+        ~((consecutive["city_id"] == "ha_noi") & (consecutive["date"] == pd.Timestamp("2024-12-29").date()))
+    ]
+    prediction = build_tv4_prediction_datasets(gap)["daily_prediction_dataset"].set_index(["city_id", "date"])
+    before_gap = prediction.loc[("ha_noi", pd.Timestamp("2024-12-28").date())]
+    assert pd.isna(before_gap["rain_tomorrow"])
+    assert pd.isna(before_gap["rain_tomorrow_precip_mm"])
+    assert prediction.loc[("da_nang", pd.Timestamp("2024-12-28").date()), "rain_tomorrow_precip_mm"] == 29.0
+    assert prediction.loc[("ha_noi", pd.Timestamp("2024-12-30").date()), "rain_tomorrow_precip_mm"] == 31.0
+    with pytest.raises(ValueError, match="Duplicate"):
+        build_tv4_prediction_datasets(pd.concat([consecutive, consecutive.iloc[[0]]]))

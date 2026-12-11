@@ -8,10 +8,14 @@ from src.preprocessing.aggregator import (
     build_tv4_prediction_datasets,
 )
 from src.preprocessing.cleaner import clean_hourly_dataframe
-from src.preprocessing.config import PreprocessConfig
+from src.preprocessing.config import DATE_END, DATE_START, PreprocessConfig
 from src.preprocessing.exporter import export_all_outputs
 from src.preprocessing.loader import load_hourly_dataset, load_locations
-from src.preprocessing.validator import audit_hourly_dataframe, validate_daily_contract
+from src.preprocessing.validator import (
+    validate_daily_contract,
+    validate_hourly_coverage,
+    validate_hourly_integrity,
+)
 
 
 def run_preprocessing_pipeline(config: PreprocessConfig | None = None) -> dict:
@@ -22,12 +26,13 @@ def run_preprocessing_pipeline(config: PreprocessConfig | None = None) -> dict:
     df_hourly, schema_info = load_hourly_dataset(cfg.hourly_dir)
     dataset_version = schema_info["dataset_version"]
 
-    hourly_audit = audit_hourly_dataframe(df_hourly, locations)
+    hourly_audit = validate_hourly_integrity(df_hourly, locations)
     df_clean, cleaning_log = clean_hourly_dataframe(df_hourly)
 
     # Free raw hourly reference before aggregation
     del df_hourly
 
+    hourly_coverage = validate_hourly_coverage(df_clean, locations)
     df_daily_contract, df_daily_extended = aggregate_to_daily(
         df_clean,
         locations,
@@ -39,6 +44,9 @@ def run_preprocessing_pipeline(config: PreprocessConfig | None = None) -> dict:
         df_daily_contract,
         expected_dataset_version=dataset_version,
         expected_cities=len(locations),
+        expected_start_date=DATE_START,
+        expected_end_date=DATE_END,
+        expected_city_ids=set(locations["city_id"]),
     )
 
     tv3_outputs = (
@@ -63,6 +71,7 @@ def run_preprocessing_pipeline(config: PreprocessConfig | None = None) -> dict:
         "dataset_version": dataset_version,
         "source_schema": schema_info,
         "hourly_audit": hourly_audit,
+        "hourly_coverage": hourly_coverage,
         "cleaning_log": cleaning_log,
         "daily_contract_validation": contract_validation,
     }

@@ -29,6 +29,7 @@ Quá trình kiểm định được tự động hóa trong `src/preprocessing/v
 1. **Tính đầy đủ & trùng lặp (`Completeness & Uniqueness`):**
    - Tổng số bản ghi đầu vào: **8.284.248 dòng** (= 63 địa điểm × 11 năm thường × 8.760 giờ + 63 địa điểm × 4 năm nhuận × 8.784 giờ).
    - Số bản ghi trùng khóa `(location_id, timestamp_utc)`: **0**.
+   - Pipeline hiện **dừng trước tổng hợp/xuất tệp** khi có khóa giờ trùng, null trong cột hourly bắt buộc hoặc sai tập địa điểm. Null của biến tùy chọn như `cin_j_kg` không bị coi là lỗi.
    - **81/82 cột** có tỷ lệ thiếu **`0,00%`**. Duy nhất cột `cin_j_kg` (Convective Inhibition) thiếu **3.709.405 dòng (`44,78%`)** — đây là đặc trưng vật lý tự nhiên của ERA5 khi khí quyển không tồn tại lớp ức chế đối lưu; cột này không nằm trong 22 cột bắt buộc của `weather_daily.parquet`.
 2. **Bất thường phạm vi vật lý (`Physical Bounds`):**
    - `relative_humidity_2m_pct`: phát hiện **1.645 bản ghi theo giờ (`0,02%`)** vượt ngưỡng `100%`, giá trị cực đại là **`101,6869%`** (tập trung chủ yếu tại các tỉnh vùng núi phía Bắc như Điện Biên 277 giờ, Lào Cai 208 giờ, Lai Châu 170 giờ, Hòa Bình 155 giờ). Nguyên nhân do sai số nội suy/làm tròn `float32` khi tính độ ẩm bão hòa từ nhiệt độ và điểm sương trong điều kiện siêu bão hòa nhẹ.
@@ -46,6 +47,7 @@ Toàn bộ dữ liệu gốc trong `data/PROCESSED/hourly/` được giữ **b�
 1. **Gộp liên tục & quy đổi múi giờ (`UTC` → `Asia/Ho_Chi_Minh`):**
    - Nạp liên tục toàn bộ 15 file theo năm trước khi nhóm theo ngày nhằm tránh xé đôi ngày `01/01` của các năm `2011–2024` tại ranh giới `00:00–06:00 UTC+7`.
    - Sau khi quy đổi sang `Asia/Ho_Chi_Minh`, lọc đúng giai đoạn `[2010-01-01, 2024-12-31]`, loại bỏ **441 dòng** (= 63 tỉnh × 7 giờ) tràn sang sáng `2025-01-01`. Ngày biên đầu tiên `2010-01-01` có **17 giờ** (`07:00–23:00` giờ Việt Nam) và được giữ nguyên kèm ghi nhận trong `location_coverage.csv`.
+   - Trước tổng hợp, đối chiếu **từng timestamp giờ của từng địa điểm** với toàn khoảng này; chỉ chấp nhận ngoại lệ 17 giờ của ngày đầu. Thiếu năm, ngày, một giờ hoặc timestamp lệch lưới giờ đều gây `ValueError`; kết quả kiểm tra được ghi ở `hourly_coverage` trong quality report.
 2. **Làm sạch giá trị & chuẩn hóa đơn vị:**
    - Cắt ngưỡng (`clip`) `relative_humidity_2m_pct` về `[0.0, 100.0]` (xử lý dứt điểm 1.645 giờ vượt 100%).
    - Chuẩn hóa `-0.0` IEEE-754 về `+0.0`; đưa `wind_direction_10m_deg` về `[0, 360)`.
@@ -55,9 +57,16 @@ Toàn bộ dữ liệu gốc trong `data/PROCESSED/hourly/` được giữ **b�
    - **Hướng gió trung bình ngày:** Không dùng trung bình số học góc độ (gây sai lệch quanh `0°/360°`) mà tính từ trung bình vector thành phần gió ngày `(u_mean, v_mean)` theo quy ước khí tượng: `wind_direction = mod(degrees(arctan2(-u_mean, -v_mean)), 360)`, sau đó biến đổi tuần hoàn thành `wind_sin` và `wind_cos`.
 4. **Kiểm chứng Data Contract tự động (`validate_daily_contract`):**
    - Khẳng định **PASS** toàn bộ 7 bất biến: 0 trùng khóa `(city_id, date)`, `T_min <= T_mean <= T_max`, mưa/gió không âm, độ ẩm và mây trong `[0, 100]%`, hướng gió trong `[0, 360)`, không có giá trị `Null`, `dataset_version` đồng nhất `era5_hourly_vietnam_63_locations_2010_2024_v1`.
+   - Luồng chính còn yêu cầu đúng tập `city_id` từ locations và đủ mọi ngày `2010-01-01..2024-12-31` **riêng cho mỗi địa điểm**. Hàm validator dùng độc lập vẫn hỗ trợ fixture nhỏ nếu không truyền khoảng lịch bắt buộc.
 5. **Đóng gói dữ liệu đầu ra riêng cho `TV3` và `TV4`:**
    - `data/processed/tv3_clustering/`: Bảng `city_climate_profiles.parquet` (63 tỉnh × 22 đặc trưng khí hậu gồm nhiệt TB, biên độ ngày/năm, tổng mưa năm, số ngày mưa, số ngày mưa lớn `>= 20 mm`, tỷ lệ mưa 3 tháng ẩm nhất, chỉ số mùa vụ Walsh–Lawler `SI`, số tháng khô `< 60 mm`, ẩm, gió, áp suất, mây, bức xạ, hơi nước cột). Tách riêng `latitude`, `longitude`, `elevation`, `region` sang `city_metadata.csv`.
-   - `data/processed/tv4_prediction/`: Bảng `daily_prediction_dataset.parquet` sắp xếp theo `(city_id, date)`, gán nhãn `rain_tomorrow` (`precipitation_sum >= 1,0 mm` ngày kế tiếp) bằng phép `shift(-1)` **bên trong từng nhóm `city_id`** (ngày `2024-12-31` có `rain_tomorrow = <NA>` để chống rò rỉ chéo tỉnh), gán nhãn `split` cố định (`train`: 2010–2021 gồm 276.129 dòng; `validation`: 2022–2023 gồm 45.990 dòng; `test`: 2024 gồm 22.995 dòng).
+   - `data/processed/tv4_prediction/`: Bảng `daily_prediction_dataset.parquet` sắp xếp theo `(city_id, date)`, gán nhãn `rain_tomorrow` (`precipitation_sum >= 1,0 mm` ngày kế tiếp) bằng phép `shift(-1)` **bên trong từng nhóm `city_id` và chỉ khi ngày sau đúng bằng ngày hiện tại + 1**. Trước khoảng trống lịch và ở ngày cuối `2024-12-31`, cả nhãn và lượng mưa ngày mai là `<NA>`; không nhảy qua ngày thiếu hoặc sang tỉnh khác. Nhãn `split` cố định (`train`: 2010–2021 gồm 276.129 dòng; `validation`: 2022–2023 gồm 45.990 dòng; `test`: 2024 gồm 22.995 dòng).
+
+TV4 mặc định đọc đúng `data/processed/tv4_prediction/daily_prediction_dataset.parquet`
+do TV2 tạo. Nếu dùng `scripts/run_preprocessing.py --output-dir <thư-mục-riêng>`,
+truyền `--dataset-path <thư-mục-riêng>/tv4_prediction/daily_prediction_dataset.parquet`
+cho `scripts/run_prediction.py`. Snapshot/model không có URL tải trong đặc tả:
+xem [bàn giao còn chờ quyết định](data_artifact_delivery.md).
 
 ---
 
@@ -102,7 +111,7 @@ Khi diễn giải mô hình phân cụm, dự đoán mưa và trình bày trên 
 |---|---|---|
 | Không còn bản ghi trùng theo `city_id + date` | **Đạt** | `duplicate_keys = 0` trong `quality_report.json` & `validate_daily_contract` |
 | Có báo cáo tỷ lệ thiếu theo thành phố và thuộc tính | **Đạt** | `quality_report.json`, `location_coverage.csv`, `dq01_completeness_and_missingness.png` |
-| Có kiểm tra các bất biến trong data contract | **Đạt** | `validator.py`, `tests/test_preprocessing.py` (4/4 pass), `dq05_contract_invariants_dashboard.png` |
+| Có kiểm tra các bất biến trong data contract | **Đạt** | `validator.py`, `tests/test_preprocessing.py` (22/22 pass trên dữ liệu tổng hợp, gồm regression trùng/null/thiếu lịch/biên múi giờ), `dq05_contract_invariants_dashboard.png` |
 | Dataset processed có `dataset_version` khớp manifest | **Đạt** | Cùng khớp `era5_hourly_vietnam_63_locations_2010_2024_v1` trong `manifest.json` |
 | Notebook chạy lại từ đầu với kernel sạch | **Đạt** | Đã chạy thực thi toàn bộ `01_data_quality.ipynb` và `02_eda.ipynb` qua `nbconvert --execute` |
 | Có tối thiểu 8 biểu đồ phục vụ câu hỏi nghiên cứu | **Đạt** | 14 biểu đồ tĩnh (5 DQ + 9 EDA) + 1 bản đồ tương tác HTML (bao gồm Hoàng Sa, Trường Sa) |

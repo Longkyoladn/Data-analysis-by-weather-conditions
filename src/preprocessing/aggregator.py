@@ -234,13 +234,18 @@ def build_tv4_prediction_datasets(
 ) -> dict[str, pd.DataFrame]:
     """Build clean time-ordered daily dataset and temporal split summary for TV4.
 
-    Target `rain_tomorrow` is shifted strictly within each `city_id` to prevent cross-city leakage.
+    Target `rain_tomorrow` requires the next calendar day within the same city.
     """
     df = df_daily_extended.sort_values(["city_id", "date"]).reset_index(drop=True).copy()
     df["rain_today"] = (df["precipitation_sum"] >= rain_day_threshold_mm).astype(np.int8)
 
-    # Shift strictly within each city group
-    next_day_precip = df.groupby("city_id", sort=False)["precipitation_sum"].shift(-1)
+    if df.duplicated(["city_id", "date"]).any():
+        raise ValueError("Duplicate (city_id, date) keys in TV4 prediction input")
+    # A group shift is safe only when the following row is exactly tomorrow.
+    by_city = df.groupby("city_id", sort=False)
+    next_date = pd.to_datetime(by_city["date"].shift(-1))
+    is_tomorrow = next_date.eq(pd.to_datetime(df["date"]) + pd.Timedelta(days=1))
+    next_day_precip = by_city["precipitation_sum"].shift(-1).where(is_tomorrow)
     df["rain_tomorrow_precip_mm"] = next_day_precip
     df["rain_tomorrow"] = pd.Series(pd.NA, index=df.index, dtype="Int8")
     valid_target = next_day_precip.notna()

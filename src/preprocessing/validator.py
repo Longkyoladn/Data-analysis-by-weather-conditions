@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.preprocessing.config import DAILY_CONTRACT_COLUMNS, PRECIP_HOUR_THRESHOLD_MM
+from src.preprocessing.config import (
+    DAILY_CONTRACT_COLUMNS,
+    DATE_END,
+    DATE_START,
+    HOURLY_REQUIRED_COLUMNS,
+    PRECIP_HOUR_THRESHOLD_MM,
+    TARGET_TIMEZONE,
+)
 
 
 def audit_hourly_dataframe(df_hourly: pd.DataFrame, locations: pd.DataFrame) -> dict:
@@ -61,10 +68,81 @@ def audit_hourly_dataframe(df_hourly: pd.DataFrame, locations: pd.DataFrame) -> 
     }
 
 
+def validate_hourly_integrity(df_hourly: pd.DataFrame, locations: pd.DataFrame) -> dict:
+    """Fail before cleaning/aggregation can conceal invalid source records."""
+    missing_columns = set(HOURLY_REQUIRED_COLUMNS) - set(df_hourly.columns)
+    if missing_columns:
+        raise ValueError(f"Missing required hourly columns: {sorted(missing_columns)}")
+
+    audit = audit_hourly_dataframe(df_hourly, locations)
+    errors: list[str] = []
+    if audit["duplicate_location_timestamp"]:
+        errors.append(
+            f"Duplicate (location_id, timestamp_utc) keys: {audit['duplicate_location_timestamp']}"
+        )
+    required_nulls = {
+        col: count
+        for col, count in audit["missing_by_column"].items()
+        if col in HOURLY_REQUIRED_COLUMNS
+    }
+    if required_nulls:
+        errors.append(f"Null values in required hourly columns: {required_nulls}")
+    if audit["missing_locations"] or audit["unexpected_locations"]:
+        errors.append(
+            f"Location coverage mismatch: missing={audit['missing_locations']}, "
+            f"unexpected={audit['unexpected_locations']}"
+        )
+    if errors:
+        raise ValueError("Hourly integrity validation failed:\n- " + "\n- ".join(errors))
+    return audit
+
+
+def validate_hourly_coverage(df_clean: pd.DataFrame, locations: pd.DataFrame) -> dict:
+    """Require every hour of the official local calendar after spillover removal.
+
+    The source starts at 2010-01-01 00:00 UTC, so only the first local day
+    intentionally has 17 hours (07:00..23:00). All later days require 24 hours.
+    Compare per-city indexes rather than constructing a full city/hour product.
+    """
+    first_hour = pd.Timestamp(DATE_START, tz=TARGET_TIMEZONE) + pd.Timedelta(hours=7)
+    last_hour = pd.Timestamp(DATE_END, tz=TARGET_TIMEZONE) + pd.Timedelta(hours=23)
+    expected = pd.date_range(first_hour, last_hour, freq="h").tz_convert("UTC")
+    by_city = df_clean.groupby("location_id")["timestamp_utc"]
+    errors: list[str] = []
+    for cid in locations["city_id"]:
+        if cid not in by_city.groups:
+            errors.append(f"{cid}: missing all {len(expected)} expected hours")
+            continue
+        actual = pd.DatetimeIndex(pd.to_datetime(by_city.get_group(cid), utc=True))
+        missing = expected.difference(actual)
+        unexpected = actual.difference(expected)
+        duplicates = int(actual.duplicated().sum())
+        if len(missing) or len(unexpected) or duplicates:
+            errors.append(
+                f"{cid}: missing_hours={len(missing)}, unexpected_hours={len(unexpected)}, "
+                f"duplicate_hours={duplicates}; first missing={list(missing[:3])}"
+            )
+    unexpected_cities = set(by_city.groups) - set(locations["city_id"])
+    if unexpected_cities:
+        errors.append(f"Unexpected locations: {sorted(unexpected_cities)}")
+    if errors:
+        raise ValueError("Hourly calendar coverage validation failed:\n- " + "\n- ".join(errors))
+    return {
+        "status": "PASSED",
+        "hours_per_city": len(expected),
+        "date_range": [DATE_START, DATE_END],
+        "first_local_day_hours": 17,
+    }
+
+
 def validate_daily_contract(
     df_daily: pd.DataFrame,
     expected_dataset_version: str,
     expected_cities: int,
+    *,
+    expected_start_date: str | None = None,
+    expected_end_date: str | None = None,
+    expected_city_ids: set[str] | None = None,
 ) -> dict:
     """Enforce all task.md section 5.2 Data Contract invariants. Raises ValueError on failure."""
     errors: list[str] = []
@@ -89,6 +167,27 @@ def validate_daily_contract(
     dup_keys = int(df_daily.duplicated(subset=["city_id", "date"]).sum())
     if dup_keys > 0:
         errors.append(f"Duplicate (city_id, date) keys found: {dup_keys}")
+
+    if expected_city_ids is not None and set(df_daily["city_id"]) != expected_city_ids:
+        errors.append("Daily city_id set does not match expected locations")
+
+    # Generic unit helpers may validate small fixtures; orchestration supplies the
+    # fixed official range so missing days/years cannot be exported as PASSED.
+    if (expected_start_date is None) != (expected_end_date is None):
+        raise ValueError("Both expected_start_date and expected_end_date are required")
+    if expected_start_date is not None:
+        expected_dates = pd.date_range(expected_start_date, expected_end_date, freq="D")
+        if expected_dates.empty:
+            raise ValueError("Expected daily calendar must not be empty")
+        for cid, dates in df_daily.groupby("city_id")["date"]:
+            actual = pd.DatetimeIndex(pd.to_datetime(dates))
+            missing = expected_dates.difference(actual)
+            unexpected = actual.difference(expected_dates)
+            if len(missing) or len(unexpected):
+                errors.append(
+                    f"{cid}: daily calendar coverage mismatch: missing_days={len(missing)}, "
+                    f"unexpected_days={len(unexpected)}"
+                )
 
     temp_violation = int(
         (

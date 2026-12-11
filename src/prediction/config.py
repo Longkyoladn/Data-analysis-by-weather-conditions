@@ -14,7 +14,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_WORK_DIR = REPO_ROOT.parent / "_work_data"
 
 DEFAULT_LOCATIONS_PATH = REPO_ROOT / "configs" / "locations.csv"
-DEFAULT_PROCESSED_DIR = WORKSPACE_WORK_DIR / "processed"
+# TV2 exports here by default; model/figure/receipt outputs remain external.
+DEFAULT_PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 DEFAULT_PREDICTION_DATASET_PATH = (
     DEFAULT_PROCESSED_DIR / "tv4_prediction" / "daily_prediction_dataset.parquet"
 )
