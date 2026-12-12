@@ -65,8 +65,9 @@ Toàn bộ dữ liệu gốc trong `data/PROCESSED/hourly/` được giữ **b�
 TV4 mặc định đọc đúng `data/processed/tv4_prediction/daily_prediction_dataset.parquet`
 do TV2 tạo. Nếu dùng `scripts/run_preprocessing.py --output-dir <thư-mục-riêng>`,
 truyền `--dataset-path <thư-mục-riêng>/tv4_prediction/daily_prediction_dataset.parquet`
-cho `scripts/run_prediction.py`. Snapshot/model không có URL tải trong đặc tả:
-xem [bàn giao còn chờ quyết định](data_artifact_delivery.md).
+cho `scripts/run_prediction.py`. TV2 bàn giao các gói dữ liệu cho TV3, TV4 và TV5
+theo `H02–H04`; người nhận không phải tự tìm URL hoặc chạy lại hourly để dùng đầu ra.
+Xem [quy trình bàn giao nội bộ](data_artifact_delivery.md) và phân công tại `task.md`.
 
 ---
 

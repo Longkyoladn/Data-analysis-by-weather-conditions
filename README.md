@@ -30,8 +30,10 @@ snapshot thật và không mở holdout đã niêm phong.
 | Registry receipt dùng chung | `../_work_data/holdout_receipt_registry/` |
 
 `PROCESSED` (nguồn hourly) và `processed` (đầu ra TV2) khác nhau trên Linux.
-Repo không kèm các Parquet/model nặng; xem
-[bàn giao dữ liệu và artifact](docs/data_artifact_delivery.md) trước khi chạy:
+Repo không kèm các Parquet/model nặng; các thành viên nhận gói tương ứng theo
+[phân công TV1–TV5](task.md) và
+[quy trình bàn giao nội bộ](docs/data_artifact_delivery.md) trước khi chạy.
+Đây không phải yêu cầu phát hành dữ liệu/model công khai.
 
 ```bash
 # Chỉ chạy khi đã có đầy đủ snapshot hourly.
@@ -60,4 +62,4 @@ có 17 giờ (`07–23` giờ Việt Nam); các ngày sau phải đủ 24 giờ.
 - [Đặc tả và phân công](task.md)
 - [Báo cáo TV2](docs/tv2_report_section.md)
 - [Báo cáo TV4](docs/tv4_report_section.md)
-- [Phương án bàn giao còn chờ quyết định](docs/data_artifact_delivery.md)
+- [Quy trình và biên bản bàn giao nội bộ](docs/data_artifact_delivery.md)

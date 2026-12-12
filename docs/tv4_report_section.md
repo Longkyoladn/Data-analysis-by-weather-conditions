@@ -19,7 +19,7 @@ Tương tự phần tiền xử lý của TV2, TV4 giữ nguyên toàn bộ mụ
 | **Nguồn & giấy phép dữ liệu** | Ghi ngắn là `Open-Meteo ERA5` | Khí tượng: **Earth Data Hub / DestinE** (**Copernicus ERA5 / ECMWF**, `CC-BY`); Độ cao: **Open-Meteo Elevation API** | Bảo đảm trích dẫn đúng nguồn thực tế và giấy phép theo `manifest.json` và xác nhận của nhóm dữ liệu. |
 | **Kiến trúc mã nguồn** | `src/prediction/` + notebook | Package **`src/prediction/`** (9 module) + CLI **`scripts/run_prediction.py`** + bộ test **`tests/test_prediction.py`** (22 ca) | Tách bạch đọc dữ liệu, gán nhãn, đặc trưng, chia tập, đánh giá, huấn luyện và niêm phong artifact; kiểm chứng tự động chống rò rỉ. |
 | **Tách 2 pha & khóa Holdout** | Train/Val/Test cố định, không sửa sau khi xem Test | **Pha 1 (`--stage dev`)** chặn đọc `>= 2024-01-01` trước I/O, xuất mặc định sang `models/prediction_dev/`; **Pha 2 (`--stage evaluate-test`)** cấp biên nhận `COMPLETED` 1 lần duy nhất + **`--mode recover-completed`** chỉ đọc | Ngăn chặn tuyệt đối việc chấm lặp hoặc vô tình ghi đè hiện vật Holdout `Test 2024` đã niêm phong (có khóa độc quyền thư mục đích liên tiến trình và đọc snapshot khóa 1 lần). |
-| **Vị trí lưu artifact nặng** | `models/prediction/` | Xuất mặc định ngoài repo (`../_work_data/models/prediction/`); bundle nén `joblib compress=3` còn **24,99 MiB** (`26.206.189 B`) | `.gitignore` cấp 1 hiện chỉ bỏ qua `models/*.joblib` nên tránh commit nhầm tệp nhị phân lớn khi chưa chốt phương án phát hành nhóm. |
+| **Vị trí lưu artifact nặng** | `models/prediction/` | Xuất mặc định ngoài repo (`../_work_data/models/prediction/`); bundle nén `joblib compress=3` còn **24,99 MiB** (`26.206.189 B`) | Không commit nhầm tệp nhị phân lớn; TV4 bàn giao bộ artifact và môi trường tương thích cho TV5 qua kênh nội bộ nhóm đã thống nhất, bảo toàn lock/receipt gốc. |
 
 ---
 
@@ -275,9 +275,11 @@ Chạy `predict_rain` trên `inference_2024_12_31_features.parquet` *(chưa có 
     --dataset-path D:\weather-data\processed\tv4_prediction\daily_prediction_dataset.parquet
   ```
 
-**Lưu ý bàn giao:** repo chưa có URL lấy hourly/model. Recovery cần receipt gốc
-và đúng đường dẫn tuyệt đối đã công bố; copy artifact sang thư mục mới không
-bảo đảm recovery. Xem [các phương án bàn giao còn chờ quyết định](data_artifact_delivery.md).
+**Lưu ý bàn giao:** TV4 cung cấp gói `H06` gồm model, kết quả, môi trường và
+hướng dẫn suy luận cho TV5 qua kênh nội bộ đã thống nhất, không yêu cầu TV5
+chấm lại holdout. Recovery cần receipt gốc và đúng đường dẫn tuyệt đối đã
+công bố; copy artifact sang thư mục mới không bảo đảm recovery.
+Xem [quy trình bàn giao nội bộ](data_artifact_delivery.md).
 
 ---
 
