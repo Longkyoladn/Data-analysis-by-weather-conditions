@@ -15,7 +15,9 @@ python -m pytest --strict-markers -q
 ```
 
 Tests sử dụng dữ liệu và artifact tổng hợp trong thư mục tạm, không cần tải
-snapshot thật và không mở holdout đã niêm phong.
+snapshot thật và không mở holdout đã niêm phong. Workflow GitHub Actions tại
+[.github/workflows/ci.yml](.github/workflows/ci.yml) tự động chạy bộ kiểm thử
+này và kiểm tra CLI bàn giao mỗi khi `push` hoặc mở Pull Request vào `main`.
 
 ## Luồng dữ liệu và đường dẫn mặc định
 
@@ -28,6 +30,8 @@ snapshot thật và không mở holdout đã niêm phong.
 | TV4 Dev đầu ra | `../_work_data/models/prediction_dev/` |
 | TV4 artifact đã niêm phong | `../_work_data/models/prediction/` |
 | Registry receipt dùng chung | `../_work_data/holdout_receipt_registry/` |
+| TV3 artifact phân cụm (`H05`) | `models/clustering/`, `reports/figures/clustering/` |
+| TV5 Dashboard Streamlit | `app/streamlit_app.py` |
 
 `PROCESSED` (nguồn hourly) và `processed` (đầu ra TV2) khác nhau trên Linux.
 Repo không kèm các Parquet/model nặng; các thành viên nhận gói tương ứng theo
@@ -57,9 +61,37 @@ có 17 giờ (`07–23` giờ Việt Nam); các ngày sau phải đủ 24 giờ.
 **Không chấm lại Test 2024 để kiểm tra cài đặt.** Cách suy luận và recovery chỉ đọc:
 [báo cáo TV4, mục 7–8](docs/tv4_report_section.md).
 
+## Chạy Dashboard Streamlit và Kiểm nhận Bàn giao (TV5)
+
+Dashboard vận hành hoàn toàn **offline và chỉ đọc** (`H04`, `H05`, `H06`), không tự huấn luyện lại mô hình, không tự fit lại phân cụm và không chấm lại Holdout `Test 2024`.
+
+```bash
+# 1. Kiểm nhận các gói bàn giao H04 (TV2), H05 (TV3), H06 (TV4) và xuất biên bản SHA-256
+python scripts/verify_tv5_handoffs.py --emit-receipts-dir reports/handoff_receipts
+
+# 2. Mở Dashboard ở chế độ chuẩn (báo rõ BLOCKED nếu thiếu gói dữ liệu/artifact thật)
+python -m streamlit run app/streamlit_app.py
+```
+
+Nếu đặt dữ liệu/artifact ở thư mục ngoài mặc định, cấu hình qua tham số dòng lệnh hoặc biến môi trường (không sửa tệp khóa hay source code):
+
+```bash
+python -m streamlit run app/streamlit_app.py -- \
+  --processed-dir /path/to/processed \
+  --clustering-dir /path/to/models/clustering \
+  --prediction-dir /path/to/models/prediction
+```
+
+Các biến môi trường tương ứng: `TV5_PROCESSED_DIR`, `TV5_CLUSTERING_DIR`, `TV5_PREDICTION_DIR`, `TV5_PREDICTION_DATASET_PATH`. Trong giao diện cũng có công tắc riêng để bật **Chế độ khung kiểm thử với dữ liệu mẫu (`[MOCK]`)** khi chỉ muốn duyệt bố cục 5 trang.
+
 ## Tài liệu
 
 - [Đặc tả và phân công](task.md)
-- [Báo cáo TV2](docs/tv2_report_section.md)
-- [Báo cáo TV4](docs/tv4_report_section.md)
 - [Quy trình và biên bản bàn giao nội bộ](docs/data_artifact_delivery.md)
+- [Báo cáo chuyên môn TV2 (Chất lượng dữ liệu & EDA)](docs/tv2_report_section.md)
+- [Báo cáo chuyên môn TV4 (Dự đoán mưa ngày kế tiếp)](docs/tv4_report_section.md)
+- [Báo cáo chuyên môn TV5 (Thiết kế Dashboard & Tích hợp)](docs/tv5_report_section.md)
+- [Báo cáo tổng hợp toàn dự án](docs/final_report.md)
+- [Bảng đối chiếu số liệu xuyên suốt dự án](docs/number_reconciliation_matrix.md)
+- [Nội dung Slide thuyết trình 5 thành viên](docs/slide_deck.md)
+- [Kịch bản Demo offline & Checklist gói nộp H08](docs/demo_runbook_and_h08_checklist.md)

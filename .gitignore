@@ -49,3 +49,5 @@ data/**/*.parquet
 *.tmp
 models/*.pkl
 models/*.joblib
+models/**/*.pkl
+models/**/*.joblib
