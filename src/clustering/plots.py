@@ -63,7 +63,7 @@ def plot_pca(X, meta, cluster_id, mask, path):
     for name in ["lam_dong", "lang_son", "dak_nong", "ninh_thuan", "thua_thien_hue", "ha_noi"]:
         i = meta.index[meta["city_id"] == name]
         if len(i):
-            ax.annotate(meta.loc[i[0], "province_name"], xy[i[0]], xytext=(7, 6),
+            ax.annotate(meta.loc[i[0], "province_name"], xy[i[0]], xytext=(-52, 6) if name in ("ha_noi", "dak_nong") else (7, 6),
                         textcoords="offset points", fontsize=9)
     ax.set(xlabel=f"PC1 ({var[0]:.1f}% phương sai)", ylabel=f"PC2 ({var[1]:.1f}% phương sai)",
            title="63 tỉnh trên hai thành phần chính (chỉ để trực quan hóa)")
