@@ -23,6 +23,7 @@ này và kiểm tra CLI bàn giao mỗi khi `push` hoặc mở Pull Request vào
 
 | Thành phần | Đường dẫn (neo theo vị trí repo, không theo thư mục chạy lệnh) |
 |---|---|
+| TV1 thu thập nguồn (`H01`) | `notebooks/00_era5_hourly_collection.ipynb` → [Google Drive (`DataMining_Weather`)](https://drive.google.com/drive/folders/1nfA9NsyfveGL9USiYKue1nkuztyOK5Z1) (tải 15 Parquet đặt vào `data/PROCESSED/hourly/`) |
 | TV2 đầu vào | `data/PROCESSED/hourly/era5_hourly_2010.parquet` … `era5_hourly_2024.parquet` |
 | Metadata | `configs/locations.csv` |
 | TV2 đầu ra | `data/processed/` |
@@ -60,6 +61,22 @@ có 17 giờ (`07–23` giờ Việt Nam); các ngày sau phải đủ 24 giờ.
 
 **Không chấm lại Test 2024 để kiểm tra cài đặt.** Cách suy luận và recovery chỉ đọc:
 [báo cáo TV4, mục 7–8](docs/tv4_report_section.md).
+
+## Thu thập dữ liệu ERA5 Hourly (TV1)
+
+Notebook tái lập bộ dữ liệu nguồn nằm tại `notebooks/00_era5_hourly_collection.ipynb`
+(chỉ tạo **Hourly UTC**, không tạo Daily Dataset — phần tổng hợp Daily thuộc TV2).
+
+- **Nguồn dữ liệu**: 2 kho Zarr Hourly của Earth Data Hub (DestinE), xây dựng từ ERA5/ECMWF (giấy phép `CC-BY`, độ phân giải `0,25°`, `1 hour`, không dùng sản phẩm 6-hourly):
+  - Single Levels: `era5-single-levels-atmosphere` (`DOI: 10.24381/cds.adbb2d47`)
+  - Pressure Levels: `era5-pressure-levels` (`DOI: 10.24381/cds.bd0915c6`)
+- **Phạm vi & quy mô nghiệm thu**: 63 tọa độ đại diện cho 63 tỉnh/thành lịch sử (60 ô lưới `0,25°`), 57 trường nguồn (29 Single Levels + 7 Pressure Levels × 4 tầng `850, 700, 500, 300 hPa`), giai đoạn `2010-01-01` → `2024-12-31` (`8.284.248` dòng Hourly, 15 file Parquet năm và 1.890 file RAW `jsonl.gz`). Bốn trường không có trong mirror Zarr được thay bằng 4 trường sẵn có: `skt`, `ptype`, `swvl1`, `swvl2`.
+- **Xác thực**: dùng **Earth Data Hub API key** qua biến môi trường `EDH_API_KEY` (hoặc nhập khi notebook hỏi bằng `getpass`; không phải `.cdsapirc` của CDS và không ghi key vào notebook/manifest).
+- **Quy trình chạy an toàn**:
+  1. Cài dependencies từ thư mục gốc repo: `python -m pip install -r requirements.txt`.
+  2. Chạy thử với `MODE = "PILOT"` (3 địa điểm: Hà Nội, Đà Nẵng, TP. Hồ Chí Minh; 5 ngày gồm ngày nhuận `29/02/2020`) và xác nhận `pilot_receipt.json` có `status = PASS`.
+  3. Chỉ khi Pilot đạt mới bật `MODE = "FULL"`, `FULL_DOWNLOAD_ENABLED = True`, `FULL_CONFIRMATION = "I UNDERSTAND FULL ERA5 DOWNLOAD"`. Pipeline chạy từng năm, có ghi nguyên tử, đối chiếu SHA-256, resume và `Final QA`.
+- **Đầu ra & bàn giao `H01`**: toàn bộ dữ liệu đã thu thập và nghiệm thu (`RAW/`, `PROCESSED/hourly/`, `METADATA/`) được lưu trữ trực tuyến tại [Google Drive (`DataMining_Weather`)](https://drive.google.com/drive/folders/1nfA9NsyfveGL9USiYKue1nkuztyOK5Z1) để giảng viên và các thành viên khác kiểm tra trực tiếp. Khi chạy TV2 trên máy cục bộ, tải 15 tệp `era5_hourly_2010.parquet` … `era5_hourly_2024.parquet` từ thư mục `PROCESSED/hourly/` trên link này và đặt vào `data/PROCESSED/hourly/` trong repo (không commit `.parquet` lên Git).
 
 ## Phân cụm khí hậu (TV3)
 

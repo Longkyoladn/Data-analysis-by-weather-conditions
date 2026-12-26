@@ -24,3 +24,13 @@ nbclient>=0.10.0
 # Testing & Data API utilities
 pytest>=8.0.0
 requests>=2.32.0
+
+# ERA5 Hourly Zarr collection (TV1 — notebooks/00_era5_hourly_collection.ipynb)
+xarray>=2025.1
+zarr>=3.0.8
+dask[array]>=2024.12
+fsspec>=2024.12
+aiohttp>=3.10
+tqdm>=4.66
+packaging>=24
+tabulate>=0.9
