@@ -1,0 +1,6 @@
+feature,reason,kept_instead,r
+pressure_mean_annual,đại diện cho độ cao,,
+temp_min_mean,trùng thông tin,temp_mean_annual,0.9759047397243449
+temp_std_daily,trùng thông tin,temp_annual_range,0.998530906132789
+wind_speed_mean_annual,trùng thông tin,wind_speed_max_mean,0.9883438528316114
+wind_speed_max_p95,trùng thông tin,wind_speed_max_mean,0.9720348172651009

@@ -61,6 +61,19 @@ có 17 giờ (`07–23` giờ Việt Nam); các ngày sau phải đủ 24 giờ.
 **Không chấm lại Test 2024 để kiểm tra cài đặt.** Cách suy luận và recovery chỉ đọc:
 [báo cáo TV4, mục 7–8](docs/tv4_report_section.md).
 
+## Phân cụm khí hậu (TV3)
+
+Chỉ cần CSV đã có trong Git (`data/PROCESSED/tv3_clustering/`), không cần Parquet:
+
+```bash
+python scripts/run_clustering.py
+python -m pytest tests/test_clustering.py -q
+```
+
+Lệnh này tạo lại `models/clustering/` (nhãn cụm, hồ sơ cụm, `metrics.json`,
+model `.joblib`) và 4 hình ở `reports/figures/clustering/`, mất khoảng 45 giây.
+Phương pháp và kết quả: [báo cáo TV3](docs/tv3_report_section.md).
+
 ## Chạy Dashboard Streamlit và Kiểm nhận Bàn giao (TV5)
 
 Dashboard vận hành hoàn toàn **offline và chỉ đọc** (`H04`, `H05`, `H06`), không tự huấn luyện lại mô hình, không tự fit lại phân cụm và không chấm lại Holdout `Test 2024`.
@@ -89,6 +102,7 @@ Các biến môi trường tương ứng: `TV5_PROCESSED_DIR`, `TV5_CLUSTERING_D
 - [Đặc tả và phân công](task.md)
 - [Quy trình và biên bản bàn giao nội bộ](docs/data_artifact_delivery.md)
 - [Báo cáo chuyên môn TV2 (Chất lượng dữ liệu & EDA)](docs/tv2_report_section.md)
+- [Báo cáo chuyên môn TV3 (Phân cụm khí hậu)](docs/tv3_report_section.md)
 - [Báo cáo chuyên môn TV4 (Dự đoán mưa ngày kế tiếp)](docs/tv4_report_section.md)
 - [Báo cáo chuyên môn TV5 (Thiết kế Dashboard & Tích hợp)](docs/tv5_report_section.md)
 - [Báo cáo tổng hợp toàn dự án](docs/final_report.md)

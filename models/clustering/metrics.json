@@ -1,0 +1,50 @@
+{
+  "dataset_version": "era5_hourly_vietnam_63_locations_2010_2024_v1",
+  "model_version": "kmeans_k5_17feat_v1",
+  "algorithm": "KMeans",
+  "parameters": {
+    "n_clusters": 5,
+    "n_init": 50,
+    "random_state": 42
+  },
+  "scaler": "StandardScaler",
+  "features": [
+    "temp_mean_annual",
+    "temp_annual_range",
+    "diurnal_temp_range_mean",
+    "humidity_mean_annual",
+    "precip_annual_mean_mm",
+    "rainy_days_per_year",
+    "heavy_rain_days_per_year",
+    "precip_seasonality_index",
+    "dry_months_count",
+    "top3_wettest_months_ratio",
+    "wind_speed_max_mean",
+    "cloud_cover_mean_annual",
+    "solar_radiation_daily_mean_mj",
+    "tcwv_mean_annual",
+    "precip_annual_std_mm",
+    "precip_std_daily",
+    "temp_max_mean"
+  ],
+  "fit_population": "60_unique_era5_grids",
+  "silhouette": 0.3763944292004763,
+  "davies_bouldin": 1.0224840311206111,
+  "calinski_harabasz": 23.3082424347267,
+  "scores_on_63_locations": {
+    "silhouette": 0.38749408785384815,
+    "davies_bouldin": 1.0219947742125917,
+    "calinski_harabasz": 24.90291504055013
+  },
+  "stability": {
+    "k": 5.0,
+    "seed_ari_min": 1.0,
+    "subsample_ari_mean": 0.929446168252365,
+    "ward_ari": 0.9142874931685956
+  },
+  "temporal_stability": "pending: chờ profile theo giai đoạn từ TV2",
+  "environment": {
+    "python": "3.14.7",
+    "scikit_learn": "1.10.0"
+  }
+}
