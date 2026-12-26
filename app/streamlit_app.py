@@ -78,19 +78,34 @@ from app.ui_components import (
     SEASON_DISPLAY_NAMES_CLEAN,
     apply_bi_plotly_layout,
     build_8day_history_figure,
+    build_animated_monthly_climate_cycle,
     build_bi_arc_gauge,
     build_cluster_profile_chart,
+    build_cluster_radar_chart,
     build_confusion_matrix_figure,
+    build_dq_rain_stratification_chart,
+    build_feature_importance_and_grid_sensitivity_charts,
+    build_interactive_geo_climate_scatter,
+    build_interactive_wind_rose_chart,
+    build_interannual_warming_trend_chart,
+    build_model_baseline_comparison_chart,
     build_probability_gauge_figure,
+    build_rain_drivers_correlation_chart,
+    build_regional_elevation_interactive_chart,
+    build_season_region_performance_charts,
     build_shared_grid_note,
     build_shared_grid_pairs_table,
+    build_threshold_and_calibration_charts,
     build_vietnam_choropleth_map,
     format_centroid_distance,
     get_page_theme,
     get_variable_label_and_unit,
+    inject_chart_and_kpi_animators,
     inject_custom_css,
     inject_page_background,
     prepare_vietnam_geojson,
+    render_animated_bi_arc_gauge,
+    render_animated_probability_gauge,
     render_bi_table,
     render_demo_notice,
     render_figure_gallery,
@@ -391,6 +406,7 @@ def render_page_1_overview(
     render_page_hero(
         "Tổng quan Dữ liệu Khí tượng Việt Nam giai đoạn 2010 đến 2024",
         get_page_theme(PAGE_OPTIONS[0])["atmosphere_note"],
+        page_name=PAGE_OPTIONS[0],
     )
 
     with st.container(border=True):
@@ -448,48 +464,36 @@ def render_page_1_overview(
 
         g1, g2, g3, g4 = st.columns(4)
         with g1:
-            st.plotly_chart(
-                build_bi_arc_gauge(
-                    "Độ đầy đủ biến bắt buộc",
-                    100.0,
-                    decimals=1,
-                    bar_color=BI_GREEN,
-                    subtitle="81 trên 82 biến đầy đủ tuyệt đối",
-                ),
-                width="stretch",
+            render_animated_bi_arc_gauge(
+                "Độ đầy đủ biến bắt buộc",
+                100.0,
+                decimals=1,
+                bar_color=BI_GREEN,
+                subtitle="81 trên 82 biến đầy đủ tuyệt đối",
             )
         with g2:
-            st.plotly_chart(
-                build_bi_arc_gauge(
-                    "Tỷ lệ ô lưới độc lập",
-                    (EXPECTED_GRID_COUNT / EXPECTED_CITY_COUNT) * 100.0,
-                    decimals=2,
-                    bar_color=BI_BLUE,
-                    subtitle="60 ô lưới đại diện 63 tỉnh thành",
-                ),
-                width="stretch",
+            render_animated_bi_arc_gauge(
+                "Tỷ lệ ô lưới độc lập",
+                (EXPECTED_GRID_COUNT / EXPECTED_CITY_COUNT) * 100.0,
+                decimals=2,
+                bar_color=BI_BLUE,
+                subtitle="60 ô lưới đại diện 63 tỉnh thành",
             )
         with g3:
-            st.plotly_chart(
-                build_bi_arc_gauge(
-                    "Giờ mưa phùn dưới 0,1 mm",
-                    34.05,
-                    decimals=2,
-                    bar_color=BI_AMBER,
-                    subtitle="Đã loại nhiễu theo ngưỡng WMO",
-                ),
-                width="stretch",
+            render_animated_bi_arc_gauge(
+                "Giờ mưa phùn dưới 0,1 mm",
+                34.05,
+                decimals=2,
+                bar_color=BI_AMBER,
+                subtitle="Đã loại nhiễu theo ngưỡng WMO",
             )
         with g4:
-            st.plotly_chart(
-                build_bi_arc_gauge(
-                    "Tỷ lệ ngày mưa toàn tập",
-                    56.62,
-                    decimals=2,
-                    bar_color=BI_CORAL,
-                    subtitle="Ngưỡng ngày mưa từ 1,0 mm trở lên",
-                ),
-                width="stretch",
+            render_animated_bi_arc_gauge(
+                "Tỷ lệ ngày mưa toàn tập",
+                56.62,
+                decimals=2,
+                bar_color=BI_CORAL,
+                subtitle="Ngưỡng ngày mưa từ 1,0 mm trở lên",
             )
 
     with st.container(border=True):
@@ -592,10 +596,16 @@ def render_page_1_overview(
         )
         render_bi_table(build_shared_grid_pairs_table(locations_df), max_height=260)
 
-    if h04.dq_figures:
-        with st.container(border=True):
-            render_section_heading("Bộ biểu đồ kiểm định chất lượng dữ liệu khí tượng")
-            render_figure_gallery(h04.dq_figures, captions_map=DQ_FIGURE_CAPTIONS, cols=2)
+    with st.container(border=True):
+        render_section_heading("Phân tích động chất lượng dữ liệu mưa và phân bố độ cao 63 tỉnh thành")
+        dq_c1, dq_c2 = st.columns([1.0, 1.25], gap="medium")
+        with dq_c1:
+            st.plotly_chart(build_dq_rain_stratification_chart(), width="stretch")
+        with dq_c2:
+            st.plotly_chart(build_regional_elevation_interactive_chart(locations_df), width="stretch")
+        if h04.dq_figures:
+            with st.expander("Xem kho biểu đồ kiểm định tĩnh lưu trữ gốc", expanded=False):
+                render_figure_gallery(h04.dq_figures, captions_map=DQ_FIGURE_CAPTIONS, cols=2)
 
 
 # ---------------------------------------------------------------------------
@@ -612,6 +622,7 @@ def render_page_2_eda(
     render_page_hero(
         "Khám phá Đặc trưng Khí hậu và Phân hóa Mùa vụ Việt Nam",
         get_page_theme(PAGE_OPTIONS[1])["atmosphere_note"],
+        page_name=PAGE_OPTIONS[1],
     )
 
     with st.container(border=True):
@@ -652,11 +663,11 @@ def render_page_2_eda(
                 key="p2_season",
             )
 
-    tab_a, tab_b, tab_c = st.tabs(
+    tab_c, tab_a, tab_b = st.tabs(
         [
+            "Biểu đồ động 12 tháng, hoa gió và hoàn lưu",
             "Hồ sơ khí hậu 63 tỉnh thành",
             "Diễn biến chuỗi thời gian ngày",
-            "Bản đồ khí tượng tương tác và bộ biểu đồ khám phá",
         ]
     )
 
@@ -954,8 +965,26 @@ def render_page_2_eda(
                 )
 
         with st.container(border=True):
-            render_section_heading("Bộ chín biểu đồ phân tích khám phá khí hậu Việt Nam")
-            render_figure_gallery(h04.eda_figures, captions_map=EDA_FIGURE_CAPTIONS, cols=2)
+            render_section_heading("Chu kỳ nhiệt ẩm 12 tháng chuyển động và xu thế ấm lên giai đoạn 2010 đến 2024")
+            st.plotly_chart(build_animated_monthly_climate_cycle(), width="stretch")
+            st.plotly_chart(build_interannual_warming_trend_chart(), width="stretch")
+
+        with st.container(border=True):
+            render_section_heading("Hoa gió cực tương tác và các yếu tố khí tượng dẫn dắt mưa ngày kế tiếp")
+            w_col, d_col = st.columns([1.0, 1.15], gap="medium")
+            with w_col:
+                wr_city = st.radio(
+                    "Chọn trạm đại diện hiển thị hoa gió",
+                    options=("Hà Nội", "Đà Nẵng", "Pleiku", "TP. Hồ Chí Minh"),
+                    horizontal=True,
+                    key="p2_wind_rose_city",
+                )
+                st.plotly_chart(build_interactive_wind_rose_chart(wr_city), width="stretch")
+            with d_col:
+                st.plotly_chart(build_rain_drivers_correlation_chart(), width="stretch")
+            if h04.eda_figures:
+                with st.expander("Xem kho chín biểu đồ khám phá tĩnh lưu trữ gốc", expanded=False):
+                    render_figure_gallery(h04.eda_figures, captions_map=EDA_FIGURE_CAPTIONS, cols=2)
 
 
 # ---------------------------------------------------------------------------
@@ -973,6 +1002,7 @@ def render_page_3_clustering(
     render_page_hero(
         "Phân cụm Vùng Khí hậu Tự nhiên Việt Nam",
         get_page_theme(PAGE_OPTIONS[2])["atmosphere_note"],
+        page_name=PAGE_OPTIONS[2],
     )
 
     if h05.check.status == "BLOCKED":
@@ -982,19 +1012,29 @@ def render_page_3_clustering(
                 "Hệ thống chỉ đọc bảng gán cụm và hồ sơ vùng khí hậu đã hoàn thiện, không tự chạy lại thuật toán phân cụm trên giao diện. "
                 "Bạn có thể bật công tắc dữ liệu minh họa tương tác ở góc trên bên trái để xem trước cấu trúc bản đồ và bảng phân cụm 63 tỉnh thành.",
             )
-        pca_preview = paths.figures_eda_dir / "eda07_climate_clustering_preview_pca.png"
-        if pca_preview.is_file():
-            with st.container(border=True):
-                render_section_heading("Phân bố không gian 22 đặc trưng khí hậu trên hai thành phần chính đầu tiên")
-                st.markdown(
-                    "Phép chiếu hai thành phần chính giải thích 54,78 phần trăm tổng phương sai trên 22 đặc trưng khí hậu thuần túy "
-                    "khi không sử dụng tọa độ địa lý hay tên vùng hành chính, cho thấy các miền khí hậu tự nhiên tách biệt khá rõ ràng."
+        with st.container(border=True):
+            render_section_heading("Khám phá tương tác cấu trúc địa hình và phân vùng khí hậu 63 tỉnh thành")
+            st.markdown(
+                "Biểu đồ phân tán tương tác dưới đây thể hiện rõ sự phân hóa địa hình theo vĩ độ Bắc và độ cao trên tám vùng khí hậu Việt Nam, "
+                "cho phép di chuột tra cứu trực tiếp từng tỉnh thành cùng bản đồ phân vùng tương tác bên cạnh."
+            )
+            geo_c1, geo_c2 = st.columns([1.1, 1.0], gap="medium")
+            with geo_c1:
+                st.plotly_chart(build_interactive_geo_climate_scatter(locations_df), width="stretch")
+            with geo_c2:
+                fig_prev_map = build_vietnam_choropleth_map(
+                    locations_df,
+                    merged_geojson=merged_geojson,
+                    island_overlays=island_overlays,
+                    value_col="region",
+                    title="Bản đồ tám vùng khí hậu trên 63 tỉnh thành và hai quần đảo",
+                    colorbar_title="Vùng khí hậu",
+                    is_categorical=True,
+                    color_discrete_map=REGION_COLOR_MAP,
+                    category_orders={"region": list(REGION_ORDER)},
+                    height=450,
                 )
-                st.image(
-                    str(pca_preview),
-                    caption=EDA_FIGURE_CAPTIONS.get(pca_preview.name, ""),
-                    width="stretch",
-                )
+                st.plotly_chart(fig_prev_map, width="stretch")
         return
 
     assert h05.joined_cities_df is not None
@@ -1125,10 +1165,16 @@ def render_page_3_clustering(
         )
         render_bi_table(out_clu, max_height=380)
 
-    if h05.figures:
-        with st.container(border=True):
-            render_section_heading("Bộ biểu đồ phân tích phân cụm bổ sung")
-            render_figure_gallery(h05.figures, cols=2)
+    with st.container(border=True):
+        render_section_heading("Biểu đồ radar đa chiều và phân hóa địa hình giữa các cụm khí hậu")
+        rad_c1, rad_c2 = st.columns([1.05, 1.0], gap="medium")
+        with rad_c1:
+            st.plotly_chart(build_cluster_radar_chart(h05.profiles_df), width="stretch")
+        with rad_c2:
+            st.plotly_chart(build_interactive_geo_climate_scatter(locations_df), width="stretch")
+        if h05.figures:
+            with st.expander("Xem kho biểu đồ phân cụm tĩnh lưu trữ gốc", expanded=False):
+                render_figure_gallery(h05.figures, cols=2)
 
 
 # ---------------------------------------------------------------------------
@@ -1169,6 +1215,7 @@ def render_page_4_prediction(
     render_page_hero(
         "Dự báo Khả năng Mưa Ngày Kế Tiếp tại Việt Nam",
         get_page_theme(PAGE_OPTIONS[3])["atmosphere_note"],
+        page_name=PAGE_OPTIONS[3],
     )
 
     with st.container(border=True):
@@ -1331,13 +1378,13 @@ def render_page_4_prediction(
 
                         g_col, h_col = st.columns([1.0, 1.45], gap="medium")
                         with g_col:
-                            fig_gauge = build_probability_gauge_figure(
+                            render_animated_probability_gauge(
                                 prob_rain=inf_res.prob_rain,
                                 threshold=inf_res.threshold,
                                 province_label=str(city_to_prov.get(sel_city, sel_city)),
                                 target_date_str=inf_res.target_date.isoformat(),
+                                height=372,
                             )
-                            st.plotly_chart(fig_gauge, width="stretch")
                         with h_col:
                             fig_hist = build_8day_history_figure(
                                 inf_res.history_8d_df,
@@ -1593,6 +1640,7 @@ def render_page_5_performance_and_limits(
     render_page_hero(
         "Hiệu năng Đánh giá Mô hình Dự báo Mưa và Giới hạn Nghiên cứu",
         get_page_theme(PAGE_OPTIONS[4])["atmosphere_note"],
+        page_name=PAGE_OPTIONS[4],
     )
 
     if h06.metrics is None:
@@ -1610,53 +1658,86 @@ def render_page_5_performance_and_limits(
 
             g1, g2, g3, g4 = st.columns(4)
             with g1:
-                st.plotly_chart(build_bi_arc_gauge("Điểm PR AUC", 92.01, bar_color=BI_BLUE, subtitle="Tập kiểm tra năm 2024"), width="stretch")
+                render_animated_bi_arc_gauge("Điểm PR AUC", 92.01, bar_color=BI_BLUE, subtitle="Tập kiểm tra năm 2024")
             with g2:
-                st.plotly_chart(build_bi_arc_gauge("Điểm ROC AUC", 91.35, bar_color=BI_AMBER, subtitle="Tập kiểm tra năm 2024"), width="stretch")
+                render_animated_bi_arc_gauge("Điểm ROC AUC", 91.35, bar_color=BI_AMBER, subtitle="Tập kiểm tra năm 2024")
             with g3:
-                st.plotly_chart(build_bi_arc_gauge("Điểm cân bằng F1", 84.88, bar_color=BI_GREEN, subtitle="Ngưỡng quyết định 0,46"), width="stretch")
+                render_animated_bi_arc_gauge("Điểm cân bằng F1", 84.88, bar_color=BI_GREEN, subtitle="Ngưỡng quyết định 0,46")
             with g4:
-                st.plotly_chart(build_bi_arc_gauge("Tỷ lệ sai số tổng", 17.06, bar_color=BI_CORAL, subtitle="3.922 sai số trên 22.995 ngày"), width="stretch")
+                render_animated_bi_arc_gauge("Tỷ lệ sai số tổng", 17.06, bar_color=BI_CORAL, subtitle="3.922 sai số trên 22.995 ngày")
 
         with st.container(border=True):
-            render_section_heading("Ma trận nhầm lẫn và đối sánh với ba phương pháp cơ sở năm 2024")
+            render_section_heading("Ma trận nhầm lẫn và đối sánh tương tác với ba phương pháp cơ sở năm 2024")
             col_cm, col_bl = st.columns([1.0, 1.3], gap="medium")
             with col_cm:
                 st.plotly_chart(build_confusion_matrix_figure(TEST_2024_CONFUSION_MATRIX_REF, 0.46), width="stretch")
             with col_bl:
-                render_bi_table(
-                    pd.DataFrame(TEST_2024_BASELINES_TABLE),
-                    title="So sánh hiệu năng mô hình chính với ba phương pháp cơ sở",
-                    max_height=380,
-                    float_decimals=4,
+                bl_df_ref = pd.DataFrame(TEST_2024_BASELINES_TABLE)
+                sel_bl_metric = st.radio(
+                    "Chọn chỉ số đối chiếu trực quan",
+                    options=("PR AUC", "ROC AUC", "Điểm F1", "Sai số Brier"),
+                    horizontal=True,
+                    key="p5_ref_bl_metric",
                 )
+                st.plotly_chart(
+                    build_model_baseline_comparison_chart(bl_df_ref, sel_bl_metric),
+                    width="stretch",
+                )
+            render_bi_table(
+                bl_df_ref,
+                title="Bảng số liệu đối chiếu mô hình chính với ba phương pháp cơ sở năm 2024",
+                max_height=280,
+                float_decimals=4,
+            )
 
-        r1, r2 = st.tabs(
+        r1, r2, r3 = st.tabs(
             [
-                "Phân rã hiệu năng theo bốn mùa và tám vùng khí hậu",
-                "Bộ sáu biểu đồ đánh giá chi tiết mô hình dự báo mưa",
+                "Biểu đồ tương tác theo bốn mùa và tám vùng",
+                "Quét ngưỡng quyết định và hiệu chỉnh xác suất",
+                "Đóng góp đặc trưng và kiểm tra độ nhạy 60 ô lưới",
             ]
         )
         with r1:
             with st.container(border=True):
+                sdf_ref = pd.DataFrame(TEST_2024_SEASON_TABLE)
+                rdf_ref = pd.DataFrame(TEST_2024_REGION_TABLE)
+                fig_s_ref, fig_r_ref = build_season_region_performance_charts(sdf_ref, rdf_ref)
                 c_s, c_r = st.columns(2, gap="medium")
                 with c_s:
+                    st.plotly_chart(fig_s_ref, width="stretch")
                     render_bi_table(
-                        pd.DataFrame(TEST_2024_SEASON_TABLE),
+                        sdf_ref,
                         title="Hiệu năng dự báo theo bốn mùa khí tượng năm 2024",
-                        max_height=340,
+                        max_height=260,
                         float_decimals=4,
                     )
                 with c_r:
+                    st.plotly_chart(fig_r_ref, width="stretch")
                     render_bi_table(
-                        pd.DataFrame(TEST_2024_REGION_TABLE),
+                        rdf_ref,
                         title="Hiệu năng dự báo theo tám vùng khí hậu Việt Nam",
-                        max_height=380,
+                        max_height=300,
                         float_decimals=4,
                     )
         with r2:
             with st.container(border=True):
-                render_figure_gallery(h06.figures, captions_map=PREDICTION_FIGURE_CAPTIONS, cols=2)
+                fig_thr, fig_cal = build_threshold_and_calibration_charts(0.46)
+                tc1, tc2 = st.columns(2, gap="medium")
+                with tc1:
+                    st.plotly_chart(fig_thr, width="stretch")
+                with tc2:
+                    st.plotly_chart(fig_cal, width="stretch")
+        with r3:
+            with st.container(border=True):
+                fig_imp, fig_sens = build_feature_importance_and_grid_sensitivity_charts()
+                ic1, ic2 = st.columns(2, gap="medium")
+                with ic1:
+                    st.plotly_chart(fig_imp, width="stretch")
+                with ic2:
+                    st.plotly_chart(fig_sens, width="stretch")
+                if h06.figures:
+                    with st.expander("Xem kho sáu biểu đồ đánh giá tĩnh lưu trữ gốc", expanded=False):
+                        render_figure_gallery(h06.figures, captions_map=PREDICTION_FIGURE_CAPTIONS, cols=2)
 
         _render_limitations_section()
         return
@@ -1690,13 +1771,13 @@ def render_page_5_performance_and_limits(
 
         g1, g2, g3, g4 = st.columns(4)
         with g1:
-            st.plotly_chart(build_bi_arc_gauge("Điểm PR AUC", pr_auc_v * 100.0, bar_color=BI_BLUE, subtitle="Khả năng xếp hạng lớp mưa"), width="stretch")
+            render_animated_bi_arc_gauge("Điểm PR AUC", pr_auc_v * 100.0, bar_color=BI_BLUE, subtitle="Khả năng xếp hạng lớp mưa")
         with g2:
-            st.plotly_chart(build_bi_arc_gauge("Điểm ROC AUC", roc_auc_v * 100.0, bar_color=BI_AMBER, subtitle="Khả năng phân tách hai lớp"), width="stretch")
+            render_animated_bi_arc_gauge("Điểm ROC AUC", roc_auc_v * 100.0, bar_color=BI_AMBER, subtitle="Khả năng phân tách hai lớp")
         with g3:
-            st.plotly_chart(build_bi_arc_gauge("Điểm cân bằng F1", f1_v * 100.0, bar_color=BI_GREEN, subtitle=f"Ngưỡng quyết định {thr:.2f}"), width="stretch")
+            render_animated_bi_arc_gauge("Điểm cân bằng F1", f1_v * 100.0, bar_color=BI_GREEN, subtitle=f"Ngưỡng quyết định {thr:.2f}")
         with g4:
-            st.plotly_chart(build_bi_arc_gauge("Độ phủ phát hiện ngày mưa", rec_v * 100.0, bar_color=BI_CORAL, subtitle=f"Precision đạt {prec_v * 100.0:.1f}%"), width="stretch")
+            render_animated_bi_arc_gauge("Độ phủ phát hiện ngày mưa", rec_v * 100.0, bar_color=BI_CORAL, subtitle=f"Precision đạt {prec_v * 100.0:.1f}%")
 
     with st.container(border=True):
         render_section_heading("Ma trận nhầm lẫn và đối sánh với các phương pháp cơ sở")
@@ -1899,7 +1980,17 @@ def render_page_5_performance_and_limits(
 
     with t_figs:
         with st.container(border=True):
-            render_figure_gallery(h06.figures, captions_map=PREDICTION_FIGURE_CAPTIONS, cols=2)
+            fig_thr_d, fig_cal_d = build_threshold_and_calibration_charts(thr)
+            fig_imp_d, fig_sens_d = build_feature_importance_and_grid_sensitivity_charts()
+            dc1, dc2 = st.columns(2, gap="medium")
+            with dc1:
+                st.plotly_chart(fig_cal_d, width="stretch")
+            with dc2:
+                st.plotly_chart(fig_imp_d, width="stretch")
+            st.plotly_chart(fig_sens_d, width="stretch")
+            if h06.figures:
+                with st.expander("Xem kho biểu đồ đánh giá tĩnh lưu trữ gốc", expanded=False):
+                    render_figure_gallery(h06.figures, captions_map=PREDICTION_FIGURE_CAPTIONS, cols=2)
 
     _render_limitations_section()
 
@@ -2040,6 +2131,7 @@ def main() -> None:
         f"</div>",
         unsafe_allow_html=True,
     )
+    inject_chart_and_kpi_animators()
 
 
 if __name__ == "__main__":
