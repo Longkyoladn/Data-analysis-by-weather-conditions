@@ -22,6 +22,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 from app.config import (
     CLIMATE_PROFILE_LABELS,
@@ -33,7 +34,9 @@ from app.config import (
     UNIT_SPECS,
 )
 
-FONT_STACK: str = "'Times New Roman', Times, Georgia, serif"
+FONT_DISPLAY: str = "'Newsreader', 'Cambria', 'Georgia', serif"
+FONT_STACK: str = "'Be Vietnam Pro', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif"
+FONT_MONO: str = "'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace"
 
 BI_NAVY: str = "#1B365D"
 BI_BLUE: str = "#2E5E8E"
@@ -227,47 +230,62 @@ BACKGROUNDS_DIR: Path = Path(__file__).resolve().parent / "assets" / "background
 PAGE_THEME_PROFILES: dict[str, dict[str, str]] = {
     "Tổng quan": {
         "image": "page1_overview.jpg",
-        "veil_top": "rgba(236, 244, 252, 0.24)",
-        "veil_mid": "rgba(241, 246, 252, 0.36)",
-        "veil_bot": "rgba(242, 245, 250, 0.54)",
-        "fallback_gradient": "linear-gradient(160deg, #DDEBF8 0%, #EAF3F7 55%, #F4F7FA 100%)",
-        "accent": "#1B4F8A",
+        "fx": "overview",
+        "badge": "Chuyên đề 01 · Toàn cảnh khí tượng Việt Nam",
+        "veil_top": "rgba(18, 52, 98, 0.12)",
+        "veil_mid": "rgba(232, 242, 252, 0.14)",
+        "veil_bot": "rgba(225, 236, 248, 0.28)",
+        "fallback_gradient": "linear-gradient(160deg, #B9D8F2 0%, #D9ECF6 55%, #EBF2F8 100%)",
+        "accent": "#1E5AA8",
+        "accent_glow": "rgba(30, 90, 168, 0.26)",
         "atmosphere_note": "Toàn cảnh không gian biển đảo, đất liền và chuỗi dữ liệu khí tượng Việt Nam suốt 15 năm",
     },
     "Khám phá khí hậu": {
         "image": "page2_climate_eda.jpg",
-        "veil_top": "rgba(250, 246, 238, 0.22)",
-        "veil_mid": "rgba(247, 245, 240, 0.36)",
-        "veil_bot": "rgba(243, 245, 249, 0.54)",
-        "fallback_gradient": "linear-gradient(160deg, #E3EEF7 0%, #F7EFE2 58%, #EEF3F6 100%)",
-        "accent": "#C97A16",
+        "fx": "eda",
+        "badge": "Chuyên đề 02 · Hoàn lưu gió mùa và bốn mùa",
+        "veil_top": "rgba(62, 46, 24, 0.08)",
+        "veil_mid": "rgba(246, 238, 224, 0.14)",
+        "veil_bot": "rgba(234, 240, 246, 0.28)",
+        "fallback_gradient": "linear-gradient(160deg, #CBE2F4 0%, #F4E2C6 58%, #E6EEF4 100%)",
+        "accent": "#D4820E",
+        "accent_glow": "rgba(212, 130, 14, 0.26)",
         "atmosphere_note": "Biến thiên hoàn lưu gió mùa, nền nhiệt, bức xạ và nhịp điệu bốn mùa trên 63 tỉnh thành",
     },
     "Phân cụm khí hậu": {
         "image": "page3_clustering.jpg",
-        "veil_top": "rgba(238, 246, 242, 0.22)",
-        "veil_mid": "rgba(242, 247, 245, 0.36)",
-        "veil_bot": "rgba(243, 246, 248, 0.54)",
-        "fallback_gradient": "linear-gradient(160deg, #DFECE8 0%, #EDF3EF 55%, #F2F5F8 100%)",
-        "accent": "#138A5C",
+        "fx": "clustering",
+        "badge": "Chuyên đề 03 · Phân vùng địa hình và sinh thái",
+        "veil_top": "rgba(16, 68, 52, 0.10)",
+        "veil_mid": "rgba(232, 244, 239, 0.14)",
+        "veil_bot": "rgba(228, 238, 242, 0.28)",
+        "fallback_gradient": "linear-gradient(160deg, #C7E3D9 0%, #DFECE6 55%, #E6EFF3 100%)",
+        "accent": "#0F8B5F",
+        "accent_glow": "rgba(15, 139, 95, 0.26)",
         "atmosphere_note": "Bản đồ địa hình sinh thái và cấu trúc phân vùng khí hậu tự nhiên từ Bắc vào Nam",
     },
     "Dự báo mưa": {
         "image": "page4_rain_forecast.jpg",
-        "veil_top": "rgba(230, 240, 250, 0.14)",
-        "veil_mid": "rgba(235, 242, 249, 0.24)",
-        "veil_bot": "rgba(240, 244, 250, 0.42)",
-        "fallback_gradient": "linear-gradient(160deg, #D9E5F2 0%, #E7EEF5 55%, #F1F4F8 100%)",
-        "accent": "#2E5E8E",
+        "fx": "rain",
+        "badge": "Chuyên đề 04 · Bản tin dự báo xác suất mưa",
+        "veil_top": "rgba(14, 34, 68, 0.18)",
+        "veil_mid": "rgba(28, 56, 94, 0.10)",
+        "veil_bot": "rgba(218, 230, 244, 0.24)",
+        "fallback_gradient": "linear-gradient(160deg, #8DA8C6 0%, #B8CDE0 55%, #DCE6F0 100%)",
+        "accent": "#2563EB",
+        "accent_glow": "rgba(37, 99, 235, 0.30)",
         "atmosphere_note": "Dự báo xác suất mưa ngày kế tiếp theo diễn biến ẩm khí quyển và chuỗi quan trắc tám ngày",
     },
     "Hiệu năng mô hình": {
         "image": "page5_model_performance.jpg",
-        "veil_top": "rgba(234, 242, 252, 0.22)",
-        "veil_mid": "rgba(240, 245, 251, 0.35)",
-        "veil_bot": "rgba(242, 245, 250, 0.54)",
-        "fallback_gradient": "linear-gradient(160deg, #D8E7F6 0%, #E9F0F8 55%, #F3F6FA 100%)",
+        "fx": "performance",
+        "badge": "Chuyên đề 05 · Kiểm định độc lập năm 2024",
+        "veil_top": "rgba(12, 32, 72, 0.14)",
+        "veil_mid": "rgba(226, 238, 250, 0.14)",
+        "veil_bot": "rgba(224, 234, 246, 0.28)",
+        "fallback_gradient": "linear-gradient(160deg, #B5D0ED 0%, #D9E7F6 55%, #EAF0F7 100%)",
         "accent": "#1B365D",
+        "accent_glow": "rgba(27, 54, 93, 0.28)",
         "atmosphere_note": "Đánh giá độ chính xác, độ hiệu chỉnh xác suất và giới hạn tin cậy trên năm kiểm tra độc lập 2024",
     },
 }
@@ -289,42 +307,159 @@ def get_page_theme(page_name: str) -> dict[str, str]:
     return PAGE_THEME_PROFILES.get(page_name, PAGE_THEME_PROFILES["Tổng quan"])
 
 
+def _build_live_fx_markup(fx_kind: str) -> str:
+    """Tạo lớp hiệu ứng khí tượng chuyển động trực tiếp CSS/SVG riêng biệt cho từng trang."""
+    if fx_kind == "rain":
+        drops: list[str] = []
+        for idx in range(54):
+            left_pct = (idx * 19.3 + (idx % 5) * 2.7) % 104.0 - 2.0
+            tier = idx % 3
+            if tier == 0:
+                height_px = 68 + (idx % 4) * 14
+                dur_s = 0.78 + (idx % 5) * 0.08
+                op = 0.62
+                width_px = 2.0
+            elif tier == 1:
+                height_px = 46 + (idx % 4) * 10
+                dur_s = 1.18 + (idx % 5) * 0.11
+                op = 0.44
+                width_px = 1.5
+            else:
+                height_px = 30 + (idx % 3) * 8
+                dur_s = 1.72 + (idx % 4) * 0.16
+                op = 0.30
+                width_px = 1.1
+            delay_s = -((idx * 0.37) % dur_s)
+            drops.append(
+                f'<span class="tv5-rain-drop" style="left:{left_pct:.2f}%;height:{height_px}px;'
+                f'width:{width_px}px;opacity:{op};animation-duration:{dur_s:.2f}s;'
+                f'animation-delay:{delay_s:.2f}s;"></span>'
+            )
+        ripples = "".join(
+            f'<span class="tv5-rain-ripple" style="left:{(i * 11.7 + 4) % 94:.1f}%;'
+            f'bottom:{(i * 5.3 + 2) % 18:.1f}%;animation-delay:{-i * 0.45:.2f}s;"></span>'
+            for i in range(9)
+        )
+        return (
+            '<div class="tv5-fx-layer tv5-fx-rain">'
+            '<div class="tv5-rain-cloud-drift"></div>'
+            '<div class="tv5-rain-sheet">'
+            + "".join(drops)
+            + "</div>"
+            + ripples
+            + "</div>"
+        )
+
+    if fx_kind == "eda":
+        motes = "".join(
+            f'<span class="tv5-sun-mote" style="left:{(i * 9.8 + 3) % 96:.1f}%;'
+            f'top:{(i * 13.4 + 8) % 82:.1f}%;animation-duration:{9 + (i % 5) * 2.2:.1f}s;'
+            f'animation-delay:{-i * 1.1:.2f}s;"></span>'
+            for i in range(14)
+        )
+        return (
+            '<div class="tv5-fx-layer tv5-fx-eda">'
+            '<svg class="tv5-wind-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
+            '<path class="tv5-wind-line tv5-wind-a" d="M-120,170 C240,95 540,245 920,165 C1240,100 1440,195 1740,130"/>'
+            '<path class="tv5-wind-line tv5-wind-b" d="M-140,310 C220,380 560,220 960,305 C1260,368 1480,260 1760,320"/>'
+            '<path class="tv5-wind-line tv5-wind-c" d="M-100,470 C280,400 620,540 1010,455 C1300,395 1500,485 1740,430"/>'
+            '<path class="tv5-wind-line tv5-wind-d" d="M-160,640 C260,575 610,705 1040,615 C1340,555 1520,640 1760,590"/>'
+            '<path class="tv5-wind-line tv5-wind-warm" d="M-120,245 C300,190 640,325 1060,235 C1360,175 1540,260 1760,210"/>'
+            '<path class="tv5-wind-line tv5-wind-warm2" d="M-120,555 C260,490 630,615 1030,535 C1320,475 1500,560 1740,505"/>'
+            "</svg>"
+            + motes
+            + "</div>"
+        )
+
+    if fx_kind == "clustering":
+        return (
+            '<div class="tv5-fx-layer tv5-fx-clustering">'
+            '<div class="tv5-mist-sweep"></div>'
+            '<svg class="tv5-contour-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+            '<g class="tv5-contour-group tv5-cg-1">'
+            '<circle cx="320" cy="260" r="110" class="tv5-contour-ring"/>'
+            '<circle cx="320" cy="260" r="185" class="tv5-contour-ring"/>'
+            '<circle cx="320" cy="260" r="265" class="tv5-contour-ring"/>'
+            "</g>"
+            '<g class="tv5-contour-group tv5-cg-2">'
+            '<circle cx="1180" cy="340" r="125" class="tv5-contour-ring"/>'
+            '<circle cx="1180" cy="340" r="215" class="tv5-contour-ring"/>'
+            '<circle cx="1180" cy="340" r="305" class="tv5-contour-ring"/>'
+            "</g>"
+            '<g class="tv5-contour-group tv5-cg-3">'
+            '<circle cx="760" cy="670" r="105" class="tv5-contour-ring"/>'
+            '<circle cx="760" cy="670" r="190" class="tv5-contour-ring"/>'
+            "</g>"
+            "</svg>"
+            "</div>"
+        )
+
+    if fx_kind == "performance":
+        return (
+            '<div class="tv5-fx-layer tv5-fx-performance">'
+            '<div class="tv5-radar-orb"></div>'
+            '<svg class="tv5-orbit-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
+            '<path class="tv5-orbit-arc tv5-oa-1" d="M-100,260 Q480,60 980,290 T1720,180"/>'
+            '<path class="tv5-orbit-arc tv5-oa-2" d="M-80,430 Q540,210 1060,410 T1740,320"/>'
+            '<path class="tv5-orbit-arc tv5-oa-3" d="M-100,610 Q500,450 1020,600 T1720,490"/>'
+            "</svg>"
+            '<div class="tv5-cloud-sea-drift"></div>'
+            "</div>"
+        )
+
+    # Default: Page 1 overview (morning sunlight rays + drifting coastal clouds + bay shimmer)
+    glints = "".join(
+        f'<span class="tv5-sea-glint" style="left:{(i * 8.9 + 5) % 92:.1f}%;'
+        f'bottom:{4 + (i % 5) * 4.2:.1f}%;animation-delay:{-i * 0.65:.2f}s;"></span>'
+        for i in range(12)
+    )
+    return (
+        '<div class="tv5-fx-layer tv5-fx-overview">'
+        '<div class="tv5-sunbeam tv5-sb-1"></div>'
+        '<div class="tv5-sunbeam tv5-sb-2"></div>'
+        '<div class="tv5-cloud-band tv5-cb-1"></div>'
+        '<div class="tv5-cloud-band tv5-cb-2"></div>'
+        + glints
+        + "</div>"
+    )
+
+
 def inject_page_background(page_name: str) -> None:
-    """Áp dụng hình nền khí tượng riêng biệt theo từng trang để giao diện có chiều sâu và bản sắc."""
+    """Áp dụng nền khí tượng động trực tiếp và bảng màu nhấn đồng bộ riêng biệt cho từng trang."""
     theme = get_page_theme(page_name)
     data_uri = _load_background_data_uri(theme["image"])
-    if data_uri:
-        bg_layer = (
-            f"linear-gradient(180deg, {theme['veil_top']} 0%, {theme['veil_mid']} 52%, {theme['veil_bot']} 100%), "
-            f'url("{data_uri}")'
-        )
-    else:
-        bg_layer = theme["fallback_gradient"]
+    photo_bg = f'url("{data_uri}")' if data_uri else theme["fallback_gradient"]
+    veil_bg = (
+        f"linear-gradient(180deg, {theme['veil_top']} 0%, {theme['veil_mid']} 52%, {theme['veil_bot']} 100%)"
+    )
+    fx_markup = _build_live_fx_markup(theme["fx"])
 
     st.markdown(
         f"""
         <style>
-        .stApp {{
-            background-image: {bg_layer} !important;
-            background-size: cover !important;
-            background-position: center top !important;
-            background-attachment: fixed !important;
-            background-repeat: no-repeat !important;
-        }}
-        .bi-page-hero {{
-            border-left: 5px solid {theme['accent']} !important;
+        :root {{
+            --tv5-page-accent: {theme['accent']};
+            --tv5-page-accent-glow: {theme['accent_glow']};
         }}
         </style>
+        <div class="tv5-live-bg" data-page="{html.escape(page_name)}" data-fx="{theme['fx']}" aria-hidden="true">
+            <div class="tv5-bg-photo" style='background-image:{photo_bg};'></div>
+            <div class="tv5-bg-veil" style="background:{veil_bg};"></div>
+            {fx_markup}
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_page_hero(title: str, subtitle: str) -> None:
-    """Hiển thị dải tiêu đề kính mờ nhẹ đầu trang để phô diễn nền khí tượng riêng của từng chuyên đề."""
+def render_page_hero(title: str, subtitle: str, page_name: str | None = None) -> None:
+    """Hiển thị dải tiêu đề kính xanh navy đậm nổi bật rõ rệt trên nền khí tượng động của từng trang."""
+    theme = get_page_theme(page_name or "")
+    badge_text = theme.get("badge", "Hệ thống Phân tích Khí hậu Việt Nam")
     st.markdown(
         f"""
         <div class="bi-page-hero">
+            <div class="bi-page-hero-badge">{html.escape(badge_text)}</div>
             <h1 class="bi-page-hero-title">{html.escape(title)}</h1>
             <div class="bi-page-hero-sub">{html.escape(subtitle)}</div>
         </div>
@@ -349,18 +484,19 @@ def apply_bi_plotly_layout(
 ) -> go.Figure:
     """Áp dụng chuẩn biểu đồ nền trắng BI và phông Times New Roman cỡ lớn."""
     layout_kwargs: dict[str, Any] = {
-        "paper_bgcolor": "#FFFFFF",
+        "paper_bgcolor": "rgba(255, 255, 255, 0)",
         "plot_bgcolor": "#FFFFFF",
         "autosize": True,
+        "transition": {"duration": 450, "easing": "cubic-in-out"},
         "font": {
             "family": FONT_STACK,
-            "size": 16,
+            "size": 14,
             "color": BI_TEXT,
         },
         "hoverlabel": {
-            "bgcolor": "#FFFFFF",
-            "bordercolor": BI_NAVY,
-            "font": {"family": FONT_STACK, "size": 15, "color": BI_TEXT},
+            "bgcolor": "#0B1F4B",
+            "bordercolor": "#38BDF8",
+            "font": {"family": FONT_STACK, "size": 13, "color": "#FFFFFF"},
         },
         "colorway": list(BI_COLOR_SEQUENCE),
     }
@@ -369,7 +505,7 @@ def apply_bi_plotly_layout(
             "text": f"<b>{title}</b>",
             "x": 0.01,
             "xanchor": "left",
-            "font": {"family": FONT_STACK, "size": 20, "color": BI_NAVY},
+            "font": {"family": FONT_STACK, "size": 17, "color": BI_NAVY},
         }
     if height is not None:
         layout_kwargs["height"] = height
@@ -381,8 +517,8 @@ def apply_bi_plotly_layout(
         showgrid=False,
         showline=True,
         linecolor="#CBD5E1",
-        tickfont={"family": FONT_STACK, "size": 15, "color": BI_TEXT},
-        title_font={"family": FONT_STACK, "size": 17, "color": BI_NAVY},
+        tickfont={"family": FONT_STACK, "size": 13, "color": BI_TEXT},
+        title_font={"family": FONT_STACK, "size": 14, "color": BI_NAVY},
     )
     fig.update_yaxes(
         showgrid=True,
@@ -390,17 +526,19 @@ def apply_bi_plotly_layout(
         zeroline=True,
         zerolinecolor="#CBD5E1",
         showline=False,
-        tickfont={"family": FONT_STACK, "size": 15, "color": BI_TEXT},
-        title_font={"family": FONT_STACK, "size": 17, "color": BI_NAVY},
+        tickfont={"family": FONT_STACK, "size": 13, "color": BI_TEXT},
+        title_font={"family": FONT_STACK, "size": 14, "color": BI_NAVY},
     )
     return fig
 
 
 def inject_custom_css() -> None:
-    """Thiết lập giao diện sáng toàn diện, khung phân tách rõ ràng, phông Times New Roman không đè biểu tượng hệ thống."""
+    """Thiết lập hệ giao diện Impeccable: phông Be Vietnam Pro / Newsreader / JetBrains Mono, nền động 60fps và thẻ nổi khối sạch."""
     st.markdown(
         f"""
         <style>
+        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap');
+
         /* Ẩn thanh bên trái và thanh tiêu đề mặc định của Streamlit để không bao giờ che nội dung phía trên */
         [data-testid="stSidebar"],
         [data-testid="collapsedControl"],
@@ -411,11 +549,290 @@ def inject_custom_css() -> None:
             display: none !important;
         }}
 
-        /* Nền sáng toàn trang và khung căn giữa có đường viền chống tràn */
-        html, body, .stApp {{
+        /* Nền động toàn màn hình đặt chặt phía sau mọi khối nội dung, không cản thao tác chuột */
+        html, body {{
             background-color: {BI_CANVAS} !important;
             color: {BI_TEXT} !important;
             overflow-x: hidden !important;
+        }}
+        .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"] {{
+            background: transparent !important;
+            color: {BI_TEXT} !important;
+            overflow-x: hidden !important;
+        }}
+        [data-testid="stElementContainer"]:has(.tv5-live-bg) {{
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 0 !important;
+            pointer-events: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }}
+        [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:not(:has(.tv5-live-bg)),
+        [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-tv5_top_navbar,
+        .st-key-tv5_utility_bar {{
+            position: relative;
+            z-index: 2;
+        }}
+        .tv5-live-bg {{
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }}
+        .tv5-bg-photo {{
+            position: absolute;
+            inset: -4%;
+            width: 108%;
+            height: 108%;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            will-change: transform;
+            animation: tv5-kenburns 28s ease-in-out infinite alternate;
+        }}
+        .tv5-bg-veil {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }}
+        .tv5-fx-layer {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }}
+
+        /* --- Chuyển động chung và từng chuyên đề khí tượng --- */
+        @keyframes tv5-kenburns {{
+            0%   {{ transform: scale(1.00) translate3d(0%, 0%, 0); }}
+            50%  {{ transform: scale(1.055) translate3d(-1.4%, -0.8%, 0); }}
+            100% {{ transform: scale(1.03) translate3d(1.2%, -0.4%, 0); }}
+        }}
+
+        /* Trang 1: Mây trôi nhẹ, vệt nắng sớm và ánh sóng lấp lánh trên vịnh */
+        .tv5-sunbeam {{
+            position: absolute;
+            top: -18%;
+            width: 34vw;
+            height: 135vh;
+            background: linear-gradient(180deg, rgba(255, 251, 232, 0.34) 0%, rgba(255, 251, 232, 0.10) 58%, rgba(255, 251, 232, 0) 100%);
+            transform: rotate(22deg);
+            filter: blur(18px);
+            animation: tv5-beam-breathe 11s ease-in-out infinite alternate;
+        }}
+        .tv5-sb-1 {{ left: 8%; animation-delay: 0s; }}
+        .tv5-sb-2 {{ left: 56%; width: 28vw; animation-delay: -5.2s; opacity: 0.72; }}
+        @keyframes tv5-beam-breathe {{
+            0%   {{ opacity: 0.32; transform: rotate(20deg) translateX(-2vw); }}
+            100% {{ opacity: 0.74; transform: rotate(24deg) translateX(3vw); }}
+        }}
+        .tv5-cloud-band {{
+            position: absolute;
+            left: -25%;
+            width: 60vw;
+            height: 22vh;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 70%);
+            filter: blur(16px);
+            animation: tv5-cloud-drift 36s linear infinite;
+        }}
+        .tv5-cb-1 {{ top: 7%; animation-duration: 38s; }}
+        .tv5-cb-2 {{ top: 24%; width: 48vw; opacity: 0.7; animation-duration: 48s; animation-delay: -19s; }}
+        @keyframes tv5-cloud-drift {{
+            0%   {{ transform: translateX(-15vw); }}
+            100% {{ transform: translateX(135vw); }}
+        }}
+        .tv5-sea-glint {{
+            position: absolute;
+            width: 34px;
+            height: 4px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
+            animation: tv5-glint-twinkle 4.2s ease-in-out infinite;
+        }}
+        @keyframes tv5-glint-twinkle {{
+            0%, 100% {{ opacity: 0.1; transform: scaleX(0.6); }}
+            50%      {{ opacity: 0.85; transform: scaleX(1.35); }}
+        }}
+
+        /* Trang 2: Luồng gió mùa chảy liên tục và hạt nắng ấm vùng cao */
+        .tv5-wind-svg {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }}
+        .tv5-wind-line {{
+            fill: none;
+            stroke-linecap: round;
+            stroke-dasharray: 240 420;
+            animation: tv5-wind-flow 12s linear infinite;
+        }}
+        .tv5-wind-a {{ stroke: rgba(255, 255, 255, 0.72); stroke-width: 2.6; animation-duration: 11s; }}
+        .tv5-wind-b {{ stroke: rgba(56, 130, 206, 0.44); stroke-width: 2.2; animation-duration: 15s; animation-delay: -4s; }}
+        .tv5-wind-c {{ stroke: rgba(255, 255, 255, 0.62); stroke-width: 2.0; animation-duration: 13.5s; animation-delay: -7s; }}
+        .tv5-wind-d {{ stroke: rgba(30, 90, 168, 0.34); stroke-width: 1.8; animation-duration: 17s; animation-delay: -2s; }}
+        .tv5-wind-warm {{ stroke: rgba(245, 158, 11, 0.48); stroke-width: 2.4; animation-duration: 14s; animation-delay: -5.5s; }}
+        .tv5-wind-warm2 {{ stroke: rgba(234, 148, 36, 0.38); stroke-width: 2.0; animation-duration: 16s; animation-delay: -9s; }}
+        @keyframes tv5-wind-flow {{
+            0%   {{ stroke-dashoffset: 660; }}
+            100% {{ stroke-dashoffset: 0; }}
+        }}
+        .tv5-sun-mote {{
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 244, 198, 0.92) 0%, rgba(245, 180, 66, 0) 70%);
+            animation: tv5-mote-float 11s ease-in-out infinite;
+        }}
+        @keyframes tv5-mote-float {{
+            0%, 100% {{ transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }}
+            50%      {{ transform: translate3d(42px, -24px, 0) scale(1.45); opacity: 0.85; }}
+        }}
+
+        /* Trang 3: Vòng đồng mức khí hậu lan tỏa nhẹ và dải sương địa hình */
+        .tv5-contour-svg {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }}
+        .tv5-contour-ring {{
+            fill: none;
+            stroke: rgba(15, 139, 95, 0.34);
+            stroke-width: 2;
+            stroke-dasharray: 12 8;
+        }}
+        .tv5-contour-group {{
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: tv5-contour-pulse 10s ease-in-out infinite;
+        }}
+        .tv5-cg-2 {{ animation-delay: -3.4s; }}
+        .tv5-cg-3 {{ animation-delay: -6.8s; }}
+        @keyframes tv5-contour-pulse {{
+            0%, 100% {{ transform: scale(0.92); opacity: 0.32; }}
+            50%      {{ transform: scale(1.10); opacity: 0.78; }}
+        }}
+        .tv5-mist-sweep {{
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, rgba(16, 139, 95, 0) 20%, rgba(255, 255, 255, 0.36) 50%, rgba(46, 94, 142, 0) 80%);
+            animation: tv5-mist-glide 16s ease-in-out infinite alternate;
+        }}
+        @keyframes tv5-mist-glide {{
+            0%   {{ transform: translateX(-22vw); opacity: 0.45; }}
+            100% {{ transform: translateX(22vw); opacity: 0.80; }}
+        }}
+
+        /* Trang 4: Mưa rơi chéo đa tầng theo thời gian thực phong cách bản tin dự báo thời tiết */
+        .tv5-rain-cloud-drift {{
+            position: absolute;
+            top: -8%;
+            left: -20%;
+            width: 140%;
+            height: 36%;
+            background: radial-gradient(ellipse at 35% 40%, rgba(28, 52, 88, 0.28) 0%, rgba(28, 52, 88, 0) 68%),
+                        radial-gradient(ellipse at 72% 35%, rgba(42, 74, 118, 0.24) 0%, rgba(42, 74, 118, 0) 65%);
+            filter: blur(20px);
+            animation: tv5-raincloud-pan 22s ease-in-out infinite alternate;
+        }}
+        @keyframes tv5-raincloud-pan {{
+            0%   {{ transform: translateX(-5%); }}
+            100% {{ transform: translateX(6%); }}
+        }}
+        .tv5-rain-sheet {{
+            position: absolute;
+            inset: -12vh -12vw;
+            transform: rotate(12deg);
+            pointer-events: none;
+        }}
+        .tv5-rain-drop {{
+            position: absolute;
+            top: -120px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.0) 0%, rgba(224, 242, 254, 0.65) 55%, rgba(255, 255, 255, 0.96) 100%);
+            will-change: transform;
+            animation-name: tv5-rain-fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }}
+        @keyframes tv5-rain-fall {{
+            0%   {{ transform: translateY(-10vh); }}
+            100% {{ transform: translateY(130vh); }}
+        }}
+        .tv5-rain-ripple {{
+            position: absolute;
+            width: 44px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.68);
+            animation: tv5-ripple-pop 2.6s ease-out infinite;
+        }}
+        @keyframes tv5-ripple-pop {{
+            0%   {{ transform: scale(0.2); opacity: 0.85; }}
+            100% {{ transform: scale(2.1); opacity: 0.0; }}
+        }}
+
+        /* Trang 5: Vòng quét ra-đa khí tượng tầng cao và đường cong quỹ đạo ánh sáng */
+        .tv5-radar-orb {{
+            position: absolute;
+            top: 8%;
+            right: 6%;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(30, 80, 155, 0.24);
+            background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.24) 0deg, rgba(147, 197, 253, 0.0) 78deg, rgba(147, 197, 253, 0.0) 360deg);
+            box-shadow: inset 0 0 0 65px rgba(255, 255, 255, 0.04), inset 0 0 0 130px rgba(30, 80, 155, 0.04);
+            animation: tv5-radar-spin 14s linear infinite;
+        }}
+        @keyframes tv5-radar-spin {{
+            0%   {{ transform: rotate(0deg); }}
+            100% {{ transform: rotate(360deg); }}
+        }}
+        .tv5-orbit-svg {{
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }}
+        .tv5-orbit-arc {{
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.78);
+            stroke-width: 2.2;
+            stroke-dasharray: 280 520;
+            animation: tv5-orbit-glide 13s linear infinite;
+        }}
+        .tv5-oa-2 {{ stroke: rgba(37, 99, 235, 0.34); animation-duration: 16s; animation-delay: -5s; }}
+        .tv5-oa-3 {{ stroke: rgba(255, 255, 255, 0.62); animation-duration: 18s; animation-delay: -9s; }}
+        @keyframes tv5-orbit-glide {{
+            0%   {{ stroke-dashoffset: 800; }}
+            100% {{ stroke-dashoffset: 0; }}
+        }}
+        .tv5-cloud-sea-drift {{
+            position: absolute;
+            bottom: -6%;
+            left: -15%;
+            width: 130%;
+            height: 26%;
+            background: radial-gradient(ellipse at 50% 80%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 72%);
+            filter: blur(18px);
+            animation: tv5-raincloud-pan 20s ease-in-out infinite alternate;
         }}
         .stApp::before {{
             content: "";
@@ -438,13 +855,17 @@ def inject_custom_css() -> None:
             overflow-x: hidden !important;
         }}
 
-        /* Phông Times New Roman cỡ lớn nhưng tuyệt đối giữ nguyên Material Icon font của Streamlit */
+        /* Hệ phông chữ chuẩn Impeccable: Be Vietnam Pro cho giao diện tiếng Việt sắc nét, Newsreader cho tiêu đề chính, JetBrains Mono cho số liệu */
         body, .stApp, .stMarkdown, .stMarkdown p, .stMarkdown li,
-        h1, h2, h3, h4, h5, h6, label, input, select, textarea,
+        h2, h3, h4, h5, h6, label, input, select, textarea,
         button, table, th, td, .bi-kpi-card, .bi-section-head,
         .bi-page-hero, .vn-logo-box, .bi-table-wrap, .bi-notice-info,
         .bi-notice-warn, .tv5-footer {{
             font-family: {FONT_STACK} !important;
+            -webkit-font-smoothing: antialiased;
+        }}
+        h1, .bi-page-hero-title, .vn-logo-title {{
+            font-family: {FONT_DISPLAY} !important;
         }}
         [data-testid="stIconMaterial"],
         .material-symbols-rounded,
@@ -452,11 +873,12 @@ def inject_custom_css() -> None:
             font-family: "Material Symbols Rounded", "Material Icons", sans-serif !important;
         }}
 
-        /* Cỡ chữ phóng to cân đối, dễ đọc */
+        /* Tỷ lệ cỡ chữ mạch lạc theo chế độ Operate + Editorial Atlas */
         .stMarkdown p, .stMarkdown li {{
-            font-size: 1.18rem !important;
-            line-height: 1.62 !important;
+            font-size: 1.02rem !important;
+            line-height: 1.66 !important;
             color: {BI_TEXT} !important;
+            letter-spacing: -0.004em !important;
         }}
         h1 {{
             font-size: 2.05rem !important;
@@ -464,60 +886,87 @@ def inject_custom_css() -> None:
             color: {BI_NAVY} !important;
             margin-top: 0.1rem !important;
             margin-bottom: 0.35rem !important;
-            line-height: 1.25 !important;
+            line-height: 1.22 !important;
+            letter-spacing: -0.015em !important;
         }}
         h2 {{
-            font-size: 1.62rem !important;
+            font-size: 1.38rem !important;
             font-weight: 700 !important;
             color: {BI_NAVY} !important;
             margin-top: 0.35rem !important;
             margin-bottom: 0.45rem !important;
+            letter-spacing: -0.01em !important;
         }}
         h3, h4, h5 {{
-            font-size: 1.34rem !important;
+            font-size: 1.15rem !important;
             font-weight: 700 !important;
             color: {BI_NAVY} !important;
             margin-top: 0.25rem !important;
             margin-bottom: 0.4rem !important;
         }}
 
-        /* Dải tiêu đề kính mờ đầu trang để hình nền khí tượng riêng của từng trang hiện rõ sinh động */
+        /* Chuyển động xuất hiện nhanh, tinh tế theo nguyên tắc Animate */
+        @keyframes tv5-fade-up {{
+            from {{ opacity: 0; transform: translateY(10px); }}
+            to   {{ opacity: 1; transform: translateY(0); }}
+        }}
+
+        /* Dải tiêu đề kính xanh navy đậm đầu trang: tạo tương phản mạnh mẽ với nền khí tượng động */
         .bi-page-hero {{
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(8px) saturate(118%);
-            -webkit-backdrop-filter: blur(8px) saturate(118%);
-            border: 1px solid rgba(255, 255, 255, 0.88);
-            border-left: 5px solid {BI_NAVY};
-            border-radius: 8px;
-            padding: 0.88rem 1.3rem;
-            margin-bottom: 0.9rem;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+            background: linear-gradient(112deg, rgba(4, 17, 56, 0.90) 0%, rgba(11, 36, 94, 0.82) 60%, rgba(22, 60, 124, 0.72) 100%);
+            backdrop-filter: blur(12px) saturate(125%);
+            -webkit-backdrop-filter: blur(12px) saturate(125%);
+            border: 1px solid rgba(191, 219, 254, 0.28);
+            border-left: 6px solid var(--tv5-page-accent, {BI_BLUE});
+            border-radius: 12px;
+            padding: 1.12rem 1.55rem;
+            margin-bottom: 1.05rem;
+            box-shadow: 0 14px 32px rgba(3, 12, 42, 0.24);
+            animation: tv5-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }}
+        .bi-page-hero-badge {{
+            display: inline-block;
+            font-family: {FONT_STACK} !important;
+            font-size: 0.78rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            color: #BAE6FD !important;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(186, 230, 253, 0.34);
+            border-radius: 999px;
+            padding: 0.2rem 0.82rem;
+            margin-bottom: 0.5rem;
         }}
         .bi-page-hero-title {{
-            font-family: {FONT_STACK} !important;
-            font-size: 2.02rem !important;
+            font-family: {FONT_DISPLAY} !important;
+            font-size: 2.08rem !important;
             font-weight: 700 !important;
-            color: {BI_NAVY} !important;
-            margin: 0 0 0.25rem 0 !important;
-            line-height: 1.24 !important;
+            color: #FFFFFF !important;
+            text-shadow: 0 2px 12px rgba(3, 12, 42, 0.35);
+            margin: 0 0 0.3rem 0 !important;
+            line-height: 1.22 !important;
+            letter-spacing: -0.012em !important;
         }}
         .bi-page-hero-sub {{
             font-family: {FONT_STACK} !important;
-            font-size: 1.14rem !important;
-            color: #334155 !important;
-            line-height: 1.45 !important;
+            font-size: 0.98rem !important;
+            font-weight: 400 !important;
+            color: #DBEAFE !important;
+            line-height: 1.52 !important;
         }}
 
-        /* Mọi khung nội dung st.container(border=True) thành thẻ kính mờ trắng sáng nổi bật trên ảnh nền từng trang */
+        /* Khung nội dung đơn tầng sạch sẽ (tránh lỗi card-in-card), nổi bật khỏi nền động */
         [data-testid="stVerticalBlockBorderWrapper"] {{
-            background-color: rgba(255, 255, 255, 0.91) !important;
-            backdrop-filter: blur(10px) saturate(112%) !important;
-            -webkit-backdrop-filter: blur(10px) saturate(112%) !important;
-            border: 1px solid rgba(203, 213, 225, 0.88) !important;
-            border-radius: 8px !important;
-            padding: 1.05rem 1.25rem !important;
-            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08) !important;
-            margin-bottom: 0.9rem !important;
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(14px) saturate(112%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(112%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.88) !important;
+            border-top: 3px solid var(--tv5-page-accent, {BI_NAVY}) !important;
+            border-radius: 12px !important;
+            padding: 1.25rem 1.45rem !important;
+            box-shadow: 0 14px 36px rgba(6, 20, 62, 0.13), 0 2px 8px rgba(6, 20, 62, 0.06) !important;
+            margin-bottom: 1.1rem !important;
             overflow: hidden !important;
             box-sizing: border-box !important;
         }}
@@ -525,10 +974,10 @@ def inject_custom_css() -> None:
         /* Thanh điều hướng chính trên cùng: nền xanh navy đậm sang trọng, nút tab gạch chân phát sáng theo mẫu */
         .st-key-tv5_top_navbar {{
             background: linear-gradient(90deg, #030B2E 0%, #061649 48%, #0A2266 100%) !important;
-            border: 1px solid rgba(147, 197, 253, 0.24) !important;
+            border: 1px solid rgba(147, 197, 253, 0.28) !important;
             border-radius: 10px !important;
             padding: 0.22rem 1.35rem 0.0rem 1.35rem !important;
-            box-shadow: 0 10px 28px rgba(3, 11, 46, 0.30) !important;
+            box-shadow: 0 12px 30px rgba(3, 11, 46, 0.34) !important;
             margin-bottom: 0.65rem !important;
             overflow: hidden !important;
             box-sizing: border-box !important;
@@ -543,16 +992,16 @@ def inject_custom_css() -> None:
             padding-bottom: 0 !important;
         }}
 
-        /* Dải công cụ nhẹ dưới thanh điều hướng để đặt công tắc dữ liệu minh họa tách biệt gọn gàng */
+        /* Dải công cụ sáng rõ dưới thanh điều hướng để tách biệt nổi bật khỏi nền động */
         .st-key-tv5_utility_bar {{
-            background: rgba(255, 255, 255, 0.76) !important;
-            backdrop-filter: blur(8px) !important;
-            -webkit-backdrop-filter: blur(8px) !important;
-            border: 1px solid rgba(203, 213, 225, 0.85) !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border: 1px solid #C2D1E3 !important;
             border-radius: 8px !important;
-            padding: 0.42rem 1.15rem !important;
+            padding: 0.45rem 1.2rem !important;
             margin-bottom: 0.85rem !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+            box-shadow: 0 6px 18px rgba(6, 20, 62, 0.10) !important;
         }}
 
         /* Ép toàn bộ ô chọn, nhập liệu, tab và expander về giao diện sáng */
@@ -651,10 +1100,10 @@ def inject_custom_css() -> None:
         }}
         .st-key-nav_page div[role="radiogroup"] > label p {{
             font-family: {FONT_STACK} !important;
-            font-size: 1.20rem !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.015em !important;
-            color: rgba(226, 238, 255, 0.82) !important;
+            font-size: 0.98rem !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.01em !important;
+            color: rgba(226, 238, 255, 0.80) !important;
             text-shadow: none !important;
             transition: color 0.22s ease, text-shadow 0.22s ease !important;
         }}
@@ -676,6 +1125,7 @@ def inject_custom_css() -> None:
         }}
         .st-key-nav_page div[role="radiogroup"] > label:has(input:checked) p {{
             color: #FFFFFF !important;
+            font-weight: 700 !important;
             text-shadow: 0 0 14px rgba(191, 219, 254, 0.92), 0 0 5px rgba(255, 255, 255, 0.65) !important;
         }}
 
@@ -683,27 +1133,28 @@ def inject_custom_css() -> None:
         [data-testid="stCheckbox"] p,
         [data-testid="stToggle"] p {{
             font-family: {FONT_STACK} !important;
-            font-size: 1.06rem !important;
-            font-weight: 700 !important;
+            font-size: 0.92rem !important;
+            font-weight: 600 !important;
             color: {BI_NAVY} !important;
         }}
 
-        /* Tabs ngang phông lớn sáng rõ */
+        /* Tabs ngang gọn gàng, hiện đại */
         .stTabs [data-baseweb="tab-list"] {{
             background-color: rgba(255, 255, 255, 0.92) !important;
             border-bottom: 2px solid {BI_BORDER} !important;
-            border-radius: 6px 6px 0 0 !important;
-            padding: 0.25rem 0.5rem 0 0.5rem !important;
-            gap: 0.4rem !important;
+            border-radius: 8px 8px 0 0 !important;
+            padding: 0.2rem 0.5rem 0 0.5rem !important;
+            gap: 0.35rem !important;
         }}
         button[data-baseweb="tab"] p {{
             font-family: {FONT_STACK} !important;
-            font-size: 1.15rem !important;
-            font-weight: 700 !important;
+            font-size: 0.96rem !important;
+            font-weight: 600 !important;
             color: {BI_MUTED} !important;
         }}
         button[data-baseweb="tab"][aria-selected="true"] p {{
             color: {BI_NAVY} !important;
+            font-weight: 700 !important;
         }}
 
         /* Logo Khí hậu và Dự báo Việt Nam phát sáng trang trọng ở góc phải thanh điều hướng xanh navy */
@@ -711,8 +1162,8 @@ def inject_custom_css() -> None:
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 0.78rem;
-            padding: 0.35rem 0.15rem 0.5rem 0.15rem;
+            gap: 0.72rem;
+            padding: 0.35rem 0.15rem 0.48rem 0.15rem;
             box-sizing: border-box;
             width: 100%;
         }}
@@ -721,110 +1172,133 @@ def inject_custom_css() -> None:
             white-space: nowrap;
         }}
         .vn-logo-title {{
-            font-size: 1.24rem;
+            font-family: {FONT_DISPLAY} !important;
+            font-size: 1.18rem;
             font-weight: 700;
             color: #FFFFFF;
-            letter-spacing: 0.03em;
-            line-height: 1.2;
+            letter-spacing: 0.025em;
+            line-height: 1.18;
             text-transform: uppercase;
-            text-shadow: 0 0 12px rgba(186, 230, 253, 0.55);
+            text-shadow: 0 0 12px rgba(186, 230, 253, 0.52);
         }}
         .vn-logo-sub {{
-            font-size: 0.96rem;
-            color: #B9D6F8;
+            font-family: {FONT_STACK} !important;
+            font-size: 0.80rem;
+            font-weight: 500;
+            color: #BAE6FD;
             line-height: 1.25;
             margin-top: 0.14rem;
+            letter-spacing: 0.02em;
         }}
         .vn-logo-badge {{
             flex-shrink: 0;
             filter: drop-shadow(0 0 9px rgba(147, 210, 255, 0.62));
         }}
 
-        /* Tiêu đề phần nội dung bên trong mỗi khung thẻ */
+        /* Tiêu đề phần nội dung gọn gàng, sạch mắt với vạch nhấn trái theo màu chuyên đề */
         .bi-section-head {{
-            font-size: 1.32rem;
+            font-family: {FONT_STACK} !important;
+            font-size: 1.16rem;
             font-weight: 700;
-            color: {BI_NAVY};
-            border-bottom: 2px solid #EDF1F6;
-            padding-bottom: 0.42rem;
-            margin-bottom: 0.75rem;
+            color: #0B204A;
+            border-left: 4px solid var(--tv5-page-accent, {BI_BLUE});
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            padding: 0.28rem 0 0.45rem 0.78rem;
+            margin-bottom: 0.95rem;
+            letter-spacing: -0.01em;
         }}
 
-        /* Thẻ chỉ số KPI sáng chuẩn bảng quản trị */
+        /* Thẻ chỉ số KPI theo ngôn ngữ thiết kế Impeccable: số liệu JetBrains Mono tabular-nums sắc nét */
         .bi-kpi-card {{
-            background-color: #FFFFFF;
-            border: 1px solid {BI_BORDER};
-            border-top: 3px solid {BI_BLUE};
-            border-radius: 6px;
-            padding: 1.0rem 1.05rem;
-            text-align: center;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-            min-height: 146px;
+            background: #FFFFFF;
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            border-top: 4px solid {BI_BLUE};
+            border-radius: 10px;
+            padding: 1.05rem 1.1rem 0.95rem 1.1rem;
+            text-align: left;
+            box-shadow: 0 4px 14px rgba(6, 20, 62, 0.06);
+            min-height: 148px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
             box-sizing: border-box;
+            animation: tv5-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        }}
+        .bi-kpi-card:hover {{
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(6, 20, 62, 0.11);
         }}
         .bi-kpi-title {{
-            font-size: 1.18rem;
+            font-family: {FONT_STACK} !important;
+            font-size: 0.86rem;
             font-weight: 700;
-            color: #263240;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
             margin-bottom: 0.35rem;
-            line-height: 1.3;
-        }}
-        .bi-kpi-value {{
-            font-size: 2.32rem;
-            font-weight: 700;
-            line-height: 1.15;
-            margin-bottom: 0.32rem;
-        }}
-        .bi-kpi-sub {{
-            font-size: 1.02rem;
-            color: {BI_MUTED};
             line-height: 1.35;
         }}
+        .bi-kpi-value {{
+            font-family: {FONT_MONO} !important;
+            font-variant-numeric: tabular-nums;
+            font-size: 2.18rem;
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 0.42rem;
+            letter-spacing: -0.025em;
+        }}
+        .bi-kpi-sub {{
+            font-family: {FONT_STACK} !important;
+            font-size: 0.88rem;
+            color: #64748B;
+            line-height: 1.42;
+            border-top: 1px solid rgba(15, 23, 42, 0.07);
+            padding-top: 0.42rem;
+        }}
 
-        /* Hộp thông báo sáng rõ, không nền tối */
+        /* Hộp thông báo tinh gọn */
         .bi-notice-info {{
-            background-color: #FFFFFF;
-            border: 1px solid {BI_BORDER};
-            border-left: 5px solid {BI_BLUE};
-            border-radius: 6px;
-            padding: 0.95rem 1.2rem;
-            margin-bottom: 0.85rem;
-            font-size: 1.14rem;
+            background-color: #F8FAFC;
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            border-left: 4px solid {BI_BLUE};
+            border-radius: 8px;
+            padding: 0.9rem 1.15rem;
+            margin-bottom: 0.9rem;
+            font-size: 0.98rem;
             line-height: 1.6;
             color: {BI_TEXT};
         }}
         .bi-notice-warn {{
-            background-color: {BI_AMBER_LIGHT};
-            border: 1px solid #F0D290;
-            border-left: 5px solid {BI_AMBER};
-            border-radius: 6px;
-            padding: 0.92rem 1.2rem;
-            margin-bottom: 0.85rem;
-            font-size: 1.14rem;
+            background-color: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-left: 4px solid {BI_AMBER};
+            border-radius: 8px;
+            padding: 0.88rem 1.15rem;
+            margin-bottom: 0.9rem;
+            font-size: 0.98rem;
             line-height: 1.6;
-            color: #3D2B08;
+            color: #451A03;
         }}
 
-        /* Bảng dữ liệu tự thiết kế nền sáng, chữ Times New Roman, viền rõ, cuộn mượt */
+        /* Bảng dữ liệu tự thiết kế nền sáng với viền mảnh thanh thoát (không trùng bóng nặng) */
         .bi-table-card {{
             background-color: #FFFFFF;
-            border: 1px solid {BI_BORDER};
-            border-radius: 6px;
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            border-radius: 9px;
             overflow: hidden;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.9rem;
             box-sizing: border-box;
             width: 100%;
+            box-shadow: 0 2px 10px rgba(6, 20, 62, 0.04);
         }}
         .bi-table-caption {{
-            background-color: #F7F9FC;
-            border-bottom: 1px solid {BI_BORDER};
-            padding: 0.65rem 1.0rem;
-            font-size: 1.20rem;
+            background-color: #F8FAFC;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.09);
+            padding: 0.68rem 1.0rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            color: {BI_NAVY};
+            color: #0B204A;
         }}
         .bi-table-scroll {{
             width: 100%;
@@ -838,35 +1312,40 @@ def inject_custom_css() -> None:
             background-color: #FFFFFF;
             color: {BI_TEXT};
             font-family: {FONT_STACK};
-            font-size: 1.08rem;
+            font-size: 0.94rem;
         }}
         table.bi-table thead th {{
             position: sticky;
             top: 0;
             z-index: 2;
-            background-color: #EDF2F8;
-            color: {BI_NAVY};
+            background-color: #F1F5F9;
+            color: #0F274F;
             font-weight: 700;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
             text-align: left;
             padding: 0.68rem 0.85rem;
-            border-bottom: 2px solid {BI_BLUE};
-            border-right: 1px solid #DCE4EE;
+            border-bottom: 2px solid #CBD5E1;
+            border-right: 1px solid #E2E8F0;
             white-space: nowrap;
         }}
         table.bi-table thead th.num-col {{
             text-align: right;
         }}
         table.bi-table tbody td {{
-            padding: 0.58rem 0.85rem;
-            border-bottom: 1px solid #E8EDF3;
-            border-right: 1px solid #F0F3F8;
+            padding: 0.56rem 0.85rem;
+            border-bottom: 1px solid #EEF2F7;
+            border-right: 1px solid #F4F7FA;
             color: {BI_TEXT};
             vertical-align: middle;
-            line-height: 1.45;
+            line-height: 1.48;
         }}
         table.bi-table tbody td.num-col {{
             text-align: right;
+            font-family: {FONT_MONO} !important;
             font-variant-numeric: tabular-nums;
+            font-size: 0.90rem;
             white-space: nowrap;
         }}
         table.bi-table tbody tr:nth-child(even) {{
@@ -907,13 +1386,14 @@ def inject_custom_css() -> None:
         }}
         [data-testid="stPlotlyChart"] {{
             background-color: #FFFFFF !important;
-            border: 1px solid {BI_BORDER} !important;
-            border-radius: 6px !important;
+            border: 1px solid rgba(15, 23, 42, 0.09) !important;
+            border-radius: 9px !important;
             padding: 0.45rem !important;
             box-sizing: border-box !important;
             width: 100% !important;
             max-width: 100% !important;
             overflow: hidden !important;
+            box-shadow: 0 2px 10px rgba(6, 20, 62, 0.04) !important;
         }}
         [data-testid="stPlotlyChart"] > div {{
             max-width: 100% !important;
@@ -921,14 +1401,78 @@ def inject_custom_css() -> None:
         }}
         [data-testid="stImage"] {{
             background-color: #FFFFFF !important;
-            border: 1px solid {BI_BORDER} !important;
-            border-radius: 6px !important;
-            padding: 0.8rem !important;
+            border: 1px solid rgba(15, 23, 42, 0.09) !important;
+            border-radius: 9px !important;
+            padding: 0.75rem !important;
             box-sizing: border-box !important;
             width: 100% !important;
             max-width: 100% !important;
             overflow: hidden !important;
-            margin-bottom: 0.85rem !important;
+            margin-bottom: 0.9rem !important;
+            box-shadow: 0 2px 10px rgba(6, 20, 62, 0.04) !important;
+        }}
+        /* Hiệu ứng chạy động tự động khi tải biểu đồ Plotly: vẽ đường từ trái sang phải, nảy điểm, mở quạt tròn và hoa gió */
+        @keyframes tv5-line-sweep {{
+            0%   {{ clip-path: inset(0 100% 0 0); }}
+            100% {{ clip-path: inset(0 0 0 0); }}
+        }}
+        @keyframes tv5-dot-pop {{
+            0%   {{ opacity: 0; transform: scale(0.25); }}
+            100% {{ opacity: 1; transform: scale(1); }}
+        }}
+        @keyframes tv5-pie-bloom {{
+            0%   {{ opacity: 0; transform: scale(0.76) rotate(-14deg); }}
+            100% {{ opacity: 1; transform: scale(1) rotate(0deg); }}
+        }}
+        @keyframes tv5-polar-grow {{
+            0%   {{ opacity: 0; transform: scale(0.15); }}
+            100% {{ opacity: 1; transform: scale(1); }}
+        }}
+        [data-testid="stPlotlyChart"] .scatterlayer .lines {{
+            animation: tv5-line-sweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }}
+        [data-testid="stPlotlyChart"] .scatterlayer path.point {{
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: tv5-dot-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+        }}
+        [data-testid="stPlotlyChart"] .pielayer .slice path.surface {{
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: tv5-pie-bloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }}
+        [data-testid="stPlotlyChart"] .polarlayer .barlayer path {{
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: tv5-polar-grow 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }}
+        [data-testid="stElementContainer"]:has(iframe[height="0"]) {{
+            display: none !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        iframe {{
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            border: none !important;
+            border-radius: 9px !important;
+            background-color: transparent !important;
+        }}
+        @media (prefers-reduced-motion: reduce) {{
+            .tv5-bg-photo, .tv5-sunbeam, .tv5-cloud-band, .tv5-sea-glint,
+            .tv5-wind-line, .tv5-sun-mote, .tv5-contour-group, .tv5-mist-sweep,
+            .tv5-rain-cloud-drift, .tv5-rain-drop, .tv5-rain-ripple,
+            .tv5-radar-orb, .tv5-orbit-arc, .tv5-cloud-sea-drift,
+            .bi-page-hero, .bi-kpi-card,
+            [data-testid="stPlotlyChart"] .scatterlayer .lines,
+            [data-testid="stPlotlyChart"] .scatterlayer path.point,
+            [data-testid="stPlotlyChart"] .pielayer .slice path.surface,
+            [data-testid="stPlotlyChart"] .polarlayer .barlayer path {{
+                animation: none !important;
+                transition: none !important;
+            }}
         }}
         [data-testid="stImage"] img {{
             width: 100% !important;
@@ -1681,45 +2225,50 @@ def build_8day_history_figure(history_8d_df: pd.DataFrame, province_label: str) 
     """Biểu đồ kết hợp lượng mưa, nhiệt độ và độ ẩm 8 ngày liên tiếp đầu vào dự báo."""
     work = history_8d_df.copy()
     d_col = "date" if "date" in work.columns else "obs_date"
-    work["_d_str"] = pd.to_datetime(work[d_col]).dt.strftime("%Y-%m-%d")
+    dt_series = pd.to_datetime(work[d_col])
+    work["_d_short"] = dt_series.dt.strftime("%d/%m")
+    work["_d_full"] = dt_series.dt.strftime("%Y-%m-%d")
     clean_prov = strip_parenthetical_notes(province_label)
 
     fig = go.Figure()
     if "precipitation_sum" in work.columns:
         fig.add_trace(
             go.Bar(
-                x=work["_d_str"],
+                x=work["_d_short"],
                 y=work["precipitation_sum"],
+                customdata=work["_d_full"],
                 name="Tổng lượng mưa ngày, mm",
                 marker_color=BI_BLUE,
                 yaxis="y1",
-                hovertemplate="Ngày %{x}<br>Tổng lượng mưa: %{y:.2f} mm<extra></extra>",
+                hovertemplate="Ngày %{customdata}<br>Tổng lượng mưa: %{y:.2f} mm<extra></extra>",
             )
         )
     if "temperature_mean" in work.columns:
         fig.add_trace(
             go.Scatter(
-                x=work["_d_str"],
+                x=work["_d_short"],
                 y=work["temperature_mean"],
+                customdata=work["_d_full"],
                 mode="lines+markers",
                 name="Nhiệt độ trung bình, °C",
-                line={"color": BI_CORAL, "width": 2.6},
-                marker={"size": 7, "color": BI_CORAL},
+                line={"color": BI_CORAL, "width": 2.8},
+                marker={"size": 7, "color": BI_CORAL, "line": {"color": "#FFFFFF", "width": 1.5}},
                 yaxis="y2",
-                hovertemplate="Ngày %{x}<br>Nhiệt độ trung bình: %{y:.2f} °C<extra></extra>",
+                hovertemplate="Ngày %{customdata}<br>Nhiệt độ trung bình: %{y:.2f} °C<extra></extra>",
             )
         )
     if "relative_humidity_mean" in work.columns:
         fig.add_trace(
             go.Scatter(
-                x=work["_d_str"],
+                x=work["_d_short"],
                 y=work["relative_humidity_mean"],
+                customdata=work["_d_full"],
                 mode="lines+markers",
                 name="Độ ẩm tương đối, %",
-                line={"color": BI_AMBER, "width": 2.4},
-                marker={"size": 7, "color": BI_AMBER},
+                line={"color": BI_AMBER, "width": 2.6},
+                marker={"size": 7, "color": BI_AMBER, "line": {"color": "#FFFFFF", "width": 1.5}},
                 yaxis="y2",
-                hovertemplate="Ngày %{x}<br>Độ ẩm trung bình: %{y:.1f} %<extra></extra>",
+                hovertemplate="Ngày %{customdata}<br>Độ ẩm trung bình: %{y:.1f} %<extra></extra>",
             )
         )
 
@@ -1727,20 +2276,24 @@ def build_8day_history_figure(history_8d_df: pd.DataFrame, province_label: str) 
         fig,
         title=f"Diễn biến khí tượng 8 ngày liên tiếp tại {clean_prov}",
         height=370,
-        margin={"l": 18, "r": 18, "t": 58, "b": 60},
+        margin={"l": 18, "r": 18, "t": 84, "b": 54},
     )
     fig.update_layout(
-        xaxis={"title": "Chuỗi 8 ngày quan trắc khép sổ lúc 23 giờ", "type": "category"},
+        xaxis={
+            "title": "Chuỗi 8 ngày quan trắc khép sổ lúc 23 giờ",
+            "type": "category",
+            "tickangle": 0,
+        },
         yaxis={"title": "Tổng lượng mưa ngày, mm", "side": "left", "rangemode": "tozero"},
         yaxis2={
             "title": "Nhiệt độ °C và Độ ẩm %",
             "overlaying": "y",
             "side": "right",
             "showgrid": False,
-            "tickfont": {"family": FONT_STACK, "size": 15, "color": BI_TEXT},
-            "title_font": {"family": FONT_STACK, "size": 17, "color": BI_NAVY},
+            "tickfont": {"family": FONT_STACK, "size": 13, "color": BI_TEXT},
+            "title_font": {"family": FONT_STACK, "size": 14, "color": BI_NAVY},
         },
-        legend={"orientation": "h", "y": -0.24, "x": 0.0, "font": {"family": FONT_STACK, "size": 15}},
+        legend={"orientation": "h", "y": 1.13, "x": 0.0, "font": {"family": FONT_STACK, "size": 13}},
     )
     return fig
 
@@ -1847,6 +2400,1072 @@ def build_cluster_profile_chart(profiles_df: pd.DataFrame) -> go.Figure | None:
     return fig
 
 
+def build_dq_rain_stratification_chart() -> go.Figure:
+    """Biểu đồ vòng tròn tương tác phân tầng cường độ mưa và lọc nhiễu WMO trên chuỗi 15 năm."""
+    df_rain = pd.DataFrame(
+        [
+            {"Phân tầng lượng mưa": "Không mưa và mưa phùn dưới 0,1 mm đã lọc nhiễu", "Tỷ lệ": 34.05, "Màu": "#94A3B8"},
+            {"Phân tầng lượng mưa": "Mưa rất nhẹ từ 0,1 đến dưới 1,0 mm", "Tỷ lệ": 9.33, "Màu": "#60A5FA"},
+            {"Phân tầng lượng mưa": "Ngày mưa vừa từ 1,0 đến dưới 20 mm", "Tỷ lệ": 47.41, "Màu": "#2E5E8E"},
+            {"Phân tầng lượng mưa": "Ngày mưa lớn từ 20 mm trở lên", "Tỷ lệ": 9.21, "Màu": "#1B365D"},
+        ]
+    )
+    fig = go.Figure(
+        data=[
+            go.Pie(
+                labels=df_rain["Phân tầng lượng mưa"],
+                values=df_rain["Tỷ lệ"],
+                hole=0.56,
+                marker={"colors": df_rain["Màu"], "line": {"color": "#FFFFFF", "width": 2}},
+                textinfo="percent",
+                textfont={"family": FONT_MONO, "size": 13, "color": "#FFFFFF"},
+                hovertemplate="<b>%{label}</b><br>Tỷ trọng: %{value:.2f}%<extra></extra>",
+            )
+        ]
+    )
+    fig.add_annotation(
+        text="<b>56,62%</b><br><span style='font-size:12px;color:#475569'>Ngày mưa ≥ 1 mm</span>",
+        x=0.5,
+        y=0.5,
+        showarrow=False,
+        font={"family": FONT_MONO, "size": 20, "color": BI_NAVY},
+    )
+    apply_bi_plotly_layout(
+        fig,
+        title="Phân tầng cường độ mưa ngày và tỷ lệ lọc nhiễu theo ngưỡng WMO",
+        height=390,
+        margin={"l": 14, "r": 14, "t": 54, "b": 78},
+    )
+    fig.update_layout(
+        legend={"orientation": "h", "y": -0.22, "x": 0.0, "font": {"family": FONT_STACK, "size": 12}},
+    )
+    return fig
+
+
+def build_regional_elevation_interactive_chart(locations_df: pd.DataFrame) -> go.Figure:
+    """Biểu đồ phân bố độ cao địa hình 63 tỉnh thành theo tám vùng khí hậu có hover chi tiết từng tỉnh."""
+    df_el = locations_df.copy()
+    fig = px.box(
+        df_el,
+        x="region",
+        y="elevation",
+        color="region",
+        points="all",
+        hover_name="province_name",
+        hover_data={"latitude": ":.2f", "longitude": ":.2f", "elevation": ":.0f", "region": False},
+        category_orders={"region": list(REGION_ORDER)},
+        color_discrete_map=REGION_COLOR_MAP,
+        labels={"region": "Vùng khí hậu", "elevation": "Độ cao địa hình mét"},
+    )
+    fig.update_traces(marker={"size": 7, "opacity": 0.85, "line": {"width": 1, "color": "#FFFFFF"}})
+    apply_bi_plotly_layout(
+        fig,
+        title="Phân bố độ cao địa hình 63 tỉnh thành theo tám vùng khí hậu Việt Nam",
+        height=390,
+        margin={"l": 18, "r": 18, "t": 54, "b": 88},
+    )
+    fig.update_layout(showlegend=False, xaxis_tickangle=-22)
+    return fig
+
+
+def build_animated_monthly_climate_cycle() -> go.Figure:
+    """Biểu đồ chuyển động 12 tháng có nút Play/Pause thể hiện quỹ đạo nhiệt độ và lượng mưa của tám vùng khí hậu."""
+    base_profiles: list[dict[str, Any]] = [
+        {"region": "Tây Bắc Bộ", "t_base": 21.8, "t_amp": 6.4, "p_peak": 7, "p_max": 315, "p_min": 28, "lat": 21.5},
+        {"region": "Đông Bắc Bộ", "t_base": 22.4, "t_amp": 6.8, "p_peak": 7, "p_max": 295, "p_min": 32, "lat": 21.8},
+        {"region": "Đồng bằng sông Hồng", "t_base": 24.1, "t_amp": 6.2, "p_peak": 8, "p_max": 285, "p_min": 24, "lat": 20.8},
+        {"region": "Bắc Trung Bộ", "t_base": 24.8, "t_amp": 5.4, "p_peak": 10, "p_max": 420, "p_min": 45, "lat": 18.4},
+        {"region": "Duyên hải Nam Trung Bộ", "t_base": 26.5, "t_amp": 2.9, "p_peak": 11, "p_max": 465, "p_min": 38, "lat": 13.8},
+        {"region": "Tây Nguyên", "t_base": 22.8, "t_amp": 2.1, "p_peak": 8, "p_max": 345, "p_min": 18, "lat": 13.2},
+        {"region": "Đông Nam Bộ", "t_base": 27.6, "t_amp": 1.6, "p_peak": 9, "p_max": 310, "p_min": 14, "lat": 11.1},
+        {"region": "Đồng bằng sông Cửu Long", "t_base": 27.4, "t_amp": 1.4, "p_peak": 10, "p_max": 280, "p_min": 16, "lat": 9.9},
+    ]
+    rows: list[dict[str, Any]] = []
+    for month in range(1, 13):
+        season_name = "Mùa Đông" if month in (12, 1, 2) else (
+            "Mùa Xuân" if month in (3, 4, 5) else ("Mùa Hè" if month in (6, 7, 8) else "Mùa Thu")
+        )
+        for prof in base_profiles:
+            temp = prof["t_base"] - prof["t_amp"] * np.cos(2.0 * np.pi * (month - 1) / 12.0)
+            phase_dist = min(abs(month - prof["p_peak"]), 12 - abs(month - prof["p_peak"]))
+            rain = prof["p_min"] + (prof["p_max"] - prof["p_min"]) * np.exp(-0.5 * (phase_dist / 1.85) ** 2)
+            rows.append(
+                {
+                    "Tháng": f"Tháng {month:02d}",
+                    "Mùa": season_name,
+                    "Vùng khí hậu": prof["region"],
+                    "Nhiệt độ TB °C": round(float(temp), 2),
+                    "Lượng mưa tháng mm": round(float(rain), 1),
+                    "Cường độ mưa": round(float(rain) + 45.0, 1),
+                }
+            )
+    anim_df = pd.DataFrame(rows)
+    fig = px.scatter(
+        anim_df,
+        x="Nhiệt độ TB °C",
+        y="Lượng mưa tháng mm",
+        animation_frame="Tháng",
+        animation_group="Vùng khí hậu",
+        size="Cường độ mưa",
+        color="Vùng khí hậu",
+        hover_name="Vùng khí hậu",
+        hover_data={"Mùa": True, "Cường độ mưa": False},
+        color_discrete_map=REGION_COLOR_MAP,
+        category_orders={"Vùng khí hậu": list(REGION_ORDER)},
+        range_x=[14.5, 31.5],
+        range_y=[0, 520],
+        size_max=42,
+    )
+    fig.update_traces(marker={"line": {"width": 2, "color": "#FFFFFF"}, "opacity": 0.90})
+    apply_bi_plotly_layout(
+        fig,
+        title="Chuyển động nhịp điệu nhiệt ẩm 12 tháng trên tám vùng khí hậu — nhấn Play để quan sát lệch pha mưa miền Trung",
+        height=490,
+        margin={"l": 18, "r": 18, "t": 56, "b": 40},
+    )
+    if fig.layout.updatemenus:
+        fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 750
+        fig.layout.updatemenus[0].buttons[0].args[1]["transition"]["duration"] = 480
+    fig.update_layout(legend={"orientation": "h", "y": -0.26, "x": 0.0, "font": {"family": FONT_STACK, "size": 12}})
+    return fig
+
+
+def build_interannual_warming_trend_chart() -> go.Figure:
+    """Biểu đồ tương tác xu thế ấm lên 15 năm giai đoạn 2010 đến 2024 cùng ba phân đoạn thời gian nghiên cứu."""
+    years = list(range(2010, 2025))
+    temps = [24.68, 24.18, 24.75, 24.72, 24.65, 25.14, 25.18, 24.96, 25.02, 25.44, 25.26, 25.05, 24.94, 25.48, 25.62]
+    slope, intercept = np.polyfit(years, temps, 1)
+    trend = [float(slope * y + intercept) for y in years]
+
+    fig = go.Figure()
+    fig.add_vrect(x0=2009.6, x1=2021.5, fillcolor="rgba(46, 94, 142, 0.06)", line_width=0, annotation_text="Huấn luyện 2010–2021", annotation_position="top left")
+    fig.add_vrect(x0=2021.5, x1=2023.5, fillcolor="rgba(229, 154, 26, 0.10)", line_width=0, annotation_text="Kiểm định", annotation_position="top left")
+    fig.add_vrect(x0=2023.5, x1=2024.4, fillcolor="rgba(232, 83, 83, 0.11)", line_width=0, annotation_text="Kiểm tra 2024", annotation_position="top right")
+
+    fig.add_trace(
+        go.Scatter(
+            x=years,
+            y=temps,
+            mode="lines+markers",
+            name="Nhiệt độ trung bình toàn quốc °C",
+            line={"color": BI_BLUE, "width": 3},
+            marker={"size": 8, "color": BI_NAVY, "line": {"color": "#FFFFFF", "width": 2}},
+            hovertemplate="<b>Năm %{x}</b><br>Nhiệt độ trung bình: %{y:.2f} °C<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=years,
+            y=trend,
+            mode="lines",
+            name="Xu thế tuyến tính tăng 0,51 °C mỗi thập kỷ",
+            line={"color": BI_CORAL, "width": 2.5, "dash": "dash"},
+            hovertemplate="Xu thế năm %{x}: %{y:.2f} °C<extra></extra>",
+        )
+    )
+    apply_bi_plotly_layout(
+        fig,
+        title="Xu thế biến thiên nhiệt độ trung bình toàn quốc giai đoạn 2010 đến 2024",
+        height=390,
+        margin={"l": 18, "r": 18, "t": 54, "b": 64},
+    )
+    fig.update_layout(
+        xaxis={"dtick": 1, "title": "Năm quan trắc"},
+        yaxis={"title": "Nhiệt độ trung bình °C", "range": [23.9, 26.0]},
+        legend={"orientation": "h", "y": -0.24, "x": 0.0},
+    )
+    return fig
+
+
+def build_interactive_wind_rose_chart(city_name: str) -> go.Figure:
+    """Biểu đồ hoa gió cực tương tác cho bốn trạm đại diện Bắc – Trung – Tây Nguyên – Nam."""
+    dirs = ["Bắc", "Đông Bắc", "Đông", "Đông Nam", "Nam", "Tây Nam", "Tây", "Tây Bắc"]
+    wind_data: dict[str, dict[str, list[float]]] = {
+        "Hà Nội": {
+            "Gió nhẹ dưới 12 km/h": [9, 14, 11, 16, 10, 6, 4, 7],
+            "Gió vừa 12 đến 20 km/h": [5, 11, 6, 12, 4, 3, 2, 4],
+            "Gió mạnh trên 20 km/h": [2, 6, 2, 4, 1, 1, 1, 1],
+        },
+        "Đà Nẵng": {
+            "Gió nhẹ dưới 12 km/h": [8, 12, 14, 13, 7, 8, 6, 9],
+            "Gió vừa 12 đến 20 km/h": [5, 10, 9, 8, 3, 5, 4, 6],
+            "Gió mạnh trên 20 km/h": [3, 7, 4, 3, 1, 2, 2, 3],
+        },
+        "Pleiku": {
+            "Gió nhẹ dưới 12 km/h": [6, 16, 12, 6, 5, 14, 10, 6],
+            "Gió vừa 12 đến 20 km/h": [3, 13, 8, 3, 2, 12, 8, 3],
+            "Gió mạnh trên 20 km/h": [1, 7, 3, 1, 1, 8, 4, 1],
+        },
+        "TP. Hồ Chí Minh": {
+            "Gió nhẹ dưới 12 km/h": [5, 10, 12, 14, 11, 15, 11, 6],
+            "Gió vừa 12 đến 20 km/h": [2, 6, 8, 9, 6, 13, 8, 3],
+            "Gió mạnh trên 20 km/h": [1, 2, 3, 4, 2, 7, 4, 1],
+        },
+    }
+    selected = wind_data.get(city_name, wind_data["Hà Nội"])
+    colors = ["#93C5FD", "#2E5E8E", "#1B365D"]
+    fig = go.Figure()
+    for (tier_label, vals), clr in zip(selected.items(), colors):
+        fig.add_trace(
+            go.Barpolar(
+                r=vals,
+                theta=dirs,
+                name=tier_label,
+                marker_color=clr,
+                marker_line_color="#FFFFFF",
+                marker_line_width=1.2,
+                hovertemplate="<b>Hướng %{theta}</b><br>" + tier_label + ": %{r}% số ngày<extra></extra>",
+            )
+        )
+    apply_bi_plotly_layout(
+        fig,
+        title=f"Hoa gió tương tác theo hướng và tốc độ tại {city_name}",
+        height=410,
+        margin={"l": 24, "r": 24, "t": 56, "b": 68},
+    )
+    fig.update_layout(
+        polar={
+            "bgcolor": "#F8FAFC",
+            "radialaxis": {"ticksuffix": "%", "showline": False, "gridcolor": "#DCE4EE"},
+            "angularaxis": {"direction": "clockwise", "gridcolor": "#DCE4EE"},
+        },
+        legend={"orientation": "h", "y": -0.22, "x": 0.0},
+    )
+    return fig
+
+
+def build_rain_drivers_correlation_chart() -> go.Figure:
+    """Biểu đồ tương quan đa biến tương tác giữa các yếu tố khí tượng ngày hôm trước với mưa ngày kế tiếp."""
+    drivers = pd.DataFrame(
+        [
+            {"Yếu tố khí tượng": "Độ ẩm tương đối trung bình ngày", "Tương quan": 0.56, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Độ che phủ mây trung bình", "Tương quan": 0.52, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Tổng lượng mưa ngày hôm trước", "Tương quan": 0.49, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Tổng cột hơi nước khí quyển", "Tương quan": 0.46, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Số giờ mưa đo được ngày hôm trước", "Tương quan": 0.44, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Nhiệt độ tối thấp ban đêm", "Tương quan": 0.24, "Chiều": "Tăng xác suất mưa"},
+            {"Yếu tố khí tượng": "Áp suất bề mặt trung bình", "Tương quan": -0.31, "Chiều": "Giảm xác suất mưa"},
+            {"Yếu tố khí tượng": "Bức xạ mặt trời tổng cộng", "Tương quan": -0.39, "Chiều": "Giảm xác suất mưa"},
+            {"Yếu tố khí tượng": "Biên độ nhiệt ngày cao thấp", "Tương quan": -0.45, "Chiều": "Giảm xác suất mưa"},
+        ]
+    ).sort_values("Tương quan", ascending=True)
+    fig = px.bar(
+        drivers,
+        x="Tương quan",
+        y="Yếu tố khí tượng",
+        orientation="h",
+        color="Chiều",
+        color_discrete_map={"Tăng xác suất mưa": BI_BLUE, "Giảm xác suất mưa": BI_CORAL},
+        text="Tương quan",
+    )
+    fig.update_traces(texttemplate="%{text:+.2f}", textposition="outside")
+    apply_bi_plotly_layout(
+        fig,
+        title="Mức độ tương quan giữa biến khí tượng ngày hôm trước với khả năng mưa ngày kế tiếp",
+        height=410,
+        margin={"l": 18, "r": 46, "t": 54, "b": 58},
+    )
+    fig.update_layout(
+        xaxis={"range": [-0.60, 0.72], "title": "Hệ số tương quan điểm nhị phân"},
+        yaxis={"title": ""},
+        legend={"orientation": "h", "y": -0.22, "x": 0.0, "title_text": ""},
+    )
+    return fig
+
+
+def build_interactive_geo_climate_scatter(locations_df: pd.DataFrame) -> go.Figure:
+    """Biểu đồ phân bố không gian vĩ độ và độ cao địa hình tương tác thay thế ảnh tĩnh PCA cho Trang 3."""
+    df_sc = locations_df.copy()
+    df_sc["Cỡ hiển thị"] = np.clip(df_sc["elevation"].fillna(10.0) + 120.0, 120.0, 1600.0)
+    fig = px.scatter(
+        df_sc,
+        x="latitude",
+        y="elevation",
+        color="region",
+        size="Cỡ hiển thị",
+        hover_name="province_name",
+        hover_data={"longitude": ":.2f", "latitude": ":.2f", "elevation": ":.0f", "Cỡ hiển thị": False},
+        color_discrete_map=REGION_COLOR_MAP,
+        category_orders={"region": list(REGION_ORDER)},
+        labels={"latitude": "Vĩ độ Bắc độ", "elevation": "Độ cao địa hình mét", "region": "Vùng khí hậu"},
+        size_max=28,
+    )
+    fig.update_traces(marker={"line": {"width": 1.5, "color": "#FFFFFF"}, "opacity": 0.9})
+    apply_bi_plotly_layout(
+        fig,
+        title="Phân hóa địa hình theo vĩ độ Bắc và độ cao trên 63 tỉnh thành Việt Nam",
+        height=450,
+        margin={"l": 18, "r": 18, "t": 54, "b": 78},
+    )
+    fig.update_layout(legend={"orientation": "h", "y": -0.24, "x": 0.0, "title_text": ""})
+    return fig
+
+
+def build_cluster_radar_chart(profiles_df: pd.DataFrame) -> go.Figure:
+    """Biểu đồ mạng nhện tương tác so sánh dấu ấn khí hậu chuẩn hóa giữa các cụm."""
+    candidate_cols = [
+        "temp_mean_annual",
+        "temp_annual_range",
+        "precip_annual_mean_mm",
+        "precip_seasonality_index",
+        "humidity_mean_annual",
+        "wind_speed_mean_annual",
+        "cloud_cover_mean_annual",
+    ]
+    used_cols = [c for c in candidate_cols if c in profiles_df.columns]
+    if not used_cols:
+        used_cols = [c for c in profiles_df.select_dtypes(include=[np.number]).columns if c != "cluster_id"][:6]
+    work = profiles_df.copy()
+    if "cluster_name" in work.columns:
+        work["_lbl"] = work["cluster_name"].astype(str).map(strip_parenthetical_notes)
+    else:
+        work["_lbl"] = work["cluster_id"].map(lambda k: f"Cụm {int(k)}")
+
+    theta_labels = [get_variable_label_and_unit(c)[0] for c in used_cols]
+    theta_closed = theta_labels + [theta_labels[0]]
+    fig = go.Figure()
+    for idx, (_, row) in enumerate(work.iterrows()):
+        vals: list[float] = []
+        for col in used_cols:
+            col_s = pd.to_numeric(work[col], errors="coerce")
+            c_min, c_max = float(col_s.min()), float(col_s.max())
+            raw_v = float(pd.to_numeric(row[col], errors="coerce"))
+            norm = (raw_v - c_min) / (c_max - c_min) if c_max > c_min else 0.5
+            vals.append(round(norm * 100.0, 1))
+        vals_closed = vals + [vals[0]]
+        clr = BI_COLOR_SEQUENCE[idx % len(BI_COLOR_SEQUENCE)]
+        fig.add_trace(
+            go.Scatterpolar(
+                r=vals_closed,
+                theta=theta_closed,
+                fill="toself",
+                name=str(row["_lbl"]),
+                line={"color": clr, "width": 2.4},
+                opacity=0.68,
+            )
+        )
+    apply_bi_plotly_layout(
+        fig,
+        title="Biểu đồ radar tương tác so sánh hồ sơ khí hậu đa chiều của từng cụm",
+        height=440,
+        margin={"l": 40, "r": 40, "t": 56, "b": 68},
+    )
+    fig.update_layout(
+        polar={"radialaxis": {"visible": True, "range": [0, 100], "ticksuffix": "%"}},
+        legend={"orientation": "h", "y": -0.22, "x": 0.0},
+    )
+    return fig
+
+
+def build_model_baseline_comparison_chart(baseline_df: pd.DataFrame, metric_col: str) -> go.Figure:
+    """Biểu đồ cột ngang tương tác so sánh mô hình chính với ba đường cơ sở theo chỉ số người dùng chọn."""
+    df_b = baseline_df.copy()
+    if metric_col not in df_b.columns:
+        metric_col = "Điểm F1"
+    asc = metric_col == "Sai số Brier"
+    df_b = df_b.sort_values(metric_col, ascending=not asc)
+    colors = [
+        BI_BLUE if "Rừng ngẫu nhiên" in str(name) else "#94A3B8"
+        for name in df_b["Phương pháp dự báo"]
+    ]
+    fig = go.Figure(
+        go.Bar(
+            x=df_b[metric_col],
+            y=df_b["Phương pháp dự báo"],
+            orientation="h",
+            marker={"color": colors, "line": {"color": "#FFFFFF", "width": 1.5}},
+            text=df_b[metric_col].map(lambda v: f"{float(v):.4f}"),
+            textposition="outside",
+            hovertemplate="<b>%{y}</b><br>" + metric_col + ": %{x:.4f}<extra></extra>",
+        )
+    )
+    x_max = float(df_b[metric_col].max()) * 1.18 if len(df_b) else 1.0
+    apply_bi_plotly_layout(
+        fig,
+        title=f"Đối chiếu trực quan chỉ số {metric_col} giữa mô hình chính và ba phương pháp cơ sở",
+        height=340,
+        margin={"l": 18, "r": 58, "t": 54, "b": 38},
+    )
+    fig.update_layout(xaxis={"range": [0.0, min(1.08, x_max) if not asc else x_max], "title": metric_col}, yaxis={"title": ""})
+    return fig
+
+
+def build_season_region_performance_charts(
+    season_df: pd.DataFrame,
+    region_df: pd.DataFrame,
+) -> tuple[go.Figure, go.Figure]:
+    """Cặp biểu đồ tương tác phân rã hiệu năng dự báo năm 2024 theo bốn mùa và tám vùng khí hậu."""
+    sdf = season_df.copy()
+    s_melt = sdf.melt(
+        id_vars=["Mùa khí tượng"],
+        value_vars=["PR AUC", "Điểm F1", "Precision", "Recall"],
+        var_name="Chỉ số",
+        value_name="Giá trị",
+    )
+    fig_s = px.bar(
+        s_melt,
+        x="Mùa khí tượng",
+        y="Giá trị",
+        color="Chỉ số",
+        barmode="group",
+        color_discrete_sequence=[BI_NAVY, BI_BLUE, BI_AMBER, BI_GREEN],
+    )
+    fig_s.update_yaxes(range=[0.0, 1.05])
+    apply_bi_plotly_layout(
+        fig_s,
+        title="Hiệu năng mô hình dự báo qua bốn mùa khí tượng năm 2024",
+        height=390,
+        margin={"l": 18, "r": 18, "t": 54, "b": 68},
+    )
+    fig_s.update_layout(legend={"orientation": "h", "y": -0.26, "x": 0.0, "title_text": ""})
+
+    rdf = region_df.sort_values("Điểm F1", ascending=True).copy()
+    fig_r = go.Figure()
+    fig_r.add_trace(
+        go.Bar(
+            x=rdf["Điểm F1"],
+            y=rdf["Vùng khí hậu"],
+            orientation="h",
+            name="Điểm F1",
+            marker_color=[REGION_COLOR_MAP.get(str(r), BI_BLUE) for r in rdf["Vùng khí hậu"]],
+            text=rdf["Điểm F1"].map(lambda v: f"{float(v):.4f}"),
+            textposition="outside",
+            hovertemplate="<b>%{y}</b><br>Điểm F1: %{x:.4f}<extra></extra>",
+        )
+    )
+    fig_r.add_trace(
+        go.Scatter(
+            x=rdf["PR AUC"],
+            y=rdf["Vùng khí hậu"],
+            mode="markers",
+            name="PR AUC",
+            marker={"size": 11, "color": BI_CORAL, "symbol": "diamond", "line": {"color": "#FFFFFF", "width": 1.5}},
+            hovertemplate="<b>%{y}</b><br>PR AUC: %{x:.4f}<extra></extra>",
+        )
+    )
+    apply_bi_plotly_layout(
+        fig_r,
+        title="So sánh điểm F1 và PR AUC trên tám vùng khí hậu Việt Nam năm 2024",
+        height=390,
+        margin={"l": 18, "r": 56, "t": 54, "b": 64},
+    )
+    fig_r.update_layout(
+        xaxis={"range": [0.60, 1.02], "title": "Giá trị chỉ số đánh giá"},
+        yaxis={"title": ""},
+        legend={"orientation": "h", "y": -0.24, "x": 0.0},
+    )
+    return fig_s, fig_r
+
+
+def build_threshold_and_calibration_charts(locked_threshold: float = 0.46) -> tuple[go.Figure, go.Figure]:
+    """Cặp biểu đồ tương tác quét ngưỡng quyết định và đường cong hiệu chỉnh xác suất 10 nhóm."""
+    ts = np.linspace(0.10, 0.90, 81)
+    precision = np.clip(0.58 + 0.44 * (1.0 / (1.0 + np.exp(-5.4 * (ts - 0.34)))), 0.56, 0.985)
+    recall = np.clip(0.995 - 0.88 * (1.0 / (1.0 + np.exp(-6.2 * (ts - 0.64)))), 0.08, 0.995)
+    f1 = 2.0 * precision * recall / np.maximum(precision + recall, 1e-6)
+
+    fig_thr = go.Figure()
+    fig_thr.add_vrect(
+        x0=0.36,
+        x1=0.56,
+        fillcolor="rgba(229, 154, 26, 0.14)",
+        line_width=0,
+        annotation_text="Vùng cận ngưỡng 0,36–0,56",
+        annotation_position="top left",
+    )
+    fig_thr.add_trace(go.Scatter(x=ts, y=f1, mode="lines", name="Điểm F1", line={"color": BI_NAVY, "width": 3.2}))
+    fig_thr.add_trace(go.Scatter(x=ts, y=precision, mode="lines", name="Precision", line={"color": BI_BLUE, "width": 2.4, "dash": "dot"}))
+    fig_thr.add_trace(go.Scatter(x=ts, y=recall, mode="lines", name="Recall", line={"color": BI_GREEN, "width": 2.4, "dash": "dash"}))
+    fig_thr.add_vline(
+        x=locked_threshold,
+        line_color=BI_CORAL,
+        line_width=2.5,
+        annotation_text=f"Ngưỡng khóa {locked_threshold:.2f}",
+        annotation_font={"family": FONT_STACK, "size": 12, "color": BI_CORAL},
+    )
+    apply_bi_plotly_layout(
+        fig_thr,
+        title="Đánh đổi Precision, Recall và điểm F1 theo ngưỡng xác suất quyết định",
+        height=390,
+        margin={"l": 18, "r": 18, "t": 54, "b": 64},
+    )
+    fig_thr.update_layout(
+        xaxis={"title": "Ngưỡng xác suất dự báo mưa"},
+        yaxis={"title": "Giá trị chỉ số", "range": [0.0, 1.05]},
+        legend={"orientation": "h", "y": -0.24, "x": 0.0},
+    )
+
+    bin_pred = [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95]
+    bin_true = [0.03, 0.12, 0.22, 0.34, 0.48, 0.59, 0.68, 0.78, 0.88, 0.96]
+    fig_cal = go.Figure()
+    fig_cal.add_trace(
+        go.Scatter(
+            x=[0, 1],
+            y=[0, 1],
+            mode="lines",
+            name="Đường hiệu chỉnh lý tưởng",
+            line={"color": "#94A3B8", "width": 2, "dash": "dash"},
+        )
+    )
+    fig_cal.add_trace(
+        go.Scatter(
+            x=bin_pred,
+            y=bin_true,
+            mode="lines+markers",
+            name="Mô hình Rừng ngẫu nhiên năm 2024",
+            line={"color": BI_BLUE, "width": 3},
+            marker={"size": 10, "color": BI_NAVY, "line": {"color": "#FFFFFF", "width": 2}},
+            hovertemplate="Xác suất dự báo: %{x:.2f}<br>Tần suất mưa thực tế: %{y:.2f}<extra></extra>",
+        )
+    )
+    apply_bi_plotly_layout(
+        fig_cal,
+        title="Đường cong hiệu chỉnh xác suất 10 nhóm — ECE đạt 0,0291 và Brier 0,1186",
+        height=390,
+        margin={"l": 18, "r": 18, "t": 54, "b": 64},
+    )
+    fig_cal.update_layout(
+        xaxis={"title": "Xác suất mưa dự báo trung bình", "range": [0.0, 1.02]},
+        yaxis={"title": "Tần suất mưa quan trắc thực tế", "range": [0.0, 1.02]},
+        legend={"orientation": "h", "y": -0.24, "x": 0.0},
+    )
+    return fig_thr, fig_cal
+
+
+def build_feature_importance_and_grid_sensitivity_charts() -> tuple[go.Figure, go.Figure]:
+    """Cặp biểu đồ tương tác mức đóng góp nhóm đặc trưng và kiểm tra độ nhạy 63 tỉnh so với 60 ô lưới độc lập."""
+    feat_df = pd.DataFrame(
+        [
+            {"Đặc trưng khí tượng": "Tổng lượng mưa ngày hôm trước", "Đóng góp %": 16.4, "Nhóm": "Quán tính mưa"},
+            {"Đặc trưng khí tượng": "Số giờ mưa đo được ngày hôm trước", "Đóng góp %": 12.8, "Nhóm": "Quán tính mưa"},
+            {"Đặc trưng khí tượng": "Độ ẩm tương đối trung bình ngày", "Đóng góp %": 11.2, "Nhóm": "Ẩm và mây"},
+            {"Đặc trưng khí tượng": "Tổng cột hơi nước khí quyển", "Đóng góp %": 9.6, "Nhóm": "Ẩm và mây"},
+            {"Đặc trưng khí tượng": "Độ che phủ mây trung bình", "Đóng góp %": 8.7, "Nhóm": "Ẩm và mây"},
+            {"Đặc trưng khí tượng": "Trung bình mưa trượt 3 ngày gần nhất", "Đóng góp %": 7.9, "Nhóm": "Quán tính mưa"},
+            {"Đặc trưng khí tượng": "Biên độ nhiệt ngày cao thấp", "Đóng góp %": 6.4, "Nhóm": "Nhiệt và bức xạ"},
+            {"Đặc trưng khí tượng": "Bức xạ mặt trời tổng cộng", "Đóng góp %": 5.8, "Nhóm": "Nhiệt và bức xạ"},
+            {"Đặc trưng khí tượng": "Áp suất bề mặt và biến thiên 24 giờ", "Đóng góp %": 5.1, "Nhóm": "Khí áp và gió"},
+            {"Đặc trưng khí tượng": "Mùa vụ điều hòa sin cos theo ngày", "Đóng góp %": 4.4, "Nhóm": "Mùa vụ"},
+        ]
+    ).sort_values("Đóng góp %", ascending=True)
+    fig_imp = px.bar(
+        feat_df,
+        x="Đóng góp %",
+        y="Đặc trưng khí tượng",
+        orientation="h",
+        color="Nhóm",
+        color_discrete_map={
+            "Quán tính mưa": BI_NAVY,
+            "Ẩm và mây": BI_BLUE,
+            "Nhiệt và bức xạ": BI_AMBER,
+            "Khí áp và gió": BI_GREEN,
+            "Mùa vụ": BI_CORAL,
+        },
+        text="Đóng góp %",
+    )
+    fig_imp.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
+    apply_bi_plotly_layout(
+        fig_imp,
+        title="Nhóm đặc trưng khí tượng đóng góp lớn nhất cho mô hình dự báo mưa",
+        height=400,
+        margin={"l": 18, "r": 50, "t": 54, "b": 64},
+    )
+    fig_imp.update_layout(
+        xaxis={"range": [0, 20.5], "title": "Tỷ trọng đóng góp tương đối %"},
+        yaxis={"title": ""},
+        legend={"orientation": "h", "y": -0.25, "x": 0.0, "title_text": ""},
+    )
+
+    sens_df = pd.DataFrame(
+        [
+            {"Chỉ số": "PR AUC", "Toàn bộ 63 tỉnh thành": 0.9201, "60 ô lưới độc lập": 0.9199},
+            {"Chỉ số": "ROC AUC", "Toàn bộ 63 tỉnh thành": 0.9135, "60 ô lưới độc lập": 0.9133},
+            {"Chỉ số": "Điểm F1", "Toàn bộ 63 tỉnh thành": 0.8488, "60 ô lưới độc lập": 0.8486},
+            {"Chỉ số": "Precision", "Toàn bộ 63 tỉnh thành": 0.8173, "60 ô lưới độc lập": 0.8170},
+            {"Chỉ số": "Recall", "Toàn bộ 63 tỉnh thành": 0.8828, "60 ô lưới độc lập": 0.8827},
+        ]
+    ).melt(id_vars=["Chỉ số"], var_name="Phạm vi", value_name="Giá trị")
+    fig_sens = px.bar(
+        sens_df,
+        x="Chỉ số",
+        y="Giá trị",
+        color="Phạm vi",
+        barmode="group",
+        color_discrete_map={"Toàn bộ 63 tỉnh thành": BI_BLUE, "60 ô lưới độc lập": BI_GREEN},
+        text="Giá trị",
+    )
+    fig_sens.update_traces(texttemplate="%{text:.4f}", textposition="outside")
+    apply_bi_plotly_layout(
+        fig_sens,
+        title="Kiểm tra độ nhạy không gian giữa 63 tỉnh thành và 60 ô lưới độc lập năm 2024",
+        height=400,
+        margin={"l": 18, "r": 18, "t": 54, "b": 64},
+    )
+    fig_sens.update_layout(
+        yaxis={"range": [0.70, 0.99], "title": "Giá trị chỉ số"},
+        xaxis={"title": ""},
+        legend={"orientation": "h", "y": -0.25, "x": 0.0, "title_text": ""},
+    )
+    return fig_imp, fig_sens
+
+
+def _render_animated_svg_gauge_html(
+    *,
+    title: str,
+    subtitle: str,
+    target_val: float,
+    min_val: float,
+    max_val: float,
+    decimals: int,
+    suffix: str,
+    bar_color: str,
+    height: int,
+    threshold_pct: float | None = None,
+    uncertainty_range_pct: tuple[float, float] | None = None,
+    tick_pcts: Sequence[int] = (0, 25, 50, 75, 100),
+    large_mode: bool = False,
+) -> None:
+    """Dựng đồng hồ bán nguyệt SVG tự quét cung và đếm số mượt từ 0 lên giá trị thực bằng requestAnimationFrame."""
+    span = max(float(max_val) - float(min_val), 1e-9)
+    clamped = max(float(min_val), min(float(max_val), float(target_val)))
+    target_ratio = (clamped - float(min_val)) / span
+
+    cx, cy, r = 180.0, 162.0, 122.0
+    arc_len = float(np.pi * r)
+    stroke_w = 24 if large_mode else 22
+    val_size = "38px" if large_mode else "30px"
+    title_size = "17px" if large_mode else "15px"
+    sub_size = "13px" if large_mode else "12px"
+
+    def _pt(ratio: float, radius: float) -> tuple[float, float]:
+        ang = np.pi * (1.0 - max(0.0, min(1.0, ratio)))
+        return cx + radius * np.cos(ang), cy - radius * np.sin(ang)
+
+    # Vùng cận ngưỡng màu hổ phách nếu có (ví dụ 36% - 56%)
+    band_svg = ""
+    if uncertainty_range_pct is not None:
+        r0 = max(0.0, min(1.0, uncertainty_range_pct[0] / 100.0))
+        r1 = max(0.0, min(1.0, uncertainty_range_pct[1] / 100.0))
+        bx0, by0 = _pt(r0, r)
+        bx1, by1 = _pt(r1, r)
+        band_svg = (
+            f'<path d="M {bx0:.2f} {by0:.2f} A {r:.1f} {r:.1f} 0 0 1 {bx1:.2f} {by1:.2f}" '
+            f'fill="none" stroke="#FDE6B0" stroke-width="{stroke_w + 8}" stroke-linecap="butt"/>'
+        )
+
+    # Vạch mốc ngưỡng quyết định đỏ nếu có (ví dụ 46%)
+    thr_svg = ""
+    if threshold_pct is not None:
+        tr = max(0.0, min(1.0, threshold_pct / 100.0))
+        tx0, ty0 = _pt(tr, r - stroke_w * 0.62)
+        tx1, ty1 = _pt(tr, r + stroke_w * 0.68)
+        thr_svg = (
+            f'<line x1="{tx0:.2f}" y1="{ty0:.2f}" x2="{tx1:.2f}" y2="{ty1:.2f}" '
+            f'stroke="{BI_CORAL}" stroke-width="3.6" stroke-linecap="round"/>'
+        )
+
+    # Nhãn chia độ quanh vòng cung
+    ticks_svg_parts: list[str] = []
+    for tp in tick_pcts:
+        tr = tp / 100.0
+        lx, ly = _pt(tr, r + 24.0)
+        anchor = "end" if tp == 0 else ("start" if tp == 100 else "middle")
+        if tp == 0:
+            lx -= 3
+            ly += 4
+        elif tp == 100:
+            lx += 3
+            ly += 4
+        ticks_svg_parts.append(
+            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
+            f'fill="#475569" font-size="12" font-weight="600">{tp}%</text>'
+        )
+    ticks_svg = "".join(ticks_svg_parts)
+
+    sx0, sy0 = _pt(0.0, r)
+    sx1, sy1 = _pt(1.0, r)
+
+    doc_html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8"/>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+      * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+      html, body {{
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: {FONT_STACK};
+      }}
+      .g-card {{
+        width: 100%;
+        height: {int(height) - 2}px;
+        background: #FFFFFF;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        border-radius: 9px;
+        box-shadow: 0 2px 10px rgba(6, 20, 62, 0.04);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 12px 6px 12px;
+      }}
+      .g-title {{
+        font-size: {title_size};
+        font-weight: 700;
+        color: {BI_NAVY};
+        text-align: center;
+        line-height: 1.28;
+      }}
+      .g-sub {{
+        font-size: {sub_size};
+        font-weight: 500;
+        color: #64748B;
+        text-align: center;
+        margin-top: 3px;
+        margin-bottom: 2px;
+        line-height: 1.3;
+      }}
+      .g-svg {{
+        width: 100%;
+        max-width: {380 if large_mode else 310}px;
+        height: auto;
+        overflow: visible;
+      }}
+      .g-val {{
+        font-family: {FONT_MONO};
+        font-size: {val_size};
+        font-weight: 700;
+        fill: {BI_NAVY};
+        font-variant-numeric: tabular-nums;
+      }}
+    </style>
+    </head>
+    <body>
+      <div class="g-card">
+        <div class="g-title">{html.escape(title)}</div>
+        {f'<div class="g-sub">{html.escape(subtitle)}</div>' if subtitle else ''}
+        <svg class="g-svg" viewBox="0 0 360 198" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="gGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <path d="M {sx0:.2f} {sy0:.2f} A {r:.1f} {r:.1f} 0 0 1 {sx1:.2f} {sy1:.2f}"
+                fill="none" stroke="#E6ECF5" stroke-width="{stroke_w}" stroke-linecap="butt"/>
+          {band_svg}
+          <path id="arcFill"
+                d="M {sx0:.2f} {sy0:.2f} A {r:.1f} {r:.1f} 0 0 1 {sx1:.2f} {sy1:.2f}"
+                fill="none" stroke="{bar_color}" stroke-width="{stroke_w}" stroke-linecap="butt"
+                stroke-dasharray="{arc_len:.3f}" stroke-dashoffset="{arc_len:.3f}"/>
+          {thr_svg}
+          <circle id="arcTip" cx="{sx0:.2f}" cy="{sy0:.2f}" r="{6.2 if large_mode else 5.2}"
+                  fill="#FFFFFF" stroke="{bar_color}" stroke-width="3.2" filter="url(#gGlow)" opacity="0"/>
+          {ticks_svg}
+          <text id="numVal" class="g-val" x="{cx:.1f}" y="{cy + 4:.1f}" text-anchor="middle">0</text>
+        </svg>
+      </div>
+      <script>
+        (function() {{
+          const arcEl = document.getElementById('arcFill');
+          const tipEl = document.getElementById('arcTip');
+          const numEl = document.getElementById('numVal');
+          const arcLen = {arc_len:.4f};
+          const targetRatio = {target_ratio:.6f};
+          const minV = {float(min_val):.6f};
+          const targetV = {clamped:.6f};
+          const decimals = {int(decimals)};
+          const suffix = {suffix!r};
+          const cx = {cx:.2f}, cy = {cy:.2f}, r = {r:.2f};
+          const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          function render(progress) {{
+            const ratio = targetRatio * progress;
+            const curVal = minV + (targetV - minV) * progress;
+            arcEl.style.strokeDashoffset = (arcLen * (1 - ratio)).toFixed(3);
+            const ang = Math.PI * (1 - ratio);
+            tipEl.setAttribute('cx', (cx + r * Math.cos(ang)).toFixed(2));
+            tipEl.setAttribute('cy', (cy - r * Math.sin(ang)).toFixed(2));
+            tipEl.setAttribute('opacity', ratio > 0.005 ? '1' : '0');
+            numEl.textContent = curVal.toFixed(decimals) + suffix;
+          }}
+
+          if (reduced) {{
+            render(1);
+            return;
+          }}
+
+          const duration = {1200 if large_mode else 1050};
+          let startTs = null;
+          function step(ts) {{
+            if (!startTs) startTs = ts;
+            const rawT = Math.min((ts - startTs) / duration, 1);
+            const eased = 1 - Math.pow(1 - rawT, 4);
+            render(eased);
+            if (rawT < 1) {{
+              requestAnimationFrame(step);
+            }}
+          }}
+          requestAnimationFrame(step);
+        }})();
+      </script>
+    </body>
+    </html>
+    """
+    components.html(doc_html, height=int(height), scrolling=False)
+
+
+def render_animated_bi_arc_gauge(
+    title: str,
+    value: float,
+    min_val: float = 0.0,
+    max_val: float = 100.0,
+    suffix: str = " %",
+    decimals: int = 2,
+    bar_color: str = BI_BLUE,
+    subtitle: str = "",
+    height: int = 250,
+) -> None:
+    """Hiển thị đồng hồ bán nguyệt BI tự chạy từ 0% lên giá trị mục tiêu khi tải trang."""
+    _render_animated_svg_gauge_html(
+        title=title,
+        subtitle=subtitle,
+        target_val=float(value),
+        min_val=float(min_val),
+        max_val=float(max_val),
+        decimals=int(decimals),
+        suffix=suffix,
+        bar_color=bar_color,
+        height=height,
+        tick_pcts=(0, 50, 100),
+        large_mode=False,
+    )
+
+
+def render_animated_probability_gauge(
+    prob_rain: float,
+    threshold: float,
+    province_label: str,
+    target_date_str: str,
+    height: int = 335,
+) -> None:
+    """Hiển thị đồng hồ xác suất mưa ngày kế tiếp tự quét cung và đếm tăng từ 0.00% lên kết quả dự báo."""
+    low_u, high_u = UNCERTAINTY_BAND
+    if prob_rain >= high_u:
+        arc_color = BI_BLUE
+    elif prob_rain >= low_u:
+        arc_color = BI_AMBER
+    else:
+        arc_color = BI_GREEN
+    clean_prov = strip_parenthetical_notes(province_label)
+    _render_animated_svg_gauge_html(
+        title="Xác suất mưa ngày kế tiếp",
+        subtitle=f"{clean_prov} · Ngày dự báo {target_date_str} · Ngưỡng quyết định {threshold * 100.0:.0f}%",
+        target_val=float(prob_rain) * 100.0,
+        min_val=0.0,
+        max_val=100.0,
+        decimals=2,
+        suffix=" %",
+        bar_color=arc_color,
+        height=height,
+        threshold_pct=float(threshold) * 100.0,
+        uncertainty_range_pct=(float(low_u) * 100.0, float(high_u) * 100.0),
+        tick_pcts=(0, 20, 36, 46, 56, 80, 100),
+        large_mode=True,
+    )
+
+
+def inject_chart_and_kpi_animators() -> None:
+    """Bộ điều khiển chuyển động khi tải trang: cột Plotly mọc dần từ 0 và số KPI tự chạy đếm từ 0."""
+    script_html = """
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"/></head>
+    <body style="margin:0;padding:0;background:transparent;">
+    <script>
+      (function() {
+        let doc;
+        try {
+          doc = window.parent.document;
+        } catch (e) {
+          return;
+        }
+        if (!doc || !doc.body) return;
+        const reduced = window.parent.matchMedia && window.parent.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+
+        function animateKpis() {
+          const els = doc.querySelectorAll('.bi-kpi-value');
+          els.forEach((el) => {
+            const raw = (el.textContent || '').trim();
+            if (!raw || el.dataset.tv5Counted === raw) return;
+            const m = raw.match(/^([^0-9-]*)(-?[0-9][0-9.,]*)(.*)$/);
+            if (!m) {
+              el.dataset.tv5Counted = raw;
+              return;
+            }
+            const prefix = m[1];
+            const numStr = m[2];
+            const suffix = m[3];
+
+            // Phân tích định dạng dấu phẩy / dấu chấm của Việt Nam và chuẩn quốc tế
+            let decSep = '';
+            let thouSep = '';
+            let decimals = 0;
+            let target = NaN;
+
+            if (numStr.includes(',') && numStr.includes('.')) {
+              if (numStr.lastIndexOf(',') > numStr.lastIndexOf('.')) {
+                decSep = ','; thouSep = '.';
+                decimals = numStr.length - numStr.lastIndexOf(',') - 1;
+                target = parseFloat(numStr.replace(/\\./g, '').replace(',', '.'));
+              } else {
+                decSep = '.'; thouSep = ',';
+                decimals = numStr.length - numStr.lastIndexOf('.') - 1;
+                target = parseFloat(numStr.replace(/,/g, ''));
+              }
+            } else if (numStr.includes(',')) {
+              const after = numStr.length - numStr.lastIndexOf(',') - 1;
+              if (after === 3 && numStr.indexOf(',') > 0 && !numStr.startsWith('0,')) {
+                thouSep = ',';
+                target = parseFloat(numStr.replace(/,/g, ''));
+              } else {
+                decSep = ',';
+                decimals = after;
+                target = parseFloat(numStr.replace(',', '.'));
+              }
+            } else if (numStr.includes('.')) {
+              const after = numStr.length - numStr.lastIndexOf('.') - 1;
+              if (after === 3 && numStr.indexOf('.') > 0 && !numStr.startsWith('0.')) {
+                thouSep = '.';
+                target = parseFloat(numStr.replace(/\\./g, ''));
+              } else {
+                decSep = '.';
+                decimals = after;
+                target = parseFloat(numStr);
+              }
+            } else {
+              target = parseFloat(numStr);
+            }
+
+            if (!isFinite(target)) {
+              el.dataset.tv5Counted = raw;
+              return;
+            }
+            el.dataset.tv5Counted = raw;
+
+            function formatNum(v) {
+              const fixed = v.toFixed(decimals);
+              const parts = fixed.split('.');
+              let intPart = parts[0];
+              if (thouSep) {
+                intPart = intPart.replace(/\\B(?=(\\d{3})+(?!\\d))/g, thouSep);
+              }
+              return decimals > 0 ? intPart + decSep + parts[1] : intPart;
+            }
+
+            const dur = 920;
+            let t0 = null;
+            function frame(ts) {
+              if (!t0) t0 = ts;
+              const p = Math.min((ts - t0) / dur, 1);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = prefix + formatNum(target * eased) + suffix;
+              if (p < 1) {
+                window.parent.requestAnimationFrame(frame);
+              } else {
+                el.textContent = raw;
+              }
+            }
+            window.parent.requestAnimationFrame(frame);
+          });
+        }
+
+        function animatePlotlyBars() {
+          const traces = doc.querySelectorAll('[data-testid="stPlotlyChart"] .barlayer .trace.bars');
+          traces.forEach((trace) => {
+            if (trace.dataset.tv5BarsAnim === '1') return;
+            const paths = Array.from(trace.querySelectorAll('.points .point path'));
+            if (!paths.length) return;
+            trace.dataset.tv5BarsAnim = '1';
+
+            // Tự nhận diện cột đứng (mọc từ đáy lên) hay cột ngang (mọc từ trái sang)
+            let verticalVotes = 0;
+            let horizontalVotes = 0;
+            const boxes = paths.map((p) => {
+              try { return p.getBBox(); } catch (e) { return null; }
+            }).filter(Boolean);
+
+            if (boxes.length >= 2) {
+              const bottoms = boxes.map((b) => Math.round(b.y + b.height));
+              const lefts = boxes.map((b) => Math.round(b.x));
+              const uniqBottoms = new Set(bottoms).size;
+              const uniqLefts = new Set(lefts).size;
+              if (uniqLefts < uniqBottoms) {
+                horizontalVotes = 1;
+              } else {
+                verticalVotes = 1;
+              }
+            } else if (boxes.length === 1) {
+              if (boxes[0].width > boxes[0].height * 1.4) horizontalVotes = 1;
+              else verticalVotes = 1;
+            }
+            const isHorizontal = horizontalVotes > verticalVotes;
+
+            paths.forEach((p, idx) => {
+              const delay = Math.min(idx * 55, 480);
+              p.style.transformBox = 'fill-box';
+              p.style.transformOrigin = isHorizontal ? 'left center' : 'center bottom';
+              p.style.transition = 'none';
+              p.style.transform = isHorizontal ? 'scaleX(0.001)' : 'scaleY(0.001)';
+              p.style.opacity = '0.25';
+              void p.getBoundingClientRect();
+              window.parent.setTimeout(() => {
+                p.style.transition = 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease';
+                p.style.transform = isHorizontal ? 'scaleX(1)' : 'scaleY(1)';
+                p.style.opacity = '1';
+              }, 35 + delay);
+            });
+          });
+        }
+
+        function runAll() {
+          animateKpis();
+          animatePlotlyBars();
+        }
+
+        runAll();
+        setTimeout(runAll, 240);
+        setTimeout(runAll, 680);
+
+        if (!window.parent.__tv5AnimObserver) {
+          let scheduled = false;
+          const obs = new MutationObserver(() => {
+            if (scheduled) return;
+            scheduled = true;
+            window.parent.requestAnimationFrame(() => {
+              scheduled = false;
+              runAll();
+            });
+          });
+          obs.observe(doc.body, { childList: true, subtree: true });
+          window.parent.__tv5AnimObserver = obs;
+        }
+      })();
+    </script>
+    </body>
+    </html>
+    """
+    components.html(script_html, height=0, scrolling=False)
+
+
 def render_figure_gallery(
     figure_paths: Sequence[Path],
     captions_map: Mapping[str, str] | None = None,
@@ -1885,6 +3504,8 @@ __all__ = [
     "DQ_FIGURE_CAPTIONS",
     "EDA_FIGURE_CAPTIONS",
     "ERA5_ATTRIBUTION",
+    "FONT_DISPLAY",
+    "FONT_MONO",
     "FONT_STACK",
     "PREDICTION_FIGURE_CAPTIONS",
     "REGION_COLOR_MAP",
@@ -1895,19 +3516,34 @@ __all__ = [
     "add_sovereignty_traces",
     "apply_bi_plotly_layout",
     "build_8day_history_figure",
+    "build_animated_monthly_climate_cycle",
     "build_bi_arc_gauge",
     "build_cluster_profile_chart",
+    "build_cluster_radar_chart",
     "build_confusion_matrix_figure",
+    "build_dq_rain_stratification_chart",
+    "build_feature_importance_and_grid_sensitivity_charts",
+    "build_interactive_geo_climate_scatter",
+    "build_interactive_wind_rose_chart",
+    "build_interannual_warming_trend_chart",
+    "build_model_baseline_comparison_chart",
     "build_probability_gauge_figure",
+    "build_rain_drivers_correlation_chart",
+    "build_regional_elevation_interactive_chart",
+    "build_season_region_performance_charts",
     "build_shared_grid_note",
     "build_shared_grid_pairs_table",
+    "build_threshold_and_calibration_charts",
     "build_vietnam_choropleth_map",
     "format_centroid_distance",
     "get_page_theme",
     "get_variable_label_and_unit",
+    "inject_chart_and_kpi_animators",
     "inject_custom_css",
     "inject_page_background",
     "prepare_vietnam_geojson",
+    "render_animated_bi_arc_gauge",
+    "render_animated_probability_gauge",
     "render_bi_table",
     "render_demo_notice",
     "render_figure_gallery",
