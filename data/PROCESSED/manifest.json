@@ -1,6 +1,6 @@
 {
   "dataset_version": "era5_hourly_vietnam_63_locations_2010_2024_v1",
-  "generated_at_utc": "2026-12-04T06:48:12.235015+00:00",
+  "generated_at_utc": "2026-12-25T07:14:05.032973+00:00",
   "artifacts": [
     {
       "name": "weather_daily.parquet",
@@ -12,6 +12,16 @@
       "name": "tv3_clustering/city_climate_profiles.parquet",
       "path": "/Users/quanai06/Documents/Code/Data-analysis-by-weather-conditions/data/processed/tv3_clustering/city_climate_profiles.parquet",
       "sha256": "dcd0c9889dc143c889a7354463d5f2fe51b0143158235f654d80aa35b8556fe9"
+    },
+    {
+      "name": "tv3_clustering/city_climate_profiles_by_period.parquet",
+      "path": "/Users/quanai06/Documents/Code/Data-analysis-by-weather-conditions/data/processed/tv3_clustering/city_climate_profiles_by_period.parquet",
+      "sha256": "ad61eeb8b71608e7873dfd05abc34c475d87c981f415b0d4ca23c41fa2fcf5ab"
+    },
+    {
+      "name": "tv3_clustering/city_climate_profiles_by_period.csv",
+      "path": "/Users/quanai06/Documents/Code/Data-analysis-by-weather-conditions/data/processed/tv3_clustering/city_climate_profiles_by_period.csv",
+      "sha256": "b2cfa710a6dc1f20f978021732183d2666e6f5b2d4178530ec64b10dbf9e18ad"
     },
     {
       "name": "tv3_clustering/monthly_climatology.parquet",

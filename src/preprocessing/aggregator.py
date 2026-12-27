@@ -104,23 +104,15 @@ def aggregate_to_daily(
     return df_daily_contract, merged
 
 
-def build_tv3_clustering_datasets(
-    df_daily_extended: pd.DataFrame,
-    locations: pd.DataFrame,
-    rain_day_threshold_mm: float = RAIN_DAY_THRESHOLD_MM,
-) -> dict[str, pd.DataFrame]:
-    """Build city-level climate profiles and monthly climatology for TV3 clustering.
+TV3_TEMPORAL_PERIODS: tuple[tuple[str, int, int], ...] = (
+    ("2010-2014", 2010, 2014),
+    ("2015-2019", 2015, 2019),
+    ("2020-2024", 2020, 2024),
+)
 
-    Per task.md section 8.4:
-    - Clustering features exclude `region`, `latitude`, `longitude`, and `city_id` name bias.
-    - Geographic metadata is separated cleanly into `city_metadata`.
-    """
-    df = df_daily_extended.copy()
-    df["is_rain_day"] = (df["precipitation_sum"] >= rain_day_threshold_mm).astype(np.int32)
-    df["is_heavy_rain_day"] = (df["precipitation_sum"] >= HEAVY_RAIN_DAY_THRESHOLD_MM).astype(np.int32)
-    df["diurnal_temp_range"] = df["temperature_max"] - df["temperature_min"]
 
-    # Monthly sums per (city_id, year, month), then average across years for climatological monthly normals
+def _compute_climate_profile_and_monthly(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compute city-level climate profiles (22 features) and 12-month climatology for a daily slice."""
     monthly_year = df.groupby(["city_id", "year", "month"], as_index=False).agg(
         monthly_precip_mm=("precipitation_sum", "sum"),
         monthly_temp_mean=("temperature_mean", "mean"),
@@ -157,7 +149,6 @@ def build_tv3_clustering_datasets(
         monthly_climatology["v_wind_mean"].to_numpy(),
     )
 
-    # Annual aggregates per city across years
     yearly = df.groupby(["city_id", "year"], as_index=False).agg(
         annual_precip_mm=("precipitation_sum", "sum"),
         annual_rain_days=("is_rain_day", "sum"),
@@ -170,7 +161,6 @@ def build_tv3_clustering_datasets(
         heavy_rain_days_per_year=("annual_heavy_rain_days", "mean"),
     )
 
-    # Seasonality indices from 12-month climatology
     def _seasonality_stats(sub: pd.DataFrame) -> pd.Series:
         p = sub["precip_mm"].to_numpy()
         p_sum = float(np.sum(p))
@@ -216,6 +206,44 @@ def build_tv3_clustering_datasets(
         .sort_values("city_id")
         .reset_index(drop=True)
     )
+    return profiles, monthly_climatology
+
+
+def build_tv3_clustering_datasets(
+    df_daily_extended: pd.DataFrame,
+    locations: pd.DataFrame,
+    rain_day_threshold_mm: float = RAIN_DAY_THRESHOLD_MM,
+) -> dict[str, pd.DataFrame]:
+    """Build city-level climate profiles (full & 5-year periods) and monthly climatology for TV3.
+
+    Per task.md section 8.4:
+    - Clustering features exclude `region`, `latitude`, `longitude`, and `city_id` name bias.
+    - Geographic metadata is separated cleanly into `city_metadata`.
+    """
+    df = df_daily_extended.copy()
+    df["is_rain_day"] = (df["precipitation_sum"] >= rain_day_threshold_mm).astype(np.int32)
+    df["is_heavy_rain_day"] = (df["precipitation_sum"] >= HEAVY_RAIN_DAY_THRESHOLD_MM).astype(np.int32)
+    df["diurnal_temp_range"] = df["temperature_max"] - df["temperature_min"]
+
+    profiles, monthly_climatology = _compute_climate_profile_and_monthly(df)
+
+    # 5-year period slices for TV3 temporal stability audit (2010-2014, 2015-2019, 2020-2024)
+    period_frames: list[pd.DataFrame] = []
+    for period_label, y_start, y_end in TV3_TEMPORAL_PERIODS:
+        sub = df[(df["year"] >= y_start) & (df["year"] <= y_end)]
+        if sub.empty:
+            continue
+        p_prof, _ = _compute_climate_profile_and_monthly(sub)
+        p_prof.insert(2, "period", period_label)
+        p_prof.insert(3, "year_start", y_start)
+        p_prof.insert(4, "year_end", y_end)
+        period_frames.append(p_prof)
+
+    profiles_by_period = (
+        pd.concat(period_frames, ignore_index=True)
+        if period_frames
+        else pd.DataFrame(columns=["city_id", "dataset_version", "period", "year_start", "year_end"])
+    )
 
     metadata = locations[
         ["city_id", "display_name", "province_name", "latitude", "longitude", "elevation", "region", "geojson_name"]
@@ -223,6 +251,7 @@ def build_tv3_clustering_datasets(
 
     return {
         "city_climate_profiles": profiles,
+        "city_climate_profiles_by_period": profiles_by_period,
         "monthly_climatology": monthly_climatology,
         "city_metadata": metadata,
     }

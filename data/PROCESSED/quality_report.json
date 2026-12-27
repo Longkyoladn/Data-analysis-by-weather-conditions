@@ -110,6 +110,15 @@
       }
     }
   },
+  "hourly_coverage": {
+    "status": "PASSED",
+    "hours_per_city": 131489,
+    "date_range": [
+      "2010-01-01",
+      "2024-12-31"
+    ],
+    "first_local_day_hours": 17
+  },
   "cleaning_log": {
     "timezone_converted_to": "Asia/Ho_Chi_Minh",
     "date_range": [

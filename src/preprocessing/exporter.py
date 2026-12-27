@@ -88,11 +88,15 @@ def export_all_outputs(
 
         p_prof = tv3_dir / "city_climate_profiles.parquet"
         p_prof_csv = tv3_dir / "city_climate_profiles.csv"
+        p_period = tv3_dir / "city_climate_profiles_by_period.parquet"
+        p_period_csv = tv3_dir / "city_climate_profiles_by_period.csv"
         p_monthly = tv3_dir / "monthly_climatology.parquet"
         p_meta = tv3_dir / "city_metadata.csv"
 
         atomic_write_parquet(tv3_outputs["city_climate_profiles"], p_prof)
         atomic_write_csv(tv3_outputs["city_climate_profiles"], p_prof_csv)
+        atomic_write_parquet(tv3_outputs["city_climate_profiles_by_period"], p_period)
+        atomic_write_csv(tv3_outputs["city_climate_profiles_by_period"], p_period_csv)
         atomic_write_parquet(tv3_outputs["monthly_climatology"], p_monthly)
         atomic_write_csv(tv3_outputs["city_metadata"], p_meta)
 
@@ -100,12 +104,13 @@ def export_all_outputs(
         tv3_readme.write_text(
             "# TV3 Clustering Inputs\n\n"
             f"- `dataset_version`: `{dataset_version}`\n"
-            "- `city_climate_profiles.parquet` / `.csv`: 63-province climate features (excludes `region`, `latitude`, `longitude`, `elevation` so clustering does not leak geographic labels).\n"
+            "- `city_climate_profiles.parquet` / `.csv`: 63-province climate features (2010–2024, excludes `region`, `latitude`, `longitude`, `elevation` so clustering does not leak geographic labels).\n"
+            "- `city_climate_profiles_by_period.parquet` / `.csv`: Same 22 climate features computed separately for 3 five-year periods (`2010-2014`, `2015-2019`, `2020-2024`) to support TV3 temporal stability evaluation.\n"
             "- `monthly_climatology.parquet`: 63 provinces x 12 months climate normals.\n"
             "- `city_metadata.csv`: Geographic & administrative metadata for post-clustering interpretation and mapping.\n",
             encoding="utf-8",
         )
-        for p in (p_prof, p_monthly, p_meta):
+        for p in (p_prof, p_period, p_period_csv, p_monthly, p_meta):
             artifacts.append({"name": f"tv3_clustering/{p.name}", "path": str(p)})
 
     # 3. TV4 Prediction folder

@@ -174,6 +174,10 @@ def test_tv3_excludes_geo_and_tv4_no_cross_city_leakage():
     tv3 = build_tv3_clustering_datasets(df_ext, locs)
     prof_cols = set(tv3["city_climate_profiles"].columns)
     assert prof_cols.isdisjoint({"region", "latitude", "longitude", "elevation"})
+    period_df = tv3["city_climate_profiles_by_period"]
+    assert "period" in period_df.columns
+    assert set(period_df["period"]) == {"2020-2024"}
+    assert set(period_df.columns) - {"period", "year_start", "year_end"} == prof_cols
 
     tv4 = build_tv4_prediction_datasets(df_ext)
     pred = tv4["daily_prediction_dataset"]
