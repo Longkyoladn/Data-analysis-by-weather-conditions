@@ -3,8 +3,8 @@
 > **Tài liệu thuộc phạm vi sở hữu & điều phối:** Thành viên 5 (**TV5** — theo `task.md` Mục 10.3 `DOC-01..03`, Mục 10.6 và `docs/data_artifact_delivery.md`).
 > - **Đề tài:** *Khai phá đặc trưng vùng khí hậu và dự đoán khả năng mưa ngày kế tiếp tại Việt Nam (ERA5 2010–2024)*.
 > - **Thời lượng bảo vệ mục tiêu:** `15–18 phút` trình bày + `5–10 phút` Demo trực tiếp & Hỏi đáp (Q&A).
-> - **Đối soát số liệu:** `100%` con số trên 16 slide dưới đây được khóa chéo với [`docs/number_reconciliation_matrix.md`](number_reconciliation_matrix.md), [`docs/final_report.md`](final_report.md), [`docs/tv2_report_section.md`](tv2_report_section.md) và [`docs/tv4_report_section.md`](tv4_report_section.md).
-> - **Nguyên tắc trung thực học thuật:** Hai slide phân cụm của **TV3** (Slide 8–9) và khung thông tin manifest nguồn gốc của **TV1** (Slide 3) giữ đúng ô tích hợp **`[BLOCKED / CHỜ BÀN GIAO]`** — tuyệt đối không điền số ước đoán khi chưa có biên bản `ACCEPTED`.
+> - **Đối soát số liệu:** `100%` con số trên 16 slide dưới đây được khóa chéo với [`docs/number_reconciliation_matrix.md`](number_reconciliation_matrix.md), [`docs/final_report.md`](final_report.md), [`docs/tv1_report_section.md`](tv1_report_section.md), [`docs/tv2_report_section.md`](tv2_report_section.md) và [`docs/tv4_report_section.md`](tv4_report_section.md).
+> - **Nguyên tắc trung thực học thuật:** Slide 3 của **TV1** đã hoàn thiện theo manifest nguồn thực tế `H01`; hai slide phân cụm của **TV3** (Slide 8–9) giữ đúng ô tích hợp **`[BLOCKED / CHỜ BÀN GIAO]`** cho tới khi hoàn tất review và đồng bộ Chương 4 — tuyệt đối không điền số ước đoán khi chưa có biên bản `ACCEPTED`.
 
 ---
 
@@ -66,8 +66,9 @@
   - **Kiến trúc bàn giao nội bộ theo hợp đồng (`H01` → `H08`):**
     - `TV1 (H01)` → `TV2 (H02, H03, H04)` → `TV3 (H05)` & `TV4 (H06)` → `TV5 + TV1 (H07, H08)`.
     - Mọi gói kiểm nhận bằng mã băm **SHA-256**, `dataset_version`, `model_version` và kiểm thử tự động (`pytest`).
-  - **Ô thông tin dành cho TV1 hoàn thiện (`[CHỜ TV1 BÀN GIAO & DUYỆT H07]`):**
-    - `[CHỜ TV1 ĐIỀN]` Tóm tắt manifest nguồn `H01` (checksum 15 tệp `era5_hourly_2010..2024.parquet` gốc & quy trình khôi phục snapshot nội bộ).
+  - **Manifest nguồn `H01` & Quy trình khôi phục (`docs/tv1_report_section.md`, `H01_receipt.md`):**
+    - Kho lưu trữ chỉ đọc `DataMining_Weather` (`spec_fingerprint: e06a8bff...`, **`Final QA: PASS`**): **`15` tệp Parquet Hourly** (`8.284.248` dòng × `82` cột = **`784,72 MiB`**) + **`1.890` tệp RAW `jsonl.gz`** (`1,726 GiB`) + `5` tệp `METADATA/*` = **`1.910` tệp (`2,492 GiB`)**, `100%` đối chiếu **SHA-256** (`0` lỗi, `0` trùng khóa, `0` dòng pressure-level bị mask dưới địa hình).
+    - **Khôi phục & Tái lập:** Tải `15` tệp từ Google Drive vào `data/PROCESSED/hourly/` (lưu ý `PROCESSED` hoa khác `processed` thường trên Linux) hoặc chạy lại `notebooks/00_era5_hourly_collection.ipynb` (`PILOT → FULL`, xác thực `EDH_API_KEY`, ghi nguyên tử & resume); đồng bộ môi trường qua `requirements.txt` (Python `3.13`, lưu ý tương thích `scikit-learn 1.7.2` khi nạp bundle TV4).
 - **Hình/Bảng đi kèm:** Sơ đồ luồng phối hợp `TV1 → TV2 → {TV3, TV4} → TV5` (từ Mục 3 `task.md`).
 - **Ghi chú thuyết trình:** Làm rõ rằng toàn bộ dữ liệu khí tượng lấy từ Copernicus ERA5 qua DestinE (không phải toàn bộ từ Open-Meteo), và mọi thành viên tiêu thụ cùng một `dataset_version`.
 

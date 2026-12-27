@@ -125,7 +125,7 @@ Chỉ đánh dấu hoàn tất cổng **`G5 Final Submission`** khi toàn bộ c
 ### 5.1. Bảng tổng hợp trạng thái Ma trận bàn giao `H01` – `H08`
 | Mã gói | Luồng bàn giao | Reviewer chuyên môn | Biên bản SHA-256 | Trạng thái hiện tại |
 |---|---|---|---|---|
-| `H01` | `TV1 → TV2` (15 hourly + metadata + manifest nguồn) | TV2 kiểm nhận | `reports/handoff_receipts/H01_receipt.md` | `[ ] ACCEPTED` |
+| `H01` | `TV1 → TV2` (15 hourly + metadata + manifest nguồn) | TV2 kiểm nhận | [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md) | `[ ] ACCEPTED` *(TV1 đã lập biên bản đủ 15 SHA-256; chờ TV2 ký xác nhận)* |
 | `H02` | `TV2 → TV3` (`tv3_clustering/` climate profiles) | TV1 review; TV3 kiểm nhận | `reports/handoff_receipts/H02_receipt.md` | `[ ] ACCEPTED` |
 | `H03` | `TV2 → TV4` (`tv4_prediction/` 35 cột + split summary) | TV1 review; TV4 kiểm nhận | `reports/handoff_receipts/H03_receipt.md` | `[ ] ACCEPTED` |
 | `H04` | `TV2 → TV5` (`weather_daily` 22 cột + quality + EDA) | TV1 review; TV5 kiểm nhận | `reports/handoff_receipts/H04_receipt.md` | `[ ] ACCEPTED` |
@@ -138,7 +138,8 @@ Chỉ đánh dấu hoàn tất cổng **`G5 Final Submission`** khi toàn bộ c
 - [ ] Đã điền đầy đủ **Mục 16 `task.md`** (họ tên thật tương ứng `TV1–TV5`, commit chốt bản nộp, ngày kiểm nhận thực tế).
 - [ ] Chạy `python scripts/verify_tv5_handoffs.py --strict-exit-code` trên máy demo trả về mã thoát **`0`** (`H04`, `H05`, `H06` đều `READY`).
 - [ ] Chạy `python -m pytest --strict-markers -q` đạt **`100% PASSED`**.
-- [ ] Toàn bộ ô `[BLOCKED / CHỜ BÀN GIAO]` của TV1 (Chương 2, Slide 3) và TV3 (Chương 4, Slide 8–9, Mục 2.3 `docs/number_reconciliation_matrix.md`) đã được điền bằng kết quả thực nghiệm thật và có chữ ký xác nhận của chính tác giả.
+- [x] **Phần TV1 trong `H07` đã hoàn tất:** [`docs/tv1_report_section.md`](tv1_report_section.md), Chương 2 [`docs/final_report.md`](final_report.md), Slide 3 [`docs/slide_deck.md`](slide_deck.md), đối chiếu [`docs/number_reconciliation_matrix.md`](number_reconciliation_matrix.md), biên bản [`H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md) và hồ sơ điều phối [`TV1_integration_and_handoff_tracker.md`](../reports/handoff_receipts/TV1_integration_and_handoff_tracker.md).
+- [ ] Toàn bộ ô `[BLOCKED / CHỜ BÀN GIAO]` còn lại của TV3 (Chương 4, Slide 8–9, Mục 2.3 `docs/number_reconciliation_matrix.md`) đã được tích hợp sau khi TV4 review `H05` và có chữ ký xác nhận của chính tác giả (`TV2`, `TV3`, `TV4`).
 - [ ] Không sửa đổi `locked_selection.json`, không sửa đường dẫn tuyệt đối trong holdout receipt gốc của TV4 và không chấm lại `Test 2024`.
 - [ ] Đã kiểm tra bảo mật toàn bộ kho mã và tài liệu nộp: **không chứa token, mật khẩu, khóa API, đường dẫn nhạy cảm hay dữ liệu/model nhị phân nặng bị commit nhầm vào Git**.
 - [ ] Đã xuất bản PDF của Báo cáo tổng kết, bản PDF/PPTX của bộ 16 Slide và lưu kèm thư mục ảnh/video dự phòng `demo_backup/`.
