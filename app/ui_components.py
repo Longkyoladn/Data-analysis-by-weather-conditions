@@ -34,9 +34,9 @@ from app.config import (
     UNIT_SPECS,
 )
 
-FONT_DISPLAY: str = "'Newsreader', 'Cambria', 'Georgia', serif"
-FONT_STACK: str = "'Be Vietnam Pro', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif"
-FONT_MONO: str = "'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace"
+FONT_STACK: str = "'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif"
+FONT_DISPLAY: str = FONT_STACK
+FONT_MONO: str = FONT_STACK
 
 BI_NAVY: str = "#1B365D"
 BI_BLUE: str = "#2E5E8E"
@@ -226,66 +226,104 @@ REGION_COLOR_MAP: dict[str, str] = {
 }
 
 BACKGROUNDS_DIR: Path = Path(__file__).resolve().parent / "assets" / "backgrounds"
+FONTS_DIR: Path = Path(__file__).resolve().parent / "assets" / "fonts"
+
+_VIETNAMESE_UNICODE_RANGE: str = (
+    "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, "
+    "U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB"
+)
+_LATIN_UNICODE_RANGE: str = (
+    "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, "
+    "U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, "
+    "U+2212, U+2215, U+FEFF, U+FFFD"
+)
+
+
+@st.cache_data(show_spinner=False)
+def _build_embedded_font_face_css(weights: tuple[int, ...] = (400, 500, 600, 700, 800)) -> str:
+    """Nhúng trực tiếp các tệp .woff2 Be Vietnam Pro (vietnamese + latin) dạng base64 để hiển thị dấu tiếng Việt hoàn hảo 100% ngoại tuyến."""
+    rules: list[str] = []
+    for weight in weights:
+        for subset, urange in (
+            ("vietnamese", _VIETNAMESE_UNICODE_RANGE),
+            ("latin", _LATIN_UNICODE_RANGE),
+        ):
+            fpath = FONTS_DIR / f"BeVietnamPro-{weight}-{subset}.woff2"
+            if not fpath.is_file():
+                continue
+            b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
+            rules.append(
+                f"@font-face {{\n"
+                f"  font-family: 'Be Vietnam Pro';\n"
+                f"  font-style: normal;\n"
+                f"  font-weight: {weight};\n"
+                f"  font-display: swap;\n"
+                f"  src: url('data:font/woff2;base64,{b64}') format('woff2');\n"
+                f"  unicode-range: {urange};\n"
+                f"}}"
+            )
+    return "\n".join(rules)
+
 
 PAGE_THEME_PROFILES: dict[str, dict[str, str]] = {
     "Tổng quan": {
         "image": "page1_overview.jpg",
         "fx": "overview",
         "badge": "Chuyên đề 01 · Toàn cảnh khí tượng Việt Nam",
-        "veil_top": "rgba(18, 52, 98, 0.12)",
-        "veil_mid": "rgba(232, 242, 252, 0.14)",
-        "veil_bot": "rgba(225, 236, 248, 0.28)",
-        "fallback_gradient": "linear-gradient(160deg, #B9D8F2 0%, #D9ECF6 55%, #EBF2F8 100%)",
+        "veil_top": "rgba(255, 255, 255, 0.14)",
+        "veil_mid": "rgba(244, 250, 255, 0.22)",
+        "veil_bot": "rgba(242, 248, 254, 0.36)",
+        "fallback_gradient": "linear-gradient(160deg, #E1F1FD 0%, #EFF8FC 55%, #F6FAFD 100%)",
         "accent": "#1E5AA8",
-        "accent_glow": "rgba(30, 90, 168, 0.26)",
+        "accent_glow": "rgba(30, 90, 168, 0.22)",
         "atmosphere_note": "Toàn cảnh không gian biển đảo, đất liền và chuỗi dữ liệu khí tượng Việt Nam suốt 15 năm",
     },
     "Khám phá khí hậu": {
         "image": "page2_climate_eda.jpg",
         "fx": "eda",
         "badge": "Chuyên đề 02 · Hoàn lưu gió mùa và bốn mùa",
-        "veil_top": "rgba(62, 46, 24, 0.08)",
-        "veil_mid": "rgba(246, 238, 224, 0.14)",
-        "veil_bot": "rgba(234, 240, 246, 0.28)",
-        "fallback_gradient": "linear-gradient(160deg, #CBE2F4 0%, #F4E2C6 58%, #E6EEF4 100%)",
-        "accent": "#D4820E",
-        "accent_glow": "rgba(212, 130, 14, 0.26)",
+        "veil_top": "rgba(255, 253, 248, 0.12)",
+        "veil_mid": "rgba(255, 251, 242, 0.20)",
+        "veil_bot": "rgba(248, 250, 253, 0.34)",
+        "fallback_gradient": "linear-gradient(160deg, #E6F2FC 0%, #FBF3E4 58%, #F4F8FB 100%)",
+        "accent": "#C97A12",
+        "accent_glow": "rgba(201, 122, 18, 0.22)",
         "atmosphere_note": "Biến thiên hoàn lưu gió mùa, nền nhiệt, bức xạ và nhịp điệu bốn mùa trên 63 tỉnh thành",
     },
     "Phân cụm khí hậu": {
         "image": "page3_clustering.jpg",
         "fx": "clustering",
         "badge": "Chuyên đề 03 · Phân vùng địa hình và sinh thái",
-        "veil_top": "rgba(16, 68, 52, 0.10)",
-        "veil_mid": "rgba(232, 244, 239, 0.14)",
-        "veil_bot": "rgba(228, 238, 242, 0.28)",
-        "fallback_gradient": "linear-gradient(160deg, #C7E3D9 0%, #DFECE6 55%, #E6EFF3 100%)",
+        "veil_top": "rgba(248, 255, 252, 0.12)",
+        "veil_mid": "rgba(244, 252, 249, 0.22)",
+        "veil_bot": "rgba(244, 249, 252, 0.35)",
+        "fallback_gradient": "linear-gradient(160deg, #E0F2EB 0%, #EFF7F4 55%, #F4F9FB 100%)",
         "accent": "#0F8B5F",
-        "accent_glow": "rgba(15, 139, 95, 0.26)",
+        "accent_glow": "rgba(15, 139, 95, 0.22)",
         "atmosphere_note": "Bản đồ địa hình sinh thái và cấu trúc phân vùng khí hậu tự nhiên từ Bắc vào Nam",
     },
     "Dự báo mưa": {
         "image": "page4_rain_forecast.jpg",
         "fx": "rain",
         "badge": "Chuyên đề 04 · Bản tin dự báo xác suất mưa",
-        "veil_top": "rgba(14, 34, 68, 0.18)",
-        "veil_mid": "rgba(28, 56, 94, 0.10)",
-        "veil_bot": "rgba(218, 230, 244, 0.24)",
-        "fallback_gradient": "linear-gradient(160deg, #8DA8C6 0%, #B8CDE0 55%, #DCE6F0 100%)",
+        "veil_top": "rgba(242, 249, 255, 0.12)",
+        "veil_mid": "rgba(238, 247, 255, 0.18)",
+        "veil_bot": "rgba(242, 248, 255, 0.32)",
+        "fallback_gradient": "linear-gradient(160deg, #CFE4F7 0%, #E3F0FB 55%, #F2F7FC 100%)",
         "accent": "#2563EB",
-        "accent_glow": "rgba(37, 99, 235, 0.30)",
+        "accent_glow": "rgba(37, 99, 235, 0.24)",
         "atmosphere_note": "Dự báo xác suất mưa ngày kế tiếp theo diễn biến ẩm khí quyển và chuỗi quan trắc tám ngày",
     },
     "Hiệu năng mô hình": {
         "image": "page5_model_performance.jpg",
         "fx": "performance",
         "badge": "Chuyên đề 05 · Kiểm định độc lập năm 2024",
-        "veil_top": "rgba(12, 32, 72, 0.14)",
-        "veil_mid": "rgba(226, 238, 250, 0.14)",
-        "veil_bot": "rgba(224, 234, 246, 0.28)",
-        "fallback_gradient": "linear-gradient(160deg, #B5D0ED 0%, #D9E7F6 55%, #EAF0F7 100%)",
+        "veil_top": "rgba(246, 251, 255, 0.10)",
+        "veil_mid": "rgba(242, 248, 255, 0.20)",
+        "veil_bot": "rgba(242, 247, 254, 0.34)",
+        "fallback_gradient": "linear-gradient(160deg, #D9EBFA 0%, #ECF4FC 55%, #F4F8FC 100%)",
         "accent": "#1B365D",
-        "accent_glow": "rgba(27, 54, 93, 0.28)",
+        "accent_glow": "rgba(27, 54, 93, 0.22)",
         "atmosphere_note": "Đánh giá độ chính xác, độ hiệu chỉnh xác suất và giới hạn tin cậy trên năm kiểm tra độc lập 2024",
     },
 }
@@ -533,11 +571,12 @@ def apply_bi_plotly_layout(
 
 
 def inject_custom_css() -> None:
-    """Thiết lập hệ giao diện Impeccable: phông Be Vietnam Pro / Newsreader / JetBrains Mono, nền động 60fps và thẻ nổi khối sạch."""
+    """Thiết lập hệ giao diện Impeccable sáng trong trẻo, nhúng trực tiếp Be Vietnam Pro WOFF2 ngoại tuyến và nền khí tượng động 60fps."""
+    embedded_fonts_css = _build_embedded_font_face_css()
     st.markdown(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap');
+        {embedded_fonts_css}
 
         /* Ẩn thanh bên trái và thanh tiêu đề mặc định của Streamlit để không bao giờ che nội dung phía trên */
         [data-testid="stSidebar"],
@@ -597,6 +636,7 @@ def inject_custom_css() -> None:
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
+            filter: brightness(1.07) saturate(1.08);
             will-change: transform;
             animation: tv5-kenburns 28s ease-in-out infinite alternate;
         }}
@@ -739,16 +779,16 @@ def inject_custom_css() -> None:
             100% {{ transform: translateX(22vw); opacity: 0.80; }}
         }}
 
-        /* Trang 4: Mưa rơi chéo đa tầng theo thời gian thực phong cách bản tin dự báo thời tiết */
+        /* Trang 4: Mưa rơi chéo đa tầng sáng trong trẻo phong cách bản tin dự báo thời tiết ban ngày */
         .tv5-rain-cloud-drift {{
             position: absolute;
             top: -8%;
             left: -20%;
             width: 140%;
             height: 36%;
-            background: radial-gradient(ellipse at 35% 40%, rgba(28, 52, 88, 0.28) 0%, rgba(28, 52, 88, 0) 68%),
-                        radial-gradient(ellipse at 72% 35%, rgba(42, 74, 118, 0.24) 0%, rgba(42, 74, 118, 0) 65%);
-            filter: blur(20px);
+            background: radial-gradient(ellipse at 35% 40%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 68%),
+                        radial-gradient(ellipse at 72% 35%, rgba(219, 238, 254, 0.38) 0%, rgba(219, 238, 254, 0) 65%);
+            filter: blur(22px);
             animation: tv5-raincloud-pan 22s ease-in-out infinite alternate;
         }}
         @keyframes tv5-raincloud-pan {{
@@ -765,7 +805,7 @@ def inject_custom_css() -> None:
             position: absolute;
             top: -120px;
             border-radius: 999px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.0) 0%, rgba(224, 242, 254, 0.65) 55%, rgba(255, 255, 255, 0.96) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.0) 0%, rgba(186, 230, 253, 0.72) 50%, rgba(255, 255, 255, 0.98) 100%);
             will-change: transform;
             animation-name: tv5-rain-fall;
             animation-timing-function: linear;
@@ -855,17 +895,15 @@ def inject_custom_css() -> None:
             overflow-x: hidden !important;
         }}
 
-        /* Hệ phông chữ chuẩn Impeccable: Be Vietnam Pro cho giao diện tiếng Việt sắc nét, Newsreader cho tiêu đề chính, JetBrains Mono cho số liệu */
+        /* Hệ phông chữ chuẩn Impeccable (Operate + Read): duy nhất một họ Be Vietnam Pro nhúng cục bộ cho tiếng Việt hoàn hảo */
         body, .stApp, .stMarkdown, .stMarkdown p, .stMarkdown li,
-        h2, h3, h4, h5, h6, label, input, select, textarea,
+        h1, h2, h3, h4, h5, h6, label, input, select, textarea,
         button, table, th, td, .bi-kpi-card, .bi-section-head,
         .bi-page-hero, .vn-logo-box, .bi-table-wrap, .bi-notice-info,
         .bi-notice-warn, .tv5-footer {{
             font-family: {FONT_STACK} !important;
             -webkit-font-smoothing: antialiased;
-        }}
-        h1, .bi-page-hero-title, .vn-logo-title {{
-            font-family: {FONT_DISPLAY} !important;
+            text-rendering: optimizeLegibility;
         }}
         [data-testid="stIconMaterial"],
         .material-symbols-rounded,
@@ -873,32 +911,32 @@ def inject_custom_css() -> None:
             font-family: "Material Symbols Rounded", "Material Icons", sans-serif !important;
         }}
 
-        /* Tỷ lệ cỡ chữ mạch lạc theo chế độ Operate + Editorial Atlas */
+        /* Tỷ lệ cỡ chữ mạch lạc theo chuẩn Operate + Read */
         .stMarkdown p, .stMarkdown li {{
-            font-size: 1.02rem !important;
+            font-size: 1.00rem !important;
             line-height: 1.66 !important;
             color: {BI_TEXT} !important;
             letter-spacing: -0.004em !important;
         }}
         h1 {{
-            font-size: 2.05rem !important;
-            font-weight: 700 !important;
+            font-size: 1.92rem !important;
+            font-weight: 800 !important;
             color: {BI_NAVY} !important;
             margin-top: 0.1rem !important;
             margin-bottom: 0.35rem !important;
-            line-height: 1.22 !important;
-            letter-spacing: -0.015em !important;
+            line-height: 1.24 !important;
+            letter-spacing: -0.022em !important;
         }}
         h2 {{
-            font-size: 1.38rem !important;
+            font-size: 1.32rem !important;
             font-weight: 700 !important;
             color: {BI_NAVY} !important;
             margin-top: 0.35rem !important;
             margin-bottom: 0.45rem !important;
-            letter-spacing: -0.01em !important;
+            letter-spacing: -0.015em !important;
         }}
         h3, h4, h5 {{
-            font-size: 1.15rem !important;
+            font-size: 1.12rem !important;
             font-weight: 700 !important;
             color: {BI_NAVY} !important;
             margin-top: 0.25rem !important;
@@ -911,61 +949,60 @@ def inject_custom_css() -> None:
             to   {{ opacity: 1; transform: translateY(0); }}
         }}
 
-        /* Dải tiêu đề kính xanh navy đậm đầu trang: tạo tương phản mạnh mẽ với nền khí tượng động */
+        /* Dải tiêu đề kính trắng sáng trong trẻo đầu trang: giữ tổng thể rạng rỡ, thanh thoát và dễ đọc */
         .bi-page-hero {{
-            background: linear-gradient(112deg, rgba(4, 17, 56, 0.90) 0%, rgba(11, 36, 94, 0.82) 60%, rgba(22, 60, 124, 0.72) 100%);
-            backdrop-filter: blur(12px) saturate(125%);
-            -webkit-backdrop-filter: blur(12px) saturate(125%);
-            border: 1px solid rgba(191, 219, 254, 0.28);
-            border-left: 6px solid var(--tv5-page-accent, {BI_BLUE});
+            background: linear-gradient(115deg, rgba(255, 255, 255, 0.90) 0%, rgba(248, 252, 255, 0.84) 62%, rgba(241, 248, 255, 0.78) 100%);
+            backdrop-filter: blur(14px) saturate(120%);
+            -webkit-backdrop-filter: blur(14px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            border-left: 5px solid var(--tv5-page-accent, {BI_BLUE});
             border-radius: 12px;
-            padding: 1.12rem 1.55rem;
+            padding: 1.05rem 1.48rem;
             margin-bottom: 1.05rem;
-            box-shadow: 0 14px 32px rgba(3, 12, 42, 0.24);
+            box-shadow: 0 10px 28px rgba(15, 39, 79, 0.08);
             animation: tv5-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
         }}
         .bi-page-hero-badge {{
             display: inline-block;
             font-family: {FONT_STACK} !important;
-            font-size: 0.78rem !important;
+            font-size: 0.76rem !important;
             font-weight: 700 !important;
-            letter-spacing: 0.08em !important;
+            letter-spacing: 0.06em !important;
             text-transform: uppercase !important;
-            color: #BAE6FD !important;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(186, 230, 253, 0.34);
+            color: var(--tv5-page-accent, {BI_BLUE}) !important;
+            background: rgba(30, 90, 168, 0.09);
+            border: 1px solid rgba(30, 90, 168, 0.22);
             border-radius: 999px;
-            padding: 0.2rem 0.82rem;
-            margin-bottom: 0.5rem;
+            padding: 0.2rem 0.78rem;
+            margin-bottom: 0.45rem;
         }}
         .bi-page-hero-title {{
-            font-family: {FONT_DISPLAY} !important;
-            font-size: 2.08rem !important;
-            font-weight: 700 !important;
-            color: #FFFFFF !important;
-            text-shadow: 0 2px 12px rgba(3, 12, 42, 0.35);
-            margin: 0 0 0.3rem 0 !important;
-            line-height: 1.22 !important;
-            letter-spacing: -0.012em !important;
+            font-family: {FONT_STACK} !important;
+            font-size: 1.94rem !important;
+            font-weight: 800 !important;
+            color: #0B204A !important;
+            margin: 0 0 0.26rem 0 !important;
+            line-height: 1.24 !important;
+            letter-spacing: -0.022em !important;
         }}
         .bi-page-hero-sub {{
             font-family: {FONT_STACK} !important;
-            font-size: 0.98rem !important;
-            font-weight: 400 !important;
-            color: #DBEAFE !important;
+            font-size: 0.96rem !important;
+            font-weight: 500 !important;
+            color: #475569 !important;
             line-height: 1.52 !important;
         }}
 
-        /* Khung nội dung đơn tầng sạch sẽ (tránh lỗi card-in-card), nổi bật khỏi nền động */
+        /* Khung nội dung đơn tầng trắng sáng thanh thoát trên nền khí tượng sáng trong */
         [data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: rgba(255, 255, 255, 0.94) !important;
             backdrop-filter: blur(14px) saturate(112%) !important;
             -webkit-backdrop-filter: blur(14px) saturate(112%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid rgba(255, 255, 255, 0.94) !important;
             border-top: 3px solid var(--tv5-page-accent, {BI_NAVY}) !important;
             border-radius: 12px !important;
             padding: 1.25rem 1.45rem !important;
-            box-shadow: 0 14px 36px rgba(6, 20, 62, 0.13), 0 2px 8px rgba(6, 20, 62, 0.06) !important;
+            box-shadow: 0 10px 30px rgba(15, 39, 79, 0.08), 0 2px 6px rgba(15, 39, 79, 0.04) !important;
             margin-bottom: 1.1rem !important;
             overflow: hidden !important;
             box-sizing: border-box !important;
@@ -1195,17 +1232,22 @@ def inject_custom_css() -> None:
             filter: drop-shadow(0 0 9px rgba(147, 210, 255, 0.62));
         }}
 
-        /* Tiêu đề phần nội dung gọn gàng, sạch mắt với vạch nhấn trái theo màu chuyên đề */
+        /* Tiêu đề phần nội dung trên nền kính sáng gọn gàng, luôn nổi rõ trên nền khí tượng động */
         .bi-section-head {{
             font-family: {FONT_STACK} !important;
-            font-size: 1.16rem;
+            font-size: 1.14rem;
             font-weight: 700;
             color: #0B204A;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
             border-left: 4px solid var(--tv5-page-accent, {BI_BLUE});
-            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-            padding: 0.28rem 0 0.45rem 0.78rem;
-            margin-bottom: 0.95rem;
+            border-radius: 8px;
+            padding: 0.48rem 0.92rem;
+            margin-bottom: 0.85rem;
             letter-spacing: -0.01em;
+            box-shadow: 0 2px 10px rgba(15, 39, 79, 0.05);
         }}
 
         /* Thẻ chỉ số KPI theo ngôn ngữ thiết kế Impeccable: số liệu JetBrains Mono tabular-nums sắc nét */
@@ -1240,10 +1282,11 @@ def inject_custom_css() -> None:
             line-height: 1.35;
         }}
         .bi-kpi-value {{
-            font-family: {FONT_MONO} !important;
+            font-family: {FONT_STACK} !important;
             font-variant-numeric: tabular-nums;
-            font-size: 2.18rem;
-            font-weight: 700;
+            font-feature-settings: "tnum" 1, "cv01" 1;
+            font-size: 2.24rem;
+            font-weight: 800;
             line-height: 1.15;
             margin-bottom: 0.42rem;
             letter-spacing: -0.025em;
@@ -1343,9 +1386,11 @@ def inject_custom_css() -> None:
         }}
         table.bi-table tbody td.num-col {{
             text-align: right;
-            font-family: {FONT_MONO} !important;
+            font-family: {FONT_STACK} !important;
             font-variant-numeric: tabular-nums;
-            font-size: 0.90rem;
+            font-feature-settings: "tnum" 1;
+            font-weight: 600;
+            font-size: 0.92rem;
             white-space: nowrap;
         }}
         table.bi-table tbody tr:nth-child(even) {{
@@ -1411,40 +1456,26 @@ def inject_custom_css() -> None:
             margin-bottom: 0.9rem !important;
             box-shadow: 0 2px 10px rgba(6, 20, 62, 0.04) !important;
         }}
-        /* Hiệu ứng chạy động tự động khi tải biểu đồ Plotly: vẽ đường từ trái sang phải, nảy điểm, mở quạt tròn và hoa gió */
+        /* Hiệu ứng chạy động an toàn khi tải biểu đồ Plotly: KHÔNG đè thuộc tính SVG transform="translate(x,y)" của các điểm dữ liệu */
         @keyframes tv5-line-sweep {{
             0%   {{ clip-path: inset(0 100% 0 0); }}
             100% {{ clip-path: inset(0 0 0 0); }}
         }}
-        @keyframes tv5-dot-pop {{
-            0%   {{ opacity: 0; transform: scale(0.25); }}
-            100% {{ opacity: 1; transform: scale(1); }}
-        }}
-        @keyframes tv5-pie-bloom {{
-            0%   {{ opacity: 0; transform: scale(0.76) rotate(-14deg); }}
-            100% {{ opacity: 1; transform: scale(1) rotate(0deg); }}
-        }}
-        @keyframes tv5-polar-grow {{
-            0%   {{ opacity: 0; transform: scale(0.15); }}
-            100% {{ opacity: 1; transform: scale(1); }}
+        @keyframes tv5-fade-in {{
+            0%   {{ opacity: 0; }}
+            100% {{ opacity: 1; }}
         }}
         [data-testid="stPlotlyChart"] .scatterlayer .lines {{
-            animation: tv5-line-sweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: tv5-line-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
         }}
         [data-testid="stPlotlyChart"] .scatterlayer path.point {{
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: tv5-dot-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+            animation: tv5-fade-in 0.55s ease-out 0.25s both;
         }}
         [data-testid="stPlotlyChart"] .pielayer .slice path.surface {{
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: tv5-pie-bloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: tv5-fade-in 0.75s ease-out both;
         }}
         [data-testid="stPlotlyChart"] .polarlayer .barlayer path {{
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: tv5-polar-grow 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: tv5-fade-in 0.8s ease-out both;
         }}
         [data-testid="stElementContainer"]:has(iframe[height="0"]) {{
             display: none !important;
@@ -2520,13 +2551,23 @@ def build_animated_monthly_climate_cycle() -> go.Figure:
     apply_bi_plotly_layout(
         fig,
         title="Chuyển động nhịp điệu nhiệt ẩm 12 tháng trên tám vùng khí hậu — nhấn Play để quan sát lệch pha mưa miền Trung",
-        height=490,
-        margin={"l": 18, "r": 18, "t": 56, "b": 40},
+        height=550,
+        margin={"l": 24, "r": 24, "t": 108, "b": 98},
     )
     if fig.layout.updatemenus:
         fig.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 750
         fig.layout.updatemenus[0].buttons[0].args[1]["transition"]["duration"] = 480
-    fig.update_layout(legend={"orientation": "h", "y": -0.26, "x": 0.0, "font": {"family": FONT_STACK, "size": 12}})
+    fig.update_layout(
+        legend={
+            "orientation": "h",
+            "y": 1.12,
+            "yanchor": "bottom",
+            "x": 0.0,
+            "xanchor": "left",
+            "title_text": "",
+            "font": {"family": FONT_STACK, "size": 12},
+        },
+    )
     return fig
 
 
@@ -3084,6 +3125,7 @@ def _render_animated_svg_gauge_html(
 
     sx0, sy0 = _pt(0.0, r)
     sx1, sy1 = _pt(1.0, r)
+    gauge_fonts_css = _build_embedded_font_face_css(weights=(500, 600, 700, 800))
 
     doc_html = f"""
     <!DOCTYPE html>
@@ -3091,7 +3133,7 @@ def _render_animated_svg_gauge_html(
     <head>
     <meta charset="utf-8"/>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+      {gauge_fonts_css}
       * {{ box-sizing: border-box; margin: 0; padding: 0; }}
       html, body {{
         width: 100%;
@@ -3099,6 +3141,7 @@ def _render_animated_svg_gauge_html(
         overflow: hidden;
         background: transparent;
         font-family: {FONT_STACK};
+        -webkit-font-smoothing: antialiased;
       }}
       .g-card {{
         width: 100%;
@@ -3136,11 +3179,12 @@ def _render_animated_svg_gauge_html(
         overflow: visible;
       }}
       .g-val {{
-        font-family: {FONT_MONO};
+        font-family: {FONT_STACK};
         font-size: {val_size};
-        font-weight: 700;
+        font-weight: 800;
         fill: {BI_NAVY};
         font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
       }}
     </style>
     </head>
@@ -3420,6 +3464,7 @@ def inject_chart_and_kpi_animators() -> None:
             const isHorizontal = horizontalVotes > verticalVotes;
 
             paths.forEach((p, idx) => {
+              if (p.getAttribute('transform')) return;
               const delay = Math.min(idx * 55, 480);
               p.style.transformBox = 'fill-box';
               p.style.transformOrigin = isHorizontal ? 'left center' : 'center bottom';
@@ -3431,6 +3476,10 @@ def inject_chart_and_kpi_animators() -> None:
                 p.style.transition = 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease';
                 p.style.transform = isHorizontal ? 'scaleX(1)' : 'scaleY(1)';
                 p.style.opacity = '1';
+                window.parent.setTimeout(() => {
+                  p.style.transition = '';
+                  p.style.transform = '';
+                }, 860);
               }, 35 + delay);
             });
           });
