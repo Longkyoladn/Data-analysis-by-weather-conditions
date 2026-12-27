@@ -2,7 +2,7 @@
 
 > **Người nắm giữ & duy trì:** Thành viên 5 (**TV5** — theo phân công tại `docs/data_artifact_delivery.md` dòng 159 và `task.md` Mục 10.3 `DOC-01..03`).
 > **Mục đích:** Bảo đảm **100% số liệu định lượng** xuất hiện trên **Dashboard (`app/`)**, **Báo cáo tổng kết (`docs/final_report.md`)** và **Slide thuyết trình (`docs/slide_deck.md`)** khớp tuyệt đối với hiện vật dữ liệu gốc (`METADATA/manifest.json` nguồn, `quality_report.json`, `split_summary.csv`, `data/PROCESSED/manifest.json`, `locations.csv`) và các báo cáo chuyên môn đã bàn giao (`docs/tv1_report_section.md`, `docs/tv2_report_section.md`, `docs/tv4_report_section.md`).
-> **Quy tắc bất biến:** Không tự ý làm tròn lệch quy ước, không trộn số liệu giữa các phiên bản và **tuyệt đối không điền số ước đoán** cho các gói đang chờ tích hợp (`H05/H07` của TV3 sau review).
+> **Quy tắc bất biến:** Không tự ý làm tròn lệch quy ước, không trộn số liệu giữa các phiên bản và **tuyệt đối không điền số ước đoán** cho các gói đang chờ. Số liệu `H05/H07` của TV3 đã điền từ hiện vật thật và đang chờ TV4 review.
 
 ---
 
@@ -96,13 +96,22 @@ TV2 gắn cột `split` theo năm lịch trên các ngày có nhãn `rain_tomorr
 
 ---
 
-### 2.3. Nhóm C — Phân Cụm Khí Hậu (`TV3` — Tuân Thủ Quy Tắc Không Bịa Số Liệu)
+### 2.3. Nhóm C — Phân Cụm Khí Hậu (`TV3`)
 
-| Hạng mục thuộc sở hữu TV3 | Giá trị hiện tại trong tài liệu tích hợp | Tệp nguồn mục tiêu (`H05` & `H07`) | Trạng thái kiểm soát |
-|---|---|---|---|
-| Số cụm tối ưu `k`, thuật toán được chọn, danh sách feature cuối cùng & bộ chuẩn hóa | **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`** *(Tuyệt đối không suy đoán từ gợi ý `k=4..6` của EDA TV2 hay từ `k=5` của `mock_fixtures.py`)* | `models/clustering/metrics.json`, `docs/tv3_report_section.md` | **CHỜ TV3 BÀN GIAO** |
-| Ba chỉ số định lượng: `Silhouette`, `Davies–Bouldin`, `Calinski–Harabasz` & kiểm định độ ổn định | **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`** | `models/clustering/metrics.json`, `docs/tv3_report_section.md` | **CHỜ TV3 BÀN GIAO** |
-| Bảng gán cụm `63` tỉnh & hồ sơ diễn giải từng cụm khí hậu | **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`** | `models/clustering/cluster_assignments.csv`, `cluster_profiles.csv` | **CHỜ TV3 BÀN GIAO** |
+| Chỉ tiêu / Đại lượng | Giá trị chuẩn xác | Nguồn kiểm chứng (`H05`) | Báo cáo tổng (`final_report.md`) | Slide (`slide_deck.md`) | Trạng thái |
+|---|---|---|---|---|---|
+| Mô hình được chọn (`model_version`) | **K-Means, `k = 5`** (`n_init = 50`, `random_state = 42`), `StandardScaler`, fit trên `60` ô lưới; `kmeans_k5_17feat_v1` | `models/clustering/metrics.json` | Chương 4 (Mục 4.2, 4.3) | Slide 8, 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Số đặc trưng đầu vào | **`17`** trong `22` biến; loại `pressure_mean_annual`, `temp_min_mean`, `temp_std_daily`, `wind_speed_mean_annual`, `wind_speed_max_p95` | `metrics.json`, `dropped_features.csv` | Chương 4 (Mục 4.2) | Slide 8 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Ba chỉ số trên `60` ô lưới | **Silhouette `0,3764`**, **Davies–Bouldin `1,0225`**, **Calinski–Harabasz `23,31`** (`0,376394`; `1,022484`; `23,308242`) | `metrics.json`, `model_comparison.csv` | Chương 4 (Mục 4.3) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Ba chỉ số trên `63` tỉnh *(chỉ tham khảo, không dùng để chọn mô hình)* | Silhouette `0,3875`, Davies–Bouldin `1,0220`, Calinski–Harabasz `24,90` | `metrics.json` (`scores_on_63_locations`) | — | — | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Độ ổn định theo seed, lấy mẫu con, thuật toán (ARI) | `1,0000` (thấp nhất qua `30` seed); `0,9294` (trung bình `200` lần lấy `80%`); `0,9143` (so với Ward) | `stability.csv` | Chương 4 (Mục 4.4) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Độ ổn định theo giai đoạn (ARI so với toàn kỳ) | `2010–2014`: `0,9137`; `2015–2019`: `0,9643`; `2020–2024`: `0,9637` | `period_stability.csv` | Chương 4 (Mục 4.4) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| ARI giữa các cặp giai đoạn | Trung bình `0,8951`, thấp nhất `0,8760` | `period_pairwise_ari.csv` | Chương 4 (Mục 4.4) | — | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Số tỉnh mỗi cụm (cụm `0..4`) | `7 / 6 / 19 / 9 / 22` (tổng `63`) | `cluster_profiles.csv`, `cluster_assignments.csv` | Chương 4 (Mục 4.5) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Nhiệt độ TB theo cụm (`0..4`) | `21,17 / 23,54 / 24,50 / 25,99 / 27,56°C` | `cluster_profiles.csv` | Chương 4 (Mục 4.5) | Slide 9 *(làm tròn 1 chữ số)* | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Lượng mưa năm theo cụm (`0..4`) | `2.099 / 1.698 / 1.930 / 2.523 / 1.996 mm` | `cluster_profiles.csv` | Chương 4 (Mục 4.5) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Mức trùng với 8 vùng hành chính (ARI, `63` tỉnh) | `0,415` | `docs/tv3_report_section.md` Mục 5.3 | Chương 4 (Mục 4.5) | Slide 9 | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
+| Phương sai giải thích PCA của TV3 (`17` đặc trưng) | `55,0%` (`PC1 = 30,9%`, `PC2 = 24,1%`) — *khác `54,78%` của TV2 vì TV2 dùng `22` biến* | `docs/tv3_report_section.md` Mục 5.5, `clu02_pca.png` | Chương 4 (Mục 4.5) | — | **ĐÃ ĐIỀN — CHỜ TV4 REVIEW** |
 
 ---
 
@@ -132,7 +141,7 @@ TV2 gắn cột `split` theo năm lịch trên các ngày có nhãn `rain_tomorr
 
 ## 3. Quy Trình Kiểm Tra Lại Trước Khi Chốt Gói Nộp Cuối `H08`
 
-1. **Khi nhận gói `H05` & `H07` từ TV3:**
+1. **Gói `H05` & `H07` từ TV3 (đã điền số liệu, chờ TV4 review):**
    - TV5 chạy `python scripts/verify_tv5_handoffs.py` để xác thực `cluster_assignments.csv` (`63` tỉnh), `cluster_profiles.csv` và `metrics.json` (`dataset_version == "era5_hourly_vietnam_63_locations_2010_2024_v1"`).
    - Bổ sung các con số thực nghiệm đã được TV4 review của TV3 (`k`, `Silhouette`, `Davies–Bouldin`, `Calinski–Harabasz`, kích thước từng cụm) vào Mục 2.3 của bảng này trước khi điền vào Chương 4 `docs/final_report.md` và Slide 8–9 `docs/slide_deck.md`.
 2. **Gói `H07` từ TV1 (`ĐÃ HOÀN TẤT — 2026-12-27`):**

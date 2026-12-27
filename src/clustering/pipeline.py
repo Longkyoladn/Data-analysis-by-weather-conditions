@@ -1,5 +1,6 @@
 """Chọn đặc trưng, so sánh mô hình, đánh giá độ ổn định và tạo nhãn cụm."""
 
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ MODEL_VERSION = "kmeans_k5_17feat_v1"
 SEED, N_INIT, K_FINAL = 42, 50, 5
 K_RANGE = range(2, 8)
 CORR_LIMIT = 0.95
+PERIODS = ["2010-2014", "2015-2019", "2020-2024"]
 
 # Áp suất bề mặt gần như là độ cao (r = -0.93) nên bị loại trước.
 EXCLUDED = ["pressure_mean_annual"]
@@ -65,6 +67,26 @@ def load_inputs(input_dir=INPUT_DIR):
     if not np.isfinite(profiles[sorted(expected)].to_numpy(dtype=float)).all():
         raise ValueError("Có giá trị null hoặc vô hạn")
     return profiles, meta
+
+
+def load_period_profiles(profiles, input_dir=INPUT_DIR):
+    """Đọc bảng đặc trưng theo giai đoạn của TV2, trả về {giai đoạn: bảng 63 tỉnh}."""
+    table = pd.read_csv(Path(input_dir) / "city_climate_profiles_by_period.csv")
+    if set(table["period"]) != set(PERIODS):
+        raise ValueError(f"Cần đúng các giai đoạn {PERIODS}")
+    if set(table["dataset_version"]) != {DATASET_VERSION}:
+        raise ValueError("Sai dataset_version")
+    columns = sorted(set(FEATURE_PRIORITY) | set(EXCLUDED))
+    if not np.isfinite(table[columns].to_numpy(dtype=float)).all():
+        raise ValueError("Có giá trị null hoặc vô hạn")
+
+    result = {}
+    for period in PERIODS:
+        part = table[table["period"] == period].sort_values("city_id").reset_index(drop=True)
+        if not part["city_id"].equals(profiles["city_id"]):
+            raise ValueError(f"Giai đoạn {period} không đúng 63 city_id")
+        result[period] = part
+    return result
 
 
 def select_features(profiles):
@@ -153,6 +175,27 @@ def fit_final(profiles, meta, features):
     X = model[0].transform(profiles[features])
     distance = np.linalg.norm(X - model[1].cluster_centers_[raw_labels], axis=1)
     return model, id_map, cluster_id, distance, X
+
+
+def period_stability(by_period, meta, features, cluster_id):
+    """Chuẩn hóa và phân cụm lại từng giai đoạn, so với nhãn toàn kỳ trên 60 ô lưới.
+
+    Trả về (bảng ARI so với toàn kỳ, bảng ARI giữa từng cặp giai đoạn).
+    """
+    mask = unique_grid_mask(meta)
+    # Dùng chung bộ đặc trưng đã chọn trên toàn kỳ để chỉ thời gian thay đổi.
+    labels = {name: fit_final(part, meta, features)[2] for name, part in by_period.items()}
+    rows = []
+    for name, ids in labels.items():
+        moved = [f"{city}:{old}>{new}" for city, old, new
+                 in zip(meta["city_id"], cluster_id, ids) if old != new]
+        rows.append({"period": name,
+                     "ari_vs_full": adjusted_rand_score(cluster_id[mask], ids[mask]),
+                     "changed_count": len(moved), "changed_cities": ";".join(moved)})
+    pairs = [{"period_a": a, "period_b": b,
+              "ari": adjusted_rand_score(labels[a][mask], labels[b][mask])}
+             for a, b in combinations(labels, 2)]
+    return pd.DataFrame(rows), pd.DataFrame(pairs)
 
 
 def build_tables(profiles, features, cluster_id, distance):

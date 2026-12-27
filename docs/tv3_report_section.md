@@ -3,9 +3,9 @@
 > **Phạm vi tài liệu:** nội dung chuyên môn của **TV3** theo Mục 5.3, 8.5 và 8.6 của `task.md`, để **TV5** biên tập vào Chương 4 của báo cáo tổng kết và slide 8–9.
 > - **Phiên bản dữ liệu (`dataset_version`):** `era5_hourly_vietnam_63_locations_2010_2024_v1`
 > - **Phiên bản mô hình (`model_version`):** `kmeans_k5_17feat_v1` (K-Means, `k = 5`, 17 đặc trưng, `random_state = 42`)
-> - **Đầu vào:** gói `H02` của TV2, `data/PROCESSED/tv3_clustering/city_climate_profiles.csv` (63 tỉnh × 22 đặc trưng) và `city_metadata.csv`
+> - **Đầu vào:** gói `H02` của TV2, `data/PROCESSED/tv3_clustering/city_climate_profiles.csv` (63 tỉnh × 22 đặc trưng), `city_climate_profiles_by_period.csv` (cùng 22 đặc trưng cho 3 giai đoạn 5 năm) và `city_metadata.csv`
 > - **Notebook đi kèm:** `notebooks/03_clustering.ipynb`
-> - **Trạng thái:** bản nháp, **chưa qua TV4 review**. Còn thiếu kiểm tra độ ổn định theo giai đoạn (Mục 4.3).
+> - **Trạng thái:** đủ nội dung theo Mục 8.5 `task.md`, **chờ TV4 review**.
 
 ---
 
@@ -142,9 +142,28 @@ Trên 63 tỉnh (tính cả 3 tỉnh trùng lưới), mô hình đạt Silhouett
 
 Ba cặp tỉnh dùng chung ô lưới luôn được gán cùng cụm. Điều này được kiểm tra trong `tests/test_clustering.py` và trong bộ kiểm nhận `H05` của TV5.
 
-### 4.3. Theo giai đoạn — chưa thực hiện
+### 4.3. Theo giai đoạn
 
-Chưa kiểm tra độ ổn định theo giai đoạn 2010–2014, 2015–2019 và 2020–2024. Việc này cần TV2 cung cấp bảng đặc trưng khí hậu tính riêng cho từng giai đoạn.
+TV2 cung cấp 22 đặc trưng tính riêng cho 2010–2014, 2015–2019 và 2020–2024. Với mỗi giai đoạn, dữ liệu được chuẩn hóa và phân cụm lại từ đầu trên 60 ô lưới, dùng đúng 17 đặc trưng và `k = 5` của mô hình chính. Nhãn thu được đem so với nhãn toàn kỳ.
+
+| Giai đoạn | ARI so với toàn kỳ | Số tỉnh đổi cụm | Tỉnh đổi cụm (toàn kỳ → giai đoạn) |
+|---|---|---|---|
+| 2010–2014 | 0,914 | 2 | Khánh Hòa (4 → 3), Ninh Thuận (4 → 1) |
+| 2015–2019 | 0,964 | 1 | Lạng Sơn (0 → 2) |
+| 2020–2024 | 0,964 | 1 | Hòa Bình (2 → 0) |
+
+| Cặp giai đoạn | ARI |
+|---|---|
+| 2010–2014 và 2015–2019 | 0,878 |
+| 2010–2014 và 2020–2024 | 0,876 |
+| 2015–2019 và 2020–2024 | 0,931 |
+| *Trung bình* | *0,895* |
+
+*Nguồn: `models/clustering/period_stability.csv` và `period_pairwise_ari.csv`.*
+
+- **Cấu trúc 5 cụm giữ được qua thời gian:** mỗi giai đoạn chỉ có 1–2 trong 63 tỉnh đổi cụm, và không tỉnh nào đổi ở nhiều hơn một giai đoạn.
+- **Tỉnh đổi cụm phần lớn là tỉnh vốn nằm ở rìa cụm:** Lạng Sơn có Silhouette thấp nhất (−0,071), Khánh Hòa thấp thứ ba (0,057), Ninh Thuận xa tâm cụm nhất (Mục 5.4).
+- **Cách đọc ARI:** mỗi giai đoạn là một phần của toàn kỳ, nên ARI so với toàn kỳ có xu hướng cao. ARI giữa các cặp giai đoạn (trung bình 0,895) là thước đo chặt hơn vì các giai đoạn không trùng năm.
 
 ---
 
@@ -221,6 +240,8 @@ Hình `clu02_pca.png` chiếu 63 tỉnh lên hai thành phần chính. Hai thàn
 | `models/clustering/metrics.json` | Phiên bản, thuật toán, tham số, scaler, danh sách đặc trưng, 3 chỉ số, độ ổn định, môi trường | Có |
 | `models/clustering/model_comparison.csv` | Bảng so sánh ở Mục 3 | Có |
 | `models/clustering/stability.csv` | Bảng độ ổn định ở Mục 4.1 | Có |
+| `models/clustering/period_stability.csv` | ARI và tỉnh đổi cụm của từng giai đoạn ở Mục 4.3 | Có |
+| `models/clustering/period_pairwise_ari.csv` | ARI giữa các cặp giai đoạn ở Mục 4.3 | Có |
 | `models/clustering/dropped_features.csv` | Bảng đặc trưng bị loại ở Mục 1.3 | Có |
 | `models/clustering/clustering_bundle.joblib` | Pipeline `StandardScaler` + `KMeans`, bảng đổi số cụm, danh sách đặc trưng, phiên bản | **Không**, gửi qua kênh nội bộ kèm SHA-256 |
 | `reports/figures/clustering/clu01..clu04_*.png` | So sánh `k`, PCA, bản đồ, hồ sơ cụm | Có |
@@ -244,13 +265,15 @@ python scripts/verify_tv5_handoffs.py     # bộ kiểm nhận H05 của TV5
 
 - Thời gian chạy khoảng 45 giây, chủ yếu cho phần kiểm tra độ ổn định.
 - Môi trường tạo kết quả: Python 3.14.7, scikit-learn 1.10.0 (ghi trong `metrics.json`). README và CI của dự án dùng Python 3.13.
-- 6 test trong `tests/test_clustering.py` kiểm tra:
+- 9 test trong `tests/test_clustering.py` kiểm tra:
   - Không có đặc trưng địa lý trong mô hình.
   - `cluster_assignments.csv` đúng hợp đồng Mục 5.3.
   - Ba cặp tỉnh trùng ô lưới cùng cụm.
   - Tên cụm khớp đặc điểm của cụm.
   - Chạy lại cho cùng kết quả.
-  - Thiếu tỉnh thì dừng với lỗi.
+  - Kết quả ổn định qua 3 giai đoạn (ARI so với toàn kỳ trên 0,9, tối đa 2 tỉnh đổi cụm).
+  - Trung bình 3 giai đoạn khớp với bảng 15 năm của TV2.
+  - Thiếu tỉnh, kể cả trong một giai đoạn, thì dừng với lỗi.
 
 ---
 
@@ -260,7 +283,7 @@ python scripts/verify_tv5_handoffs.py     # bộ kiểm nhận H05 của TV5
 2. **Kết quả phụ thuộc bộ đặc trưng.** Trong thử nghiệm phụ dùng đủ 22 biến, `k = 6` cho chỉ số tốt hơn `k = 5`. Thử nghiệm này chưa nằm trong script chính thức.
 3. **Không có thông tin về thời điểm mùa mưa.** Các đặc trưng cho biết mưa nhiều hay ít, tập trung hay đều, nhưng không cho biết đỉnh mưa rơi vào tháng nào. Vì vậy chưa phân biệt được mùa mưa Thu–Đông của miền Trung với mùa mưa hè của miền Bắc.
 4. **Độ phân giải ERA5 khoảng 27 km** làm trơn địa hình. Ba cặp tỉnh dùng chung ô lưới có dữ liệu giống hệt nhau.
-5. **Chưa kiểm tra độ ổn định theo giai đoạn** (Mục 4.3).
+5. **Mỗi giai đoạn chỉ có 5 năm**, nên các đặc trưng về dao động giữa các năm (như `precip_annual_std_mm`) nhiễu hơn so với toàn kỳ. Kiểm tra ở Mục 4.3 cho thấy cụm ổn định trong 2010–2024, không phải bằng chứng về xu hướng khí hậu dài hạn.
 6. **Tên cụm do nhóm đặt** dựa trên đặc trưng nổi bật, không phải phân loại khí hậu chuẩn như Köppen.
 
 ---
@@ -270,7 +293,7 @@ python scripts/verify_tv5_handoffs.py     # bộ kiểm nhận H05 của TV5
 | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|
 | So sánh ít nhất 2 thuật toán và giải thích lựa chọn số cụm | **Đạt** | Mục 3, `model_comparison.csv`, `clu01_k_selection.png` |
-| Đủ 3 chỉ số, kiểm tra độ ổn định và nhận xét trùng lưới | **Đạt một phần** | Mục 3, 4.1, 4.2; còn thiếu kiểm tra theo giai đoạn (Mục 4.3) |
+| Đủ 3 chỉ số, kiểm tra độ ổn định và nhận xét trùng lưới | **Đạt** | Mục 3, 4.1, 4.2, 4.3 |
 | Đúng 63 địa điểm, không dùng nhãn vùng để ép cụm | **Đạt** | Mục 1.2, `tests/test_clustering.py` |
 | Có nhãn, hồ sơ cụm, model/preprocessor, hình và hướng dẫn | **Đạt** | Mục 6, 7 |
 | TV4 review chuyên môn; TV5 nhận và hiển thị được mà không fit lại | **Chưa** | Bộ kiểm nhận của TV5 đã báo `H05: READY`; còn chờ TV4 review và TV5 kiểm nhận |
