@@ -43,6 +43,7 @@ data/raw/
 data/interim/
 data/PROCESSED/hourly/
 data/**/*.parquet
+!data/PROCESSED/tv3_clustering/*.parquet
 *.parquet.tmp
 *.csv.tmp
 *.json.tmp

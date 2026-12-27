@@ -1014,6 +1014,7 @@ def test_verify_tv5_handoffs_downgrades_h06_when_sample_inference_fails(
 
 def test_streamlit_app_renders_all_5_pages_in_strict_and_mock_modes() -> None:
     """Smoke-render all 5 Dashboard pages via top horizontal nav in Strict & Mock modes."""
+    import hashlib
     import re
     from streamlit.testing.v1 import AppTest
 
@@ -1042,6 +1043,7 @@ def test_streamlit_app_renders_all_5_pages_in_strict_and_mock_modes() -> None:
         for m in app_test.markdown:
             cleaned = re.sub(r"<style[^>]*>.*?</style>", "", m.value, flags=re.DOTALL | re.IGNORECASE)
             cleaned = re.sub(r"<svg[^>]*>.*?</svg>", "", cleaned, flags=re.DOTALL | re.IGNORECASE)
+            cleaned = re.sub(r"data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+", "", cleaned, flags=re.IGNORECASE)
             chunks.append(cleaned)
         for el in list(app_test.title) + list(app_test.subheader) + list(app_test.caption):
             chunks.append(el.value)
@@ -1077,13 +1079,16 @@ def test_streamlit_app_renders_all_5_pages_in_strict_and_mock_modes() -> None:
     for p_lbl in pages:
         assert "(" not in p_lbl and ")" not in p_lbl
 
-    # Verify Times New Roman styling and top-right Vietnam Climate & Forecast logo are present
+    # Verify Impeccable Vietnamese typography stack and top-right Vietnam Climate & Forecast logo are present
     all_md_initial = "\n".join(m.value for m in at.markdown)
-    assert "Times New Roman" in all_md_initial
+    assert "Be Vietnam Pro" in all_md_initial
+    assert "Newsreader" in all_md_initial
+    assert "JetBrains Mono" in all_md_initial
     assert "Khí hậu và Dự báo Việt Nam" in all_md_initial
 
-    # 1) Default Mode across all 5 pages — also verify each page injects its own distinct background image
-    seen_bg_hashes: set[str] = set()
+    # 1) Default Mode across all 5 pages — verify each page injects its own distinct live animated background
+    seen_bg_uris: set[str] = set()
+    seen_fx_classes: set[str] = set()
     for page_label in pages:
         at.radio(key="nav_page").set_value(page_label).run()
         _assert_clean_page(at, page_label, "Default")
@@ -1091,8 +1096,14 @@ def test_streamlit_app_renders_all_5_pages_in_strict_and_mock_modes() -> None:
             m.value for m in at.markdown if "data:image/jpeg;base64," in m.value
         ]
         assert bg_matches, f"Missing page-specific background image on {page_label!r}"
-        seen_bg_hashes.add(bg_matches[-1][:180])
-    assert len(seen_bg_hashes) == 5, "Each of the 5 pages must render its own unique background"
+        uri_match = re.search(r"data:image/jpeg;base64,[A-Za-z0-9+/=]{24,}", bg_matches[-1])
+        assert uri_match, f"Could not extract base64 background URI on {page_label!r}"
+        seen_bg_uris.add(hashlib.sha256(uri_match.group(0).encode("ascii")).hexdigest())
+        fx_match = re.search(r'data-fx="([a-z0-9_-]+)"', bg_matches[-1])
+        assert fx_match, f"Missing live animated FX marker on {page_label!r}"
+        seen_fx_classes.add(fx_match.group(1))
+    assert len(seen_bg_uris) == 5, "Each of the 5 pages must render its own unique background"
+    assert len(seen_fx_classes) == 5, "Each of the 5 pages must render its own unique live weather animation"
 
     # 2) Opt-in Demo Data Mode across all 5 pages
     at.toggle(key="mock_demo_mode").set_value(True).run()
