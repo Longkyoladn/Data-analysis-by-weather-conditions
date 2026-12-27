@@ -1079,11 +1079,12 @@ def test_streamlit_app_renders_all_5_pages_in_strict_and_mock_modes() -> None:
     for p_lbl in pages:
         assert "(" not in p_lbl and ")" not in p_lbl
 
-    # Verify Impeccable Vietnamese typography stack and top-right Vietnam Climate & Forecast logo are present
+    # Verify embedded offline Vietnamese-native Be Vietnam Pro WOFF2 font stack and top-right logo
     all_md_initial = "\n".join(m.value for m in at.markdown)
     assert "Be Vietnam Pro" in all_md_initial
-    assert "Newsreader" in all_md_initial
-    assert "JetBrains Mono" in all_md_initial
+    assert "@font-face" in all_md_initial
+    assert "data:font/woff2;base64," in all_md_initial
+    assert "Newsreader" not in all_md_initial
     assert "Khí hậu và Dự báo Việt Nam" in all_md_initial
 
     # 1) Default Mode across all 5 pages — verify each page injects its own distinct live animated background
