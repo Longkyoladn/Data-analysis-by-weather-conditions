@@ -13,7 +13,7 @@
 > - **Chương 1, Chương 6, Chương 7:** Hoàn thành (`TV5` biên soạn).
 > - **Chương 2 (Phạm vi `TV1`):** Đã tích hợp đầy đủ `100%` nội dung nguồn dữ liệu, bảng SHA-256 `15` tệp hourly gốc, quy trình khôi phục và đối chiếu môi trường từ [`docs/tv1_report_section.md`](tv1_report_section.md) — **TV1 đã đối chiếu và ký xác nhận (`2026-12-27`)**.
 > - **Chương 3 (Phạm vi `TV2`):** Đã tích hợp đầy đủ `100%` số liệu và biểu đồ từ [`docs/tv2_report_section.md`](tv2_report_section.md) — **`[CHỜ TV2 XÁC NHẬN SAU BIÊN TẬP]`**.
-> - **Chương 4 (Phạm vi `TV3`):** **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`** — Tuân thủ kỷ luật không suy đoán số liệu phân cụm; đã chuẩn bị sẵn cơ sở định lượng đầu vào và khung nghiệm thu để ghép ngay khi nhận `docs/tv3_report_section.md`.
+> - **Chương 4 (Phạm vi `TV3`):** Đã tích hợp số liệu và biểu đồ từ [`docs/tv3_report_section.md`](tv3_report_section.md) và gói `H05` — **`[CHỜ TV4 REVIEW H05 & TV3 XÁC NHẬN SAU BIÊN TẬP]`**.
 > - **Chương 5 (Phạm vi `TV4`):** Đã tích hợp đầy đủ `100%` số liệu và biểu đồ từ [`docs/tv4_report_section.md`](tv4_report_section.md) — **`[CHỜ TV4 XÁC NHẬN SAU BIÊN TẬP]`**.
 
 ---
@@ -190,22 +190,108 @@ Bộ 9 biểu đồ tĩnh `reports/figures/eda/eda01..eda09.png` và bản đồ
 
 ## Chương 4. Khai Phá Phân Cụm Và Diễn Giải Vùng Khí Hậu Việt Nam
 
-> **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`**
-> *Ghi chú biên tập & liêm chính học thuật của TV5 (theo Mục 8.4–8.6 & Mục 10.3 `task.md`):* Tính đến thời điểm tổng hợp hiện tại, kho mã nguồn chính đã có đầy đủ bộ dữ liệu đầu vào `H02` do TV2 xuất (`city_climate_profiles.csv`/`.parquet` cho `63` tỉnh × `22` đặc trưng khí hậu), nhưng chưa nhận gói hiện vật đầu ra `H05` (`models/clustering/cluster_assignments.csv`, `cluster_profiles.csv`, `metrics.json`, bộ hình cụm) và báo cáo chuyên môn `docs/tv3_report_section.md` đã qua TV4 review từ **TV3**. Tuân thủ tuyệt đối nguyên tắc **Zero Fabricated Numbers**, báo cáo **không tự ý ước đoán số cụm `k`, chỉ số `Silhouette`, `Davies–Bouldin`, `Calinski–Harabasz` hay danh sách gán cụm tỉnh/thành**. Dưới đây là cơ sở đầu vào đã kiểm chứng và khung tích hợp chuẩn để gắn nguyên văn ngay khi TV3 bàn giao `H05` & `H07`.
+> **Tác giả chuyên môn:** Thành viên 3 (**TV3** — tích hợp từ [`docs/tv3_report_section.md`](tv3_report_section.md), gói `H05` tại `models/clustering/` và 4 biểu đồ tại `reports/figures/clustering/`).
+> **Trạng thái duyệt:** **`[CHỜ TV4 REVIEW H05 & TV3 XÁC NHẬN SAU BIÊN TẬP]`**.
 
 ### 4.1. Cơ sở dữ liệu đầu vào và ranh giới chống ép cụm địa lý (Đã sẵn sàng từ `H02`)
 - **Đầu vào chuẩn:** Bảng `city_climate_profiles` (`dataset_version = era5_hourly_vietnam_63_locations_2010_2024_v1`) gồm đúng **`63` địa điểm** và **`22` đặc trưng thống kê khí hậu 15 năm** (nhiệt độ, biên độ nhiệt ngày/năm, tổng lượng mưa, tần suất ngày mưa & mưa lớn, tỷ lệ mưa 3 tháng ẩm nhất, chỉ số mùa vụ Walsh–Lawler `SI`, số tháng khô `< 60 mm`, độ ẩm, tốc độ gió, áp suất, mây, bức xạ mặt trời và cột hơi nước `TCWV`).
 - **Kỷ luật không ép cụm theo địa giới:** Các trường `city_id`, `province_name`, `region`, `latitude`, `longitude`, `elevation` trong `city_metadata.csv` bị loại trừ hoàn toàn khỏi ma trận huấn luyện phân cụm; chúng chỉ được phép join hậu kiểm (`validate="one_to_one"` theo `city_id`) sau khi mô hình đã gán nhãn cụm để vẽ bản đồ và đối chiếu địa lý.
-- **Tín hiệu tiền khả thi từ EDA của TV2 (`eda07_climate_clustering_preview_pca.png`):** Như đã trình bày tại Chương 3 (Mục 3.4.3), phép chiếu PCA sơ bộ của TV2 trên toàn bộ 22 biến khí hậu chuẩn hóa ghi nhận `PC1 = 34,02%` và `PC2 = 20,76%` (**tổng `54,78%` phương sai**). *(Lưu ý: Con số `54,78%` này chỉ là kết quả khám phá sơ bộ trên toàn bộ 22 biến của TV2; tỷ lệ phương sai PCA cuối cùng của TV3 có thể thay đổi tùy theo tập con đặc trưng và bộ chuẩn hóa mà TV3 lựa chọn).*
+- **Tín hiệu tiền khả thi từ EDA của TV2 (`eda07_climate_clustering_preview_pca.png`):** Như đã trình bày tại Chương 3 (Mục 3.4.3), phép chiếu PCA sơ bộ của TV2 trên toàn bộ 22 biến khí hậu chuẩn hóa ghi nhận `PC1 = 34,02%` và `PC2 = 20,76%` (**tổng `54,78%` phương sai**). *(Con số này tính trên toàn bộ 22 biến. PCA trên 17 đặc trưng cuối cùng của TV3 giải thích `55,0%`, xem Mục 4.5.)*
 
-### 4.2. Khung tích hợp kết quả chuyên môn chờ TV3 bàn giao (`H05` & `H07`)
+### 4.2. Tuyển chọn đặc trưng và chuẩn hóa
 
-| Hạng mục bắt buộc theo Mục 5.3, 8.3 & 8.5 `task.md` | Tệp hiện vật / Nguồn tương ứng trong `H05` & `H07` | Trạng thái kiểm nhận tại `app/contracts.py` |
-|---|---|---|
-| **4.2.1. Tuyển chọn đặc trưng, xử lý tương quan & bộ chuẩn hóa (`CLU-01..02`)** | `docs/tv3_report_section.md`, preprocessor lưu kèm `models/clustering/` | `[BLOCKED — CHỜ TV3]` (Lý do giữ/loại từng biến từ 22 biến `H02`, loại bỏ đa cộng tuyến và loại scaler sử dụng). |
-| **4.2.2. Đối sánh thuật toán `K-Means (k = 2..7)` và `Agglomerative Clustering` (`CLU-03..04`)** | `models/clustering/metrics.json` & bảng thực nghiệm trong `docs/tv3_report_section.md` | `[BLOCKED — CHỜ TV3]` (`validate_and_load_h05` tự động kiểm tra đủ 3 chỉ số hữu hạn: `Silhouette`, `Davies–Bouldin`, `Calinski–Harabasz`). |
-| **4.2.3. Kiểm định độ ổn định đa hạt giống/lát năm & hiệu ứng 60 ô lưới (`CLU-05`)** | `docs/tv3_report_section.md` & `cluster_assignments.csv` | `[BLOCKED — CHỜ TV3]` (`validate_and_load_h05` tự động kiểm tra 3 cặp tỉnh trùng lưới ERA5 phải nhận cùng `cluster_id`). |
-| **4.2.4. Hồ sơ đặc trưng từng cụm & Bản đồ vùng khí hậu khai phá (`CLU-06..07`)** | `cluster_assignments.csv` (`63` dòng × 5 cột chuẩn), `cluster_profiles.csv`, `reports/figures/clustering/*.png` | `[BLOCKED — CHỜ TV3 & REVIEW TV4]` (Dashboard Trang 3 đã sẵn sàng nạp chỉ đọc ngay khi đặt tệp vào `models/clustering/`). |
+Từ `22` đặc trưng của `H02`, nhóm giữ lại **`17`** và loại `5` biến theo hai quy tắc:
+
+| Đặc trưng bị loại | Lý do | Biến giữ lại thay thế | Tương quan |
+|---|---|---|---:|
+| `pressure_mean_annual` | Đại diện cho độ cao, gián tiếp đưa địa hình vào mô hình | — | `−0,93` (với độ cao) |
+| `temp_min_mean` | Trùng thông tin (`abs(r) >= 0,95`) | `temp_mean_annual` | `0,976` |
+| `temp_std_daily` | Trùng thông tin | `temp_annual_range` | `0,999` |
+| `wind_speed_mean_annual` | Trùng thông tin | `wind_speed_max_mean` | `0,988` |
+| `wind_speed_max_p95` | Trùng thông tin | `wind_speed_max_mean` | `0,972` |
+
+Các đặc trưng còn lại được chuẩn hóa bằng `StandardScaler`. Ba cặp tỉnh dùng chung ô lưới ERA5 có dữ liệu giống hệt nhau, nên bộ chuẩn hóa và mô hình được fit trên **`60` ô lưới duy nhất** rồi mới gán nhãn cho đủ `63` tỉnh. Nhờ vậy không ô lưới nào bị tính hai lần.
+
+### 4.3. So sánh thuật toán và lựa chọn số cụm
+
+K-Means (`n_init = 50`, `random_state = 42`) và Agglomerative Clustering (liên kết Ward) được so sánh với `k = 2..7` trên `60` ô lưới:
+
+| Thuật toán | `k` | Silhouette *(↑)* | Davies–Bouldin *(↓)* | Calinski–Harabasz *(↑)* | Cụm nhỏ nhất (ô lưới) |
+|---|---:|---:|---:|---:|---:|
+| K-Means | 2 | `0,2709` | `1,4461` | `21,17` | 24 |
+| Ward | 2 | `0,2570` | `1,4845` | `19,05` | 23 |
+| K-Means | 3 | `0,3262` | `1,2053` | `21,49` | 9 |
+| Ward | 3 | `0,3049` | `1,2321` | `19,39` | 7 |
+| K-Means | 4 | `0,3585` | `1,0374` | `23,31` | 7 |
+| Ward | 4 | `0,3375` | `1,0905` | `21,27` | 7 |
+| **K-Means (chọn)** | **5** | **`0,3764`** | **`1,0225`** | **`23,31`** | **6** |
+| Ward | 5 | `0,3599` | `1,0269` | `21,76` | 6 |
+| K-Means | 6 | `0,3666` | `1,0473` | `22,66` | 4 |
+| Ward | 6 | `0,3792` | `1,0461` | `22,63` | 5 |
+| K-Means | 7 | `0,3719` | `1,0420` | `20,78` | 3 |
+| Ward | 7 | `0,3697` | `0,9458` | `20,87` | 2 |
+
+*Nguồn: `models/clustering/model_comparison.csv`; hình `reports/figures/clustering/clu01_k_selection.png`.*
+
+Nhóm chọn **K-Means với `k = 5`** (`model_version = kmeans_k5_17feat_v1`):
+- Trong các mô hình K-Means, `k = 5` có Silhouette cao nhất và Davies–Bouldin thấp nhất; Calinski–Harabasz gần như bằng `k = 4`.
+- Xét cả hai thuật toán, Ward `k = 6` có Silhouette nhỉnh hơn (`0,3792`) nhưng kém ở hai chỉ số còn lại. Ward `k = 7` có Davies–Bouldin thấp nhất (`0,9458`) nhưng có cụm chỉ gồm `2` ô lưới, quá nhỏ để diễn giải.
+- `k = 5` ổn định (Mục 4.4) và cho các cụm giải thích được về khí hậu (Mục 4.5).
+
+Silhouette `0,3764` cho thấy các cụm chỉ tách biệt ở mức vừa phải, phù hợp với việc khí hậu Việt Nam thay đổi dần theo không gian.
+
+### 4.4. Độ ổn định
+
+Độ ổn định đo bằng ARI (*Adjusted Rand Index*): bằng `1` khi hai cách chia cụm giống hệt nhau, gần `0` khi giống nhau chỉ do ngẫu nhiên.
+
+| Phép kiểm tra (`k = 5`, `60` ô lưới) | ARI |
+|---|---:|
+| `30` seed khởi tạo khác nhau (thấp nhất) | `1,0000` |
+| `200` lần lấy mẫu con `80%` ô lưới (trung bình) | `0,9294` |
+| K-Means so với Ward | `0,9143` |
+| Giai đoạn `2010–2014` so với toàn kỳ | `0,9137` |
+| Giai đoạn `2015–2019` so với toàn kỳ | `0,9643` |
+| Giai đoạn `2020–2024` so với toàn kỳ | `0,9637` |
+| Trung bình giữa ba cặp giai đoạn (thấp nhất `0,8760`) | `0,8951` |
+
+*Nguồn: `models/clustering/stability.csv`, `period_stability.csv`, `period_pairwise_ari.csv`.*
+
+- Mỗi giai đoạn chỉ có `1–2` trong `63` tỉnh đổi cụm: Khánh Hòa và Ninh Thuận (`2010–2014`), Lạng Sơn (`2015–2019`), Hòa Bình (`2020–2024`).
+- Mỗi giai đoạn là một phần của toàn kỳ nên ARI so với toàn kỳ có xu hướng cao; ARI giữa các cặp giai đoạn là thước đo chặt hơn.
+- Ba cặp tỉnh trùng ô lưới (Bình Dương–Đồng Nai, Nam Định–Thái Bình, Phú Thọ–Vĩnh Phúc) luôn cùng cụm.
+
+### 4.5. Hồ sơ và diễn giải 5 cụm khí hậu
+
+Cụm được đánh số theo nhiệt độ trung bình năm tăng dần:
+
+| Cụm | Tên | Số tỉnh | Nhiệt độ TB (°C) | Biên độ năm (°C) | Biên độ ngày (°C) | Mưa năm (mm) | Tháng khô |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | Mát ẩm, nhiều ngày mưa | 7 | `21,17` | `11,36` | `6,72` | `2.099` | `1,1` |
+| 1 | Ít mưa, biên độ nhiệt ngày lớn | 6 | `23,54` | `6,13` | `8,38` | `1.698` | `4,5` |
+| 2 | Biên độ nhiệt năm lớn, ít nắng | 19 | `24,50` | `13,12` | `5,71` | `1.930` | `3,7` |
+| 3 | Mưa nhiều, không có tháng khô | 9 | `25,99` | `8,60` | `4,68` | `2.523` | `0,0` |
+| 4 | Nóng quanh năm, nhiều nắng | 22 | `27,56` | `3,04` | `5,86` | `1.996` | `3,2` |
+
+*Nguồn: `models/clustering/cluster_profiles.csv`; hình `clu03_map.png` (bản đồ) và `clu04_profiles.png` (hồ sơ chuẩn hóa).*
+
+- **Cụm 0:** `6` tỉnh miền núi phía Bắc (Bắc Kạn, Cao Bằng, Hà Giang, Lai Châu, Lào Cai, Lạng Sơn) và Lâm Đồng. Mát nhất, `234` ngày mưa/năm.
+- **Cụm 1:** `4` tỉnh Tây Nguyên (Gia Lai, Kon Tum, Đắk Lắk, Đắk Nông) cùng Điện Biên và Sơn La. Mưa ít nhất, mùa khô dài nhất.
+- **Cụm 2:** toàn bộ Đồng bằng sông Hồng, phần còn lại của miền núi và trung du Bắc Bộ, Thanh Hóa và Nghệ An. Mùa đông lạnh rõ nhất.
+- **Cụm 3:** dải ven biển từ Hà Tĩnh đến Phú Yên. Mưa nhiều nhất, không có tháng nào dưới `60 mm`.
+- **Cụm 4:** toàn bộ Đông Nam Bộ và ĐBSCL (`19` tỉnh) cùng Khánh Hòa, Ninh Thuận, Bình Thuận. Nóng nhất, biên độ năm nhỏ nhất.
+
+**So với 8 vùng hành chính**, mức trùng khớp là `ARI = 0,415`. Mô hình tìm lại được các vùng lớn như Đồng bằng sông Hồng, Đông Nam Bộ và ĐBSCL, nhưng cũng gộp Tây Nguyên với một phần Tây Bắc và tách đôi Bắc Trung Bộ, Duyên hải Nam Trung Bộ.
+
+**Tỉnh chuyển tiếp:** Lạng Sơn (Silhouette `−0,071`) và Đắk Nông (`−0,021`) nằm giữa hai cụm. Lâm Đồng giống cụm 0 về độ mát và ẩm nhưng biên độ nhiệt năm chỉ `3,7°C`.
+
+PCA trên `17` đặc trưng (`clu02_pca.png`) giải thích `55,0%` phương sai (`PC1 = 30,9%`, `PC2 = 24,1%`) và chỉ dùng để trực quan hóa.
+
+### 4.6. Giới hạn của phần phân cụm
+
+1. Các cụm chỉ tách biệt vừa phải và kết quả phụ thuộc bộ đặc trưng được chọn.
+2. Các đặc trưng không cho biết mưa đạt đỉnh vào tháng nào, nên chưa tách riêng được mùa mưa Thu–Đông của miền Trung.
+3. Mỗi giai đoạn kiểm tra chỉ có `5` năm, nên các đặc trưng dao động giữa các năm nhiễu hơn toàn kỳ.
+4. Tên cụm do nhóm đặt theo đặc trưng nổi bật, không phải phân loại khí hậu chuẩn như Köppen.
 
 ---
 
@@ -324,7 +410,7 @@ Nhìn xuyên suốt từ kiểm định dữ liệu thô đến mô hình hóa v
 2. **Suy giảm độ chính xác tại vùng giao mùa và Bắc Trung Bộ:** Tại ngưỡng cố định toàn quốc `threshold = 0,46`, mô hình nhạy với báo động giả (`FP`) vào cuối mùa khô (tháng `4/2024`, `F1 = 0,5607`) và tại vùng Bắc Trung Bộ (`F1 = 0,7797`), đồng thời `Precision` tổng thể thấp hơn nhẹ so với `BL-3 Persistence` (`0,8173` vs `0,8279`).
 3. **Vùng bất định cận ngưỡng `[0,36, 0,56]`:** Chiếm `12,42%` số ngày nhưng tập trung `32,48%` tổng số lỗi phân loại nhị phân.
 4. **Giới hạn diễn giải nhân quả và đánh giá một năm Holdout:** Độ quan trọng `Gini` có hiện tượng chia sẻ trọng số giữa các biến trượt tương quan cao; kết quả Holdout trên một năm `2024` xác nhận mô hình vận hành tốt trên năm kiểm tra độc lập nhưng chưa thay thế kiểm định nhiều chu kỳ ENSO khác nhau.
-5. **Hạng mục đang chờ đồng bộ cuối cùng:** Báo cáo tổng hợp đã hoàn tất tích hợp Chương 2 (`H07` từ TV1), Chương 3 (`TV2`) và Chương 5 (`TV4`), hiện còn chờ TV5 đồng bộ Chương 4 sau khi TV4 review gói `H05/H07` từ TV3 và ký xác nhận chung của cả nhóm để chốt cổng `G5 Final Submission`.
+5. **Hạng mục đang chờ đồng bộ cuối cùng:** Báo cáo đã tích hợp nội dung của cả Chương 2 (TV1), Chương 3 (TV2), Chương 4 (TV3) và Chương 5 (TV4). Còn chờ TV4 review gói `H05` và các tác giả ký xác nhận để chốt cổng `G5 Final Submission`.
 
 ### 7.3. Kết luận và hướng phát triển
 Đề tài đã thiết lập thành công một quy trình Data Mining chuẩn mực trên `15` năm dữ liệu khí tượng toàn quốc (`2010–2024`): từ kiểm định chất lượng `8,28 triệu` bản ghi giờ, chuẩn hóa hợp đồng dữ liệu ngày `345.177 × 22`, khám phá toàn diện cấu trúc hoàn lưu – mùa vụ Việt Nam, xây dựng mô hình dự đoán mưa ngày kế tiếp tuân thủ kỷ luật chống rò rỉ và niêm phong Holdout nghiêm ngặt (`PR-AUC = 0,9201`, `F1 = 0,8488`), đến triển khai Dashboard Streamlit 5 trang chạy hoàn toàn offline và minh bạch hóa rủi ro xác suất.
@@ -358,6 +444,6 @@ Theo Mục 10.3 (`DOC-01..03`), Mục 11 và Mục 15 của `task.md`, không th
 |---|---|---|---|---|
 | **TV1** | Chương 2 — Nguồn dữ liệu, giấy phép, manifest nguồn `H01`, môi trường & điều phối | [`docs/tv1_report_section.md`](tv1_report_section.md), [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md), `configs/locations.csv` | **Đã tích hợp đầy đủ `100%` nội dung & `15` SHA-256 nguồn** | **`ACCEPTED` — TV1 (`congacdum`) đã đối chiếu & ký xác nhận (`2026-12-27`)** |
 | **TV2** | Chương 3 — Kiểm định chất lượng, tiền xử lý `weather_daily` (`22` cột) & EDA (`14` PNG + `1` HTML) | [`docs/tv2_report_section.md`](tv2_report_section.md), `quality_report.json`, `split_summary.csv` | **Đã tích hợp đầy đủ `100%` số liệu** | *[Chờ TV2 rà soát Chương 3 & ký xác nhận]* |
-| **TV3** | Chương 4 — Tuyển chọn đặc trưng khí hậu, phân cụm, độ ổn định & diễn giải vùng khí hậu | `docs/tv3_report_section.md`, `models/clustering/*` (`H05`) | **`[BLOCKED — CHỜ TV3 GIAO H05 & H07]`** | *[Chờ TV4 review `H05` & TV3 ký xác nhận]* |
+| **TV3** | Chương 4 — Tuyển chọn đặc trưng khí hậu, phân cụm, độ ổn định & diễn giải vùng khí hậu | [`docs/tv3_report_section.md`](tv3_report_section.md), `models/clustering/*` (`H05`) | **Đã tích hợp số liệu, chờ TV4 review `H05`** | *[Chờ TV4 review `H05` & TV3 ký xác nhận]* |
 | **TV4** | Chương 5 — Đặc trưng trễ/trượt, chọn mô hình/ngưỡng Validation & Holdout `Test 2024` (`12` tệp + `6` PNG) | [`docs/tv4_report_section.md`](tv4_report_section.md), `locked_selection.json`, `metrics.json` | **Đã tích hợp đầy đủ `100%` số liệu** | *[Chờ TV4 rà soát Chương 5 & ký xác nhận]* |
 | **TV5** | Chương 1, Chương 6, Chương 7 — Kiến trúc Dashboard 5 trang, bảo vệ hợp đồng offline, đối chiếu số liệu & biên tập tổng | [`docs/tv5_report_section.md`](tv5_report_section.md), [`docs/number_reconciliation_matrix.md`](number_reconciliation_matrix.md), `app/` | **Đã hoàn thành biên soạn & tự kiểm** | *TV5 đã hoàn tất biên tập; chờ TV1–TV4 nghiệm thu chung `H08`* |

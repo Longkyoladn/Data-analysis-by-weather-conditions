@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.clustering import pipeline as p
@@ -50,6 +51,33 @@ def test_result_is_reproducible(result):
     profiles, meta, features, assignments, _ = result
     again = p.fit_final(profiles, meta, features)[2]
     assert np.array_equal(again, assignments["cluster_id"])
+
+
+def test_clusters_are_stable_across_periods(result):
+    profiles, meta, features, assignments, _ = result
+    by_period = p.load_period_profiles(profiles)
+    periods, pairs = p.period_stability(
+        by_period, meta, features, assignments["cluster_id"].to_numpy())
+    assert list(periods["period"]) == p.PERIODS
+    assert len(pairs) == 3
+    assert periods["ari_vs_full"].min() > 0.9
+    assert periods["changed_count"].max() <= 2
+
+
+def test_period_profiles_average_back_to_full_period(result):
+    """Trung bình 3 giai đoạn 5 năm phải khớp với bảng 15 năm của TV2."""
+    profiles = result[0]
+    by_period = p.load_period_profiles(profiles)
+    for col in ["precip_annual_mean_mm", "rainy_days_per_year", "heavy_rain_days_per_year"]:
+        mean = sum(part[col] for part in by_period.values()) / len(by_period)
+        assert np.allclose(mean, profiles[col], atol=0.01)
+
+
+def test_incomplete_period_is_rejected(tmp_path, result):
+    table = pd.read_csv(p.INPUT_DIR / "city_climate_profiles_by_period.csv")
+    table.iloc[1:].to_csv(tmp_path / "city_climate_profiles_by_period.csv", index=False)
+    with pytest.raises(ValueError, match="63"):
+        p.load_period_profiles(result[0], tmp_path)
 
 
 def test_missing_city_is_rejected(tmp_path, result):

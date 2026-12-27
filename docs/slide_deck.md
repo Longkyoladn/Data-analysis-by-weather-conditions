@@ -4,7 +4,7 @@
 > - **Đề tài:** *Khai phá đặc trưng vùng khí hậu và dự đoán khả năng mưa ngày kế tiếp tại Việt Nam (ERA5 2010–2024)*.
 > - **Thời lượng bảo vệ mục tiêu:** `15–18 phút` trình bày + `5–10 phút` Demo trực tiếp & Hỏi đáp (Q&A).
 > - **Đối soát số liệu:** `100%` con số trên 16 slide dưới đây được khóa chéo với [`docs/number_reconciliation_matrix.md`](number_reconciliation_matrix.md), [`docs/final_report.md`](final_report.md), [`docs/tv1_report_section.md`](tv1_report_section.md), [`docs/tv2_report_section.md`](tv2_report_section.md) và [`docs/tv4_report_section.md`](tv4_report_section.md).
-> - **Nguyên tắc trung thực học thuật:** Slide 3 của **TV1** đã hoàn thiện theo manifest nguồn thực tế `H01`; hai slide phân cụm của **TV3** (Slide 8–9) giữ đúng ô tích hợp **`[BLOCKED / CHỜ BÀN GIAO]`** cho tới khi hoàn tất review và đồng bộ Chương 4 — tuyệt đối không điền số ước đoán khi chưa có biên bản `ACCEPTED`.
+> - **Nguyên tắc trung thực học thuật:** Slide 3 của **TV1** đã hoàn thiện theo manifest nguồn thực tế `H01`; hai slide phân cụm của **TV3** (Slide 8–9) đã điền số liệu thật từ gói `H05`, **`[CHỜ TV4 REVIEW]`** trước khi chốt.
 
 ---
 
@@ -147,21 +147,46 @@
   - Bảng `city_climate_profiles` (`63` tỉnh × `22` biến khí hậu thuần túy: nền nhiệt, biên độ nhiệt ngày/năm, tổng mưa, ngày mưa, ngày mưa lớn `>= 20 mm`, chỉ số mùa vụ Walsh–Lawler `SI`, số tháng khô `< 60 mm`, ẩm, gió, áp, mây, bức xạ, `TCWV`).
   - **Kỷ luật chống ép cụm:** Tuyệt đối loại bỏ `city_id`, `region`, `latitude`, `longitude`, `elevation` khỏi ma trận huấn luyện; chỉ dùng địa lý ở bước hậu kiểm và vẽ bản đồ.
   - **Cơ sở tham chiếu từ EDA Preview của TV2 (`eda07`):** Phép chiếu PCA trên `22` biến chuẩn hóa giải thích **`54,78%` tổng phương sai** (`PC1 = 34,02%` trục nhiệt – biên độ năm; `PC2 = 20,76%` trục cường độ mưa Thu–Đông).
-- **Khung nội dung chuyên môn của TV3 (`[BLOCKED — CHỜ BÀN GIAO H05 & H07 TỪ TV3]`):**
-  - `[CHỜ TV3 ĐIỀN]` Danh sách biến khí hậu cuối cùng được chọn/loại bỏ sau phân tích đa cộng tuyến & phương pháp chuẩn hóa (`StandardScaler` / `RobustScaler`).
-  - `[CHỜ TV3 ĐIỀN]` Thiết lập so sánh ít nhất 2 thuật toán (`K-Means k = 2..7` và `Agglomerative Clustering`) cùng quy trình đánh giá trên 60 ô lưới độc lập.
-- **Hình minh họa:** Hiện đặt hình tham chiếu `reports/figures/eda/eda07_climate_clustering_preview_pca.png` *(ghi rõ nhãn: Preview EDA của TV2 — sẽ thay/bổ sung bằng hình của TV3 từ `reports/figures/clustering/` khi nhận `H05`)*.
+- **Chọn đặc trưng: `22` → `17` biến:**
+  - Loại `pressure_mean_annual` vì gần như là độ cao (`r = −0,93`).
+  - Loại `4` biến trùng thông tin (`abs(r) >= 0,95`): `temp_min_mean`, `temp_std_daily`, `wind_speed_mean_annual`, `wind_speed_max_p95`.
+  - Chuẩn hóa bằng `StandardScaler`.
+- **Thiết kế so sánh:**
+  - K-Means và Agglomerative (Ward), `k = 2..7`, đánh giá bằng Silhouette, Davies–Bouldin và Calinski–Harabasz.
+  - Fit trên **`60` ô lưới duy nhất** rồi gán nhãn cho `63` tỉnh, để `3` cặp tỉnh trùng ô lưới không bị tính hai lần.
+- **Hình minh họa:** `reports/figures/clustering/clu01_k_selection.png`.
+- **Ghi chú thuyết trình:** Nhấn mạnh mô hình không biết tỉnh nằm ở đâu, chỉ nhìn thấy khí hậu. Bản đồ ở slide sau vì thế là kết quả, không phải đầu vào.
+- **Trạng thái:** `[CHỜ TV4 REVIEW H05]`.
 
 ---
 
 ### Slide 9 — Phân Cụm Khí Hậu (2): Lựa Chọn Số Cụm, Độ Ổn Định & Diễn Giải Vùng Khí Hậu (`TV3`)
 - **Người trình bày:** TV3 (`1:30`)
-- **Khung kết quả bắt buộc theo Tiêu chí nghiệm thu Mục 8.5 `task.md` (`[BLOCKED — CHỜ BÀN GIAO H05 & H07 TỪ TV3]`):**
-  - `[CHỜ TV3 ĐIỀN — TUYỆT ĐỐI KHÔNG BỊA SỐ LIỆU]` Bảng đối sánh `Silhouette`, `Davies–Bouldin` và `Calinski–Harabasz` qua các cấu hình `k = 2..7` & lý do chốt mô hình/số cụm cuối cùng (đã qua **TV4 review**).
-  - `[CHỜ TV3 ĐIỀN]` Kết quả kiểm định độ ổn định (*stability across seeds / temporal slices*) và xác nhận 3 cặp tỉnh trùng ô lưới ERA5 được gán nhất quán.
-  - `[CHỜ TV3 ĐIỀN]` Bảng hồ sơ khí hậu đặc trưng của từng cụm (`cluster_profiles.csv`) & đối sánh sự tương đồng/khác biệt tự nhiên so với 8 vùng địa lý hành chính.
-- **Hình minh họa mục tiêu:** Bản đồ phân cụm 63 tỉnh (+ QĐ. Hoàng Sa & QĐ. Trường Sa) và biểu đồ hồ sơ cụm từ `reports/figures/clustering/` (`H05`).
-- **Ghi chú biên tập của TV5:** Ngay khi TV3 bàn giao `H05` + `docs/tv3_report_section.md` và vượt qua kiểm tra `python scripts/verify_tv5_handoffs.py`, TV5 cập nhật số liệu vào `docs/number_reconciliation_matrix.md` rồi điền nguyên văn vào Slide 8–9 và được TV3 ký xác nhận.
+- **Chọn K-Means, `k = 5`:**
+
+  | Mô hình (`60` ô lưới) | Silhouette *(↑)* | Davies–Bouldin *(↓)* | Calinski–Harabasz *(↑)* | Cụm nhỏ nhất |
+  |---|---:|---:|---:|---:|
+  | K-Means `k = 4` | `0,3585` | `1,0374` | `23,31` | 7 |
+  | **K-Means `k = 5`** | **`0,3764`** | **`1,0225`** | **`23,31`** | **6** |
+  | Ward `k = 5` | `0,3599` | `1,0269` | `21,76` | 6 |
+  | Ward `k = 6` | `0,3792` | `1,0461` | `22,63` | 5 |
+  | Ward `k = 7` | `0,3697` | `0,9458` | `20,87` | 2 |
+
+- **Ổn định (ARI):** `30` seed `1,0000`; lấy mẫu con `80%` `0,9294`; so với Ward `0,9143`; ba giai đoạn 5 năm so với toàn kỳ `0,9137` / `0,9643` / `0,9637`. Mỗi giai đoạn chỉ `1–2` tỉnh đổi cụm; `3` cặp tỉnh trùng ô lưới luôn cùng cụm.
+- **5 cụm khí hậu:**
+
+  | Cụm | Đặc điểm | Số tỉnh | Nhiệt độ TB | Mưa năm | Nơi phân bố |
+  |---:|---|---:|---:|---:|---|
+  | 0 | Mát ẩm, nhiều ngày mưa | 7 | `21,2°C` | `2.099 mm` | Miền núi phía Bắc và Lâm Đồng |
+  | 1 | Ít mưa, biên độ nhiệt ngày lớn | 6 | `23,5°C` | `1.698 mm` | Tây Nguyên, Điện Biên, Sơn La |
+  | 2 | Biên độ nhiệt năm lớn, ít nắng | 19 | `24,5°C` | `1.930 mm` | Đồng bằng và trung du Bắc Bộ, Thanh Hóa, Nghệ An |
+  | 3 | Mưa nhiều, không có tháng khô | 9 | `26,0°C` | `2.523 mm` | Hà Tĩnh đến Phú Yên |
+  | 4 | Nóng quanh năm, nhiều nắng | 22 | `27,6°C` | `1.996 mm` | Nam Bộ, Khánh Hòa, Ninh Thuận, Bình Thuận |
+
+- **So với 8 vùng hành chính:** `ARI = 0,415`. Tìm lại được Đồng bằng sông Hồng, Đông Nam Bộ và ĐBSCL, nhưng gộp Tây Nguyên với Điện Biên, Sơn La và tách đôi hai vùng ven biển miền Trung.
+- **Hình minh họa:** `reports/figures/clustering/clu03_map.png` và `clu04_profiles.png`.
+- **Ghi chú thuyết trình:** Nói rõ giới hạn: Silhouette `0,3764` là mức tách biệt vừa phải, vì khí hậu thay đổi dần. Nếu bị hỏi vì sao không chọn Ward `k = 6` hay `k = 7`: `k = 6` chỉ hơn ở Silhouette và kém hai chỉ số kia; `k = 7` có cụm chỉ `2` ô lưới.
+- **Trạng thái:** `[CHỜ TV4 REVIEW H05]`.
 
 ---
 

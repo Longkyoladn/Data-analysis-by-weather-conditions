@@ -42,7 +42,15 @@
     "subsample_ari_mean": 0.929446168252365,
     "ward_ari": 0.9142874931685956
   },
-  "temporal_stability": "pending: chờ profile theo giai đoạn từ TV2",
+  "temporal_stability": {
+    "ari_vs_full": {
+      "2010-2014": 0.9137252494909086,
+      "2015-2019": 0.9643065689590775,
+      "2020-2024": 0.9637122437082504
+    },
+    "pairwise_ari_mean": 0.8951259197565392,
+    "pairwise_ari_min": 0.8759892922590895
+  },
   "environment": {
     "python": "3.14.7",
     "scikit_learn": "1.10.0"
