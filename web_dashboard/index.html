@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="weather">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <!-- Top Editorial Light-Mode Command Header -->
@@ -36,6 +36,7 @@
     </nav>
 
     <div class="header-meta">
+      <button class="theme-toggle-btn" id="btnThemeToggle" title="Đổi giữa nền khí tượng xanh lam dịu và nền sáng">☀️ Nền sáng</button>
       <span class="live-chip"><span class="live-dot"></span>ERA5 2010–2024 · 345,177 ngày</span>
     </div>
   </header>
@@ -351,7 +352,7 @@
         <div class="kpi-card accent-sky"><span class="k-lbl">Bản ghi theo giờ</span><strong class="k-big">8,284,248</strong><span class="k-sub">15 năm · 63 tỉnh · 82 biến</span></div>
         <div class="kpi-card accent-teal"><span class="k-lbl">Bản ghi cấp ngày</span><strong class="k-big">345,177</strong><span class="k-sub">5.479 ngày · 22 biến chuẩn</span></div>
         <div class="kpi-card accent-amber"><span class="k-lbl">Hiệu chỉnh độ ẩm</span><strong class="k-big">1,645 giờ</strong><span class="k-sub">Chuẩn hóa vượt trần 100% vùng núi</span></div>
-        <div class="kpi-card accent-green"><span class="k-lbl">Độ nhạy 60 ô lưới</span><strong class="k-big">91.99%</strong><span class="k-sub">Lệch chỉ 0.02% so với 63 tỉnh</span></div>
+        <div class="kpi-card accent-green"><span class="k-lbl">Độ nhạy 60 ô lưới</span><strong class="k-big">92.10%</strong><span class="k-sub">Chênh chỉ 0.09% so với 63 tỉnh</span></div>
       </div>
     </section>
   </main>
@@ -364,6 +365,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,776 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Menlo}[Scale=0.88]
+
+\usepackage[vietnamese]{babel}
+\usepackage[top=2.3cm, bottom=2.3cm, left=2.3cm, right=2.1cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% Pure monochrome academic styling: no blue text, no horizontal rules under headings
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  justification=centering,
+  skip=5pt
+}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\bfseries}{\thesubsubsection.}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{14pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Khai phá vùng khí hậu và dự đoán mưa ngày kế tiếp tại Việt Nam}
+\fancyhead[R]{\footnotesize\itshape Môn Khai phá và Phân tích dữ liệu}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\graphicspath{{../../reports/figures/}{./assets/}}
+
+\begin{document}
+
+% =========================
+% TRANG BÌA
+% =========================
+\begin{titlepage}
+  \centering
+  \vspace*{0.8cm}
+  {\large\bfseries BÁO CÁO TỔNG KẾT ĐỀ TÀI MÔN HỌC\\[0.3cm] KHAI PHÁ VÀ PHÂN TÍCH DỮ LIỆU\par}
+  \vspace{1.8cm}
+  \rule{\textwidth}{1.2pt}\\[0.5cm]
+  {\LARGE\bfseries KHAI PHÁ ĐẶC TRƯNG VÙNG KHÍ HẬU VÀ DỰ ĐOÁN\\[0.25cm] KHẢ NĂNG MƯA NGÀY KẾ TIẾP TẠI 63 TỈNH/THÀNH\\[0.25cm] VIỆT NAM TỪ DỮ LIỆU ERA5 (2010--2024)\par}
+  \vspace{0.5cm}
+  \rule{\textwidth}{1.2pt}
+
+  \vspace{2.1cm}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{9.5cm}@{}}
+    \toprule
+    \textbf{Thành viên thực hiện} & \textbf{Phạm vi chuyên môn chính} \\
+    \midrule
+    Nguyễn Đức Long & Điều phối nhóm, kiểm tra đánh giá chất lượng toàn bộ các phần, phát triển Dashboard và biên tập báo cáo, slide \\
+    Trần Quang Thái & Kiến trúc hệ thống, quản lý nguồn dữ liệu ERA5 và điều phối tích hợp \\
+    Lê Hoàng Quân & Kiểm định chất lượng dữ liệu, tiền xử lý chuẩn hóa và phân tích EDA \\
+    Hoàng Quốc Hùng & Phân cụm không giám sát và diễn giải 5 vùng khí hậu Việt Nam \\
+    Đàm Quang Tiến & Kỹ nghệ đặc trưng thời gian, mô hình dự đoán mưa và đánh giá Holdout \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\normalsize
+    \textbf{Phiên bản dữ liệu chuẩn:} \texttt{era5\_hourly\_vietnam\_63\_locations\_2010\_2024\_v1}\\[0.2cm]
+    \textbf{Kho mã nguồn:} \url{https://github.com/Longkyoladn/Data-analysis-by-weather-conditions}\\[0.4cm]
+    Năm học 2025--2026
+  \par}
+\end{titlepage}
+
+% =========================
+% MỤC LỤC
+% =========================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =========================
+% TÓM TẮT
+% =========================
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+
+Đề tài xây dựng một quy trình khai phá dữ liệu khí tượng khép kín và tái lập được trên bộ dữ liệu tái phân tích theo giờ Copernicus ERA5, bao phủ 63 tỉnh/thành Việt Nam trong 15 năm (2010--2024).
+
+\textbf{Chuẩn hóa và kiểm định dữ liệu.} Từ 8,28 triệu bản ghi giờ (82 biến), hệ thống tự động quy đổi sang múi giờ Việt Nam (UTC+7), hiệu chỉnh 1.645 giờ độ ẩm vượt 100\%, lọc nhiễu mưa phùn dưới 0,1 mm/h theo chuẩn WMO nhưng giữ nguyên toàn bộ cực trị bão và nắng nóng. Kết quả tạo ra bộ dữ liệu ngày chuẩn gồm 345.177 bản ghi (22 biến), cùng hai gói dữ liệu chuyên biệt phục vụ phân cụm và dự đoán mưa.
+
+\textbf{Khám phá khí hậu và phân cụm 5 vùng.} Phân tích EDA chỉ rõ hiện tượng lệch pha đỉnh mưa từ tháng 8 ở Bắc Bộ sang tháng 10--11 ở Trung Bộ, xu hướng ấm lên +0,51\textdegree C mỗi thập kỷ và tính bền vững bậc một mạnh của ngày mưa (81,51\% tiếp tục mưa ngày hôm sau so với 24,14\% khi hôm nay khô). Thuật toán K-Means ($k = 5$) trên 17 đặc trưng khí hậu thuần túy (60 ô lưới ERA5 độc lập, không dùng tọa độ) đạt Silhouette 0,3764, Davies--Bouldin 1,0225 và độ ổn định cao qua 30 seed, 200 lần lấy mẫu con và ba giai đoạn 5 năm ($\text{ARI} > 0{,}91$).
+
+\textbf{Dự đoán mưa ngày kế tiếp và sản phẩm trực quan.} Từ lưới 88 cấu hình trên tập thẩm định 2022--2023, mô hình Random Forest 75 biến (ngưỡng 0,46) được niêm phong và đánh giá duy nhất một lần trên tập kiểm tra năm 2024 (22.995 mẫu). Mô hình đạt PR-AUC 0,9201, ROC-AUC 0,9135, F1 0,8488 và Brier score 0,1186, vượt cả ba mô hình cơ sở. Toàn bộ dữ liệu, phân cụm và đánh giá được tích hợp thành Web Dashboard tương tác nền sáng (bản đồ GIS 63 tỉnh kèm Quần đảo Hoàng Sa--Trường Sa, dòng gió động và biểu đồ 3D xoay 360\textdegree), khởi chạy bằng một lệnh duy nhất.
+
+\textbf{Kho mã nguồn dự án:} \url{https://github.com/Longkyoladn/Data-analysis-by-weather-conditions}
+
+\clearpage
+
+% =========================
+% 1. GIỚI THIỆU
+% =========================
+\section{Giới thiệu}
+
+\subsection{Bối cảnh và tính cấp thiết}
+Khí hậu Việt Nam mang đặc trưng nhiệt đới gió mùa ẩm nhưng có sự phân hóa rõ theo vĩ độ, địa hình và hướng đón gió. Với nguồn dữ liệu tái phân tích dài hạn phủ toàn quốc, bài toán khai phá dữ liệu thời tiết có thể tiếp cận theo hai hướng bổ trợ nhau. Hướng thứ nhất là phân cụm không giám sát các địa phương dựa trên đặc trưng khí hậu 15 năm để kiểm tra cấu trúc vùng khí hậu tự nhiên mà không dùng ranh giới hành chính. Hướng thứ hai là phân lớp có giám sát dự đoán khả năng xuất hiện ngày mưa từ 1,0 mm trở lên vào ngày kế tiếp, nơi bài toán phải giải quyết đồng thời tính phụ thuộc thời gian, sự mất cân bằng lớp theo mùa và nguy cơ rò rỉ dữ liệu tương lai.
+
+\subsection{Mục tiêu và phạm vi nghiên cứu}
+Nghiên cứu tập trung giải quyết năm mục tiêu liên kết chặt chẽ theo kiến trúc đường ống dữ liệu thống nhất:
+\begin{enumerate}[leftmargin=1.6em]
+  \item Xây dựng và khóa phiên bản một bộ dữ liệu khí tượng ngày duy nhất cho 63 tỉnh và thành phố Việt Nam trong giai đoạn 2010--2024, đảm bảo mọi quyết định làm sạch đều minh bạch và tái lập được.
+  \item Thực hiện kiểm định chất lượng dữ liệu chuyên sâu và phân tích khám phá nhằm định lượng sự phân hóa không gian, tính mùa vụ, trường gió và mối quan hệ đa biến làm cơ sở khoa học cho các bước mô hình hóa.
+  \item Khai phá các vùng khí hậu Việt Nam bằng thuật toán phân cụm không giám sát không sử dụng nhãn vùng hay tọa độ địa lý làm đầu vào, đồng thời đánh giá đầy đủ độ ổn định theo seed, lấy mẫu con và lát thời gian.
+  \item Xây dựng mô hình phân lớp dự đoán mưa ngày kế tiếp với quy trình chia tập theo thời gian, kiểm soát rò rỉ dữ liệu, chọn mô hình và ngưỡng trên tập thẩm định, rồi đánh giá một lần trên tập kiểm tra năm 2024.
+  \item Tích hợp kết quả phân tích, biểu đồ, bản đồ và mô hình suy luận vào một ứng dụng trực quan năm trang chạy ngoại tuyến, sử dụng cùng nguồn số liệu với báo cáo.
+\end{enumerate}
+
+Nghiên cứu xác lập rõ phạm vi học thuật: hệ thống không vận hành dự báo thời tiết nghiệp vụ thời gian thực và không thay thế bản tin chính thức của cơ quan khí tượng thủy văn quốc gia; không sử dụng chia tập ngẫu nhiên cho dữ liệu chuỗi thời gian; không điều chỉnh mô hình sau khi xem kết quả tập kiểm tra cuối cùng; và không suy diễn quan hệ nhân quả vượt quá phạm vi thống kê của dữ liệu tái phân tích lưới 0,25 độ.
+
+% =========================
+% 2. NGUỒN DỮ LIỆU, KIỂM ĐỊNH VÀ TIỀN XỬ LÝ (TV1 + TV2)
+% =========================
+\section{Nguồn dữ liệu, kiểm định chất lượng và tiền xử lý}
+
+Trong quy trình khai phá dữ liệu, giai đoạn thấu hiểu và chuẩn bị dữ liệu đóng vai trò quyết định đối với độ tin cậy của mọi mô hình phía sau. Toàn bộ công đoạn từ quản lý nguồn dữ liệu gốc đến kiểm định chất lượng và chuẩn hóa được thiết kế theo nguyên tắc nguồn gốc bất biến, kiểm chứng tự động và minh bạch hóa mọi quyết định xử lý.
+
+\subsection{Nguồn dữ liệu, phạm vi không gian và cấu trúc 60 ô lưới ERA5}
+Nguồn dữ liệu khí tượng cốt lõi là bộ tái phân tích toàn cầu Copernicus ERA5 do Trung tâm Dự báo Thời tiết Hạn vừa Châu Âu phát hành, bao gồm đồng thời các biến bề mặt và các mực áp suất khí quyển theo từng giờ, được truy xuất qua hạ tầng Earth Data Hub theo giấy phép mở CC-BY. Snapshot dữ liệu gốc mang mã phiên bản thống nhất cho toàn dự án gồm 15 tệp nhị phân theo từng năm từ 2010 đến 2024, chứa tổng cộng 8.284.248 bản ghi giờ trên 82 thuộc tính cho 63 địa điểm đại diện toàn bộ 63 tỉnh và thành phố Việt Nam.
+
+Để hoàn thiện danh mục không gian phục vụ trực quan hóa và hậu kiểm, dữ liệu độ cao địa hình tĩnh của 63 tọa độ lưới được trích xuất riêng từ dịch vụ độ cao Open-Meteo dựa trên mô hình số độ cao Copernicus DEM, còn bản đồ ranh giới hành chính sử dụng bộ GeoJSON chuẩn gồm đủ 63 tỉnh thành đất liền cùng Quần đảo Hoàng Sa thuộc Đà Nẵng và Quần đảo Trường Sa thuộc Khánh Hòa.
+
+Về độ phân giải không gian, lưới gốc của ERA5 có bước 0,25 độ kinh vĩ tuyến, tương đương khoảng 27 km tại Việt Nam. Do một số trung tâm tỉnh nằm gần nhau hơn khoảng cách này, 63 địa điểm hành chính thực tế rơi vào 60 ô lưới độc lập. Có ba cặp tỉnh chia sẻ cùng một ô lưới và có chuỗi dữ liệu giống nhau gồm Bình Dương và Đồng Nai tại 11,00\textdegree N, 106,75\textdegree E; Nam Định và Thái Bình tại 20,50\textdegree N, 106,25\textdegree E; cùng Phú Thọ và Vĩnh Phúc tại 21,25\textdegree N, 105,50\textdegree E. Đặc điểm này cần được xử lý ở cả bước phân cụm và bước đánh giá mô hình dự đoán để tránh tính trùng trọng số không gian.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp hồ sơ nguồn dữ liệu, kết quả kiểm định chất lượng và quyết định xử lý.}
+  \label{tab:dq_summary}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Hạng mục kiểm định} & \textbf{Số liệu quan sát thực tế} & \textbf{Quyết định xử lý và tác động Data Mining} \\
+    \midrule
+    Quy mô & 15 tệp giờ (2010--2024): 8.284.248 dòng $\times$ 82 cột & Giữ chỉ đọc toàn bộ dữ liệu gốc; kiểm tra đồng nhất cấu trúc 82 cột trên tất cả 15 tệp trước khi nạp. \\
+    Tính duy nhất & 0 bản ghi trùng khóa tỉnh--giờ & Chặn xuất dữ liệu tự động nếu phát hiện khóa trùng hoặc thiếu tỉnh. \\
+    Giá trị thiếu & 81/82 cột thiếu 0\%; duy nhất chỉ số ức chế đối lưu thiếu 44,78\% & Không điền khuyết tùy tiện; chỉ số ức chế đối lưu khuyết tự nhiên khi không có tầng nghịch nhiệt và không nằm trong 22 cột chuẩn ngày. \\
+    Độ ẩm vượt 100\% & 1.645 giờ (0,02\%), cực đại 101,69\% ở núi cao phía Bắc & Cắt ngưỡng minh bạch về $[0, 100]\%$ do sai số làm tròn khi nội suy áp suất hơi bão hòa. \\
+    Nhiễu mưa phùn ERA5 & 34,05\% giờ rơi vào $0 < p < 0{,}1$ mm/h; 26,34\% đạt $\ge 0{,}1$ mm/h & Áp dụng ngưỡng đo mưa WMO $\ge 0{,}1$ mm/h khi đếm số giờ mưa ngày nhằm lọc nhiễu mô hình đồng hóa. \\
+    Biên múi giờ UTC+7 & 441 giờ tràn sang 01/01/2025; ngày 01/01/2010 có 17 giờ & Gộp liên tục 15 năm trước khi đổi múi giờ để không xé đôi ngày 01/01; loại 441 giờ năm 2025 và ghi nhận biên ngày đầu. \\
+    Ngoại lệ cực trị & Mưa ngày max 374,6 mm; gió max 66,4 km/h; nhiệt 1,1--41,4\textdegree C & Bảo toàn 100\% cực trị, 0 bản ghi bị xóa theo IQR/Z-score vì phản ánh đúng bão và nắng nóng thực tế. \\
+    Đầu ra chuẩn ngày & 345.177 dòng $\times$ 22 cột (63 tỉnh $\times$ 5.479 ngày) & Đạt 7/7 bất biến hợp đồng dữ liệu, khóa mã băm SHA-256 và kiểm chứng qua 22 ca kiểm thử đơn vị. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kiểm định chất lượng dữ liệu gốc}
+Trước khi tổng hợp sang dữ liệu ngày, nhóm kiểm tra tính đầy đủ, miền giá trị vật lý, cấu trúc ô lưới và phân bố ngoại lệ trên bộ dữ liệu giờ.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{data_quality/dq01_completeness_and_missingness.png}
+  \caption{Độ phủ dữ liệu theo 63 tỉnh qua 15 năm theo giờ Việt Nam và tỷ lệ khuyết trên 82 biến ERA5.}
+  \label{fig:dq01}
+\end{figure}
+
+Trên Hình~\ref{fig:dq01}, giai đoạn 2011--2024 đạt độ phủ 100\% trên toàn bộ 63 tỉnh, không có khoảng trống chuỗi. Năm 2010 đạt 99,92\% do thiếu 7 giờ đầu ngày 01/01 khi quy đổi từ 00:00 UTC sang 07:00 giờ Việt Nam. Do 81/82 biến không có giá trị thiếu, nhóm không thực hiện nội suy dữ liệu một cách đại trà. Biến duy nhất có giá trị khuyết là chỉ số ức chế đối lưu ở mức 44,78\%, phản ánh trạng thái khí quyển không có tầng nghịch nhiệt và không thuộc tập 22 cột chuẩn ngày. Cách xử lý này hạn chế việc tạo ra thông tin nhân tạo trong quá trình tiền xử lý.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{data_quality/dq02_rh_anomaly_and_precip_thresholds.png}
+  \caption{Phân bố 1.645 bản ghi độ ẩm vượt ngưỡng 100\% theo tỉnh và phân tầng cường độ mưa theo giờ ERA5.}
+  \label{fig:dq02}
+\end{figure}
+
+Hình~\ref{fig:dq02} ghi nhận hai vấn đề cần xử lý ở bước làm sạch. Thứ nhất, 1.645 giờ có độ ẩm vượt 100\%, cực đại 101,69\%, tập trung ở các tỉnh núi cao phía Bắc như Điện Biên 277 giờ, Lào Cai 208 giờ và Lai Châu 170 giờ do sai số làm tròn khi nội suy độ ẩm bão hòa; các giá trị này được cắt ngưỡng về đoạn $[0, 100]\%$. Thứ hai, có 34,05\% số giờ mang lượng mưa rất nhỏ dưới 0,1 mm/h do nhiễu mưa phùn của mô hình tái phân tích. Nhóm sử dụng ngưỡng chuẩn WMO từ 0,1 mm/h trở lên khi đếm số giờ mưa ngày để tách biệt mưa đo được khỏi nhiễu nền.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{data_quality/dq03_spatial_grid_and_elevation.png}
+  \caption{Phân bố độ cao 63 điểm lưới theo 8 vùng khí hậu và vị trí 3 cặp tỉnh dùng chung ô lưới ERA5 0,25\textdegree.}
+  \label{fig:dq03}
+\end{figure}
+
+Hình~\ref{fig:dq03} cho thấy sự chênh lệch độ cao giữa Tây Nguyên trung bình 839 m, Tây Bắc Bộ 519 m với các vùng đồng bằng 2--6 m, đồng thời xác định vị trí ba ô lưới bị dùng chung. Thông tin này ảnh hưởng trực tiếp đến bước phân cụm ở Chương 4: biến áp suất bề mặt bị loại vì tương quan $-0,93$ với độ cao, và mô hình phân cụm chỉ huấn luyện trên 60 ô lưới duy nhất.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{data_quality/dq04_outlier_inspection_by_region_season.png}
+  \caption{Kiểm tra ngoại lệ nhiệt độ, lượng mưa cực đại và gió cực đại theo 8 vùng khí hậu và 4 mùa.}
+  \label{fig:dq04}
+\end{figure}
+
+Để quyết định có nên loại ngoại lệ hay không, nhóm kiểm tra các giá trị cực đoan theo từng vùng và từng mùa trên Hình~\ref{fig:dq04}. Nhiệt độ dưới 10\textdegree C xuất hiện ở vùng núi phía Bắc vào mùa Đông, mưa ngày 250--374,6 mm tập trung ở Trung Bộ mùa Thu, còn gió 66,4 km/h ở duyên hải Bắc Bộ trùng đợt bão Sơn Tinh tháng 10/2012. Do các giá trị này là hiện tượng thời tiết thực tế, nhóm giữ nguyên toàn bộ dữ liệu và không lọc bỏ bằng IQR hay Z-score.
+
+\subsection{Quy trình tiền xử lý, chuẩn hóa và kiểm chứng hợp đồng dữ liệu}
+Đường ống tiền xử lý được cấu trúc thành bảy mô-đun độc lập, giữ nguyên dữ liệu gốc và thực hiện tuần tự năm bước tái lập:
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Gộp liên tục và chuyển múi giờ:} Nạp nối tiếp 15 tệp trước khi đổi từ UTC sang múi giờ Việt Nam để không cắt đôi ngày mùng 1 tháng 1 hằng năm, loại 441 dòng giờ tràn sang sáng ngày 01/01/2025, giữ lại 8.283.807 bản ghi giờ hợp lệ.
+  \item \textbf{Làm sạch và đồng bộ đơn vị đo:} Cắt ngưỡng độ ẩm về $[0, 100]\%$, chuẩn hóa giá trị âm không về dương không, chuyển tốc độ gió từ m/s sang km/h theo hệ số 3,6 và chuyển độ che phủ mây sang phần trăm.
+  \item \textbf{Tổng hợp cấp ngày và mã hóa hướng gió vector:} Tính các chỉ tiêu ngày theo đúng hợp đồng 22 cột. Riêng hướng gió trung bình ngày được tính từ hai thành phần vector vận tốc gió trung bình ngày $(u, v)$ để tránh đứt gãy toán học quanh mốc 0\textdegree{} và 360\textdegree{}:
+  \begin{equation}
+    \theta = \bmod\big(\mathrm{deg}(\mathrm{atan2}(-u, -v)),\, 360\big), \qquad
+    w_{\sin} = \sin\left(\frac{\pi\theta}{180}\right), \qquad
+    w_{\cos} = \cos\left(\frac{\pi\theta}{180}\right).
+  \end{equation}
+  \item \textbf{Kiểm chứng tự động 7 bất biến:} Xác nhận 345.177 dòng ngày không trùng khóa tỉnh--ngày, không khuyết dữ liệu, thỏa mãn $T_{\min} \le T_{\text{mean}} \le T_{\max}$, mưa và gió không âm, độ ẩm và mây trong $[0, 100]\%$, hướng gió trong $[0, 360)^\circ$, khớp phiên bản dữ liệu và mã băm SHA-256.
+  \item \textbf{Đóng gói hai bộ dữ liệu chuyên biệt:} Xuất gói đầu vào phân cụm gồm hồ sơ 63 tỉnh $\times$ 22 đặc trưng khí hậu toàn kỳ 2010--2024 cùng bảng hồ sơ cho ba lát năm năm 2010--2014, 2015--2019 và 2020--2024 tách biệt hoàn toàn với siêu dữ liệu địa lý; đồng thời xuất gói đầu vào dự đoán mưa gồm 345.177 dòng sắp xếp chặt theo tỉnh và ngày, bổ sung các biến nhiệt động lực khí quyển.
+\end{enumerate}
+
+% =========================
+% 3. PHÂN TÍCH KHÁM PHÁ DỮ LIỆU (TV2 EDA)
+% =========================
+\section{Phân tích khám phá khí hậu 63 tỉnh/thành Việt Nam}
+
+Giai đoạn phân tích khám phá không chỉ mô tả bức tranh khí hậu Việt Nam mà còn trực tiếp trả lời các câu hỏi định hướng mô hình: các vùng khí hậu khác nhau ở trục đặc trưng nào, phân phối biến có cần chuẩn hóa hay mô hình phi tuyến không, và tín hiệu nào chi phối mạnh nhất khả năng mưa ngày kế tiếp.
+
+\subsection{Tổng quan thống kê 8 vùng và cấu trúc hoàn lưu bốn mùa}
+Bảng~\ref{tab:eda_8regions} tổng hợp các chỉ tiêu khí hậu chính trong 15 năm trên 8 vùng địa lý Việt Nam. Nền nhiệt trung bình toàn quốc đạt 25,32\textdegree C nhưng phân hóa gần 8,3\textdegree C giữa hai cực địa phương là Tây Ninh 28,50\textdegree C và Lai Châu 20,20\textdegree C. Đáng chú ý, biên độ nhiệt năm giảm dần mạnh từ Bắc vào Nam, từ 13,25\textdegree C ở Đồng bằng sông Hồng xuống chỉ còn 2,72\textdegree C ở Đông Nam Bộ và 2,92\textdegree C ở Đồng bằng sông Cửu Long.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp các đặc trưng khí hậu trung bình 15 năm theo 8 vùng Việt Nam (2010--2024).}
+  \label{tab:eda_8regions}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Vùng khí hậu} & \textbf{Tỉnh} & \textbf{Cao (m)} & \textbf{$T_{\text{TB}}$ (\textdegree C)} & \textbf{Biên năm} & \textbf{Mưa năm} & \textbf{Ngày mưa} & \textbf{Đỉnh mưa tháng} & \textbf{Chỉ số SI} \\
+    \midrule
+    Tây Bắc Bộ & 6 & 519 & 22,14 & 11,59 & 1.938 mm & 202,0 & T8 (371,3 mm) & 0,615 \\
+    Đông Bắc Bộ & 9 & 203 & 23,00 & 13,01 & 2.052 mm & 206,4 & T8 (362,5 mm) & 0,612 \\
+    Đồng bằng sông Hồng & 10 & 6 & 24,66 & 13,25 & 1.873 mm & 171,9 & T8 (368,9 mm) & 0,659 \\
+    Bắc Trung Bộ & 6 & 13 & 25,47 & 11,28 & 2.344 mm & 193,0 & T10 (499,2 mm) & 0,626 \\
+    Duyên hải Nam Trung Bộ & 8 & 24 & 26,49 & 6,05 & 2.094 mm & 218,6 & T11 (377,2 mm) & 0,577 \\
+    Tây Nguyên & 5 & 839 & 23,56 & 4,01 & 1.863 mm & 206,2 & T9 (298,4 mm) & 0,629 \\
+    Đông Nam Bộ & 6 & 31 & 27,76 & 2,72 & 1.952 mm & 215,9 & T9 (305,5 mm) & 0,624 \\
+    Đồng bằng sông Cửu Long & 13 & 2 & 27,65 & 2,92 & 2.116 mm & 231,3 & T10 (323,1 mm) & 0,581 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{eda/eda10_3d_humidity_wind_by_region_season.png}
+  \caption{Phân hóa không gian--mùa vụ của độ ẩm tương đối trung bình và tốc độ gió cực đại trung bình theo 8 vùng khí hậu và 4 mùa giai đoạn 2010--2024.}
+  \label{fig:eda10}
+\end{figure}
+
+Trên Hình~\ref{fig:eda10}, biến thiên theo vùng và mùa của độ ẩm và tốc độ gió cho thấy hai điểm khác biệt chính. Về độ ẩm, Tây Nguyên và Đông Nam Bộ cao nhất vào mùa Hè với 86,7\% và 85,0\% rồi giảm xuống 73,2\% và 71,8\% vào mùa Đông; trong khi Bắc Trung Bộ có xu hướng ngược lại khi giảm còn 73,7\% vào mùa Hè do gió phơn và tăng lên 86,3\% vào mùa Đông. Về gió, Nam Trung Bộ đạt mức cao nhất 18,8 km/h vào mùa Đông, Đồng bằng sông Cửu Long đạt 16,6 km/h vào mùa Hè, còn Tây Bắc Bộ duy trì mức thấp 6,7--8,6 km/h quanh năm. Bên cạnh đó, Đông Bắc Bộ có độ che phủ mây cao nhất 75,7\% và bức xạ thấp nhất 13,1 MJ/m$^2$/ngày so với Đông Nam Bộ 18,5 MJ/m$^2$/ngày.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{eda/eda01_synoptic_weather_maps_4seasons.png}
+  \caption{Bản đồ khí tượng bốn mùa Việt Nam gồm nhiệt độ 2 m, đường đẳng áp mực biển và gió 10 m, thể hiện đầy đủ Quần đảo Hoàng Sa và Trường Sa.}
+  \label{fig:eda01}
+\end{figure}
+
+Hình~\ref{fig:eda01} bổ sung bối cảnh không gian theo bốn mùa: mùa Đông có áp cao phía Bắc 1018--1020 hPa đi kèm gió Đông Bắc làm Bắc Bộ giảm còn 15--19\textdegree C, còn mùa Hè có áp thấp phía Bắc 1001--1005 hPa đi kèm gió Tây Nam đẩy nhiệt độ Bắc và Bắc Trung Bộ lên 29--31\textdegree C. Hai mùa chuyển tiếp có gradient khí áp yếu hơn.
+
+\subsection{Phân hóa chế độ mưa, chu kỳ 12 tháng và cấu trúc trường gió}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{eda/eda02_precipitation_synoptic_map.png}
+  \caption{Bản đồ tổng lượng mưa năm, số ngày mưa từ 1,0 mm trở lên và chỉ số mùa vụ mưa Walsh--Lawler trên 63 tỉnh thành.}
+  \label{fig:eda02}
+\end{figure}
+
+Hình~\ref{fig:eda02} cho thấy lượng mưa năm và số ngày mưa phản ánh hai khía cạnh khác biệt của khí hậu. Dải đón gió Bắc và Trung Trung Bộ đạt lượng mưa lớn nhất cả nước, đứng đầu là Thừa Thiên Huế 3.132,9 mm/năm và Quảng Nam 2.930,4 mm/năm, gấp gần 2,7 lần vùng khuất gió Ninh Thuận 1.179,1 mm/năm. Tuy nhiên, tỉnh có số ngày mưa nhiều nhất lại là Hà Giang với 255,6 ngày/năm và Cà Mau 253,4 ngày/năm do mưa nhỏ kéo dài, trong khi Thanh Hóa thấp nhất chỉ 147,9 ngày/năm. Mức độ tập trung mưa theo mùa được định lượng qua chỉ số Walsh--Lawler từ lượng mưa trung bình 12 tháng $\bar{p}_m$ và tổng mưa năm $\bar{P}$:
+\begin{equation}
+  \mathrm{SI} = \frac{1}{\bar{P}} \sum_{m=1}^{12} \left| \bar{p}_m - \frac{\bar{P}}{12} \right|.
+\end{equation}
+Sự tách biệt giữa tổng mưa, số ngày mưa và chỉ số $\mathrm{SI}$ cho thấy bài toán phân cụm không thể chỉ dùng tổng lượng mưa năm mà phải kết hợp đồng bộ nhóm đặc trưng tần suất và mùa vụ.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{eda/eda03_seasonal_cycles_by_region.png}
+  \caption{Chu kỳ nhiệt độ trung bình tháng và lượng mưa tháng trên 8 vùng khí hậu Việt Nam giai đoạn 2010--2024.}
+  \label{fig:eda03}
+\end{figure}
+
+Hình~\ref{fig:eda03} bộc lộ rõ hiện tượng lệch pha mùa vụ. Trong khi ba vùng Bắc Bộ đạt đỉnh mưa vào tháng 8 ở mức 362,5--371,3 mm/tháng, Tây Nguyên và Đông Nam Bộ đạt đỉnh tháng 9 ở mức 298,4--305,5 mm/tháng, thì Bắc Trung Bộ vọt lên cực đại 499,2 mm vào tháng 10 và Duyên hải Nam Trung Bộ lùi hẳn sang tháng 11 với 377,2 mm do cộng hưởng của không khí lạnh Đông Bắc ẩm, địa hình chắn gió Trường Sơn và bão cuối năm. Về nhiệt độ, đỉnh nóng tại Tây Nguyên và Nam Bộ rơi vào tháng 4 ngay trước gió mùa Tây Nam, sớm hơn hai tháng so với đỉnh tháng 6 của Bắc Bộ và Trung Bộ.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{eda/eda04_distributions_by_region.png}
+    \caption{Phân phối nhiệt độ, độ ẩm, gió và mây theo 8 vùng.}
+    \label{fig:eda04}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{eda/eda05_wind_rose_by_region.png}
+    \caption{Hoa gió tại 4 địa phương đại diện 4 miền.}
+    \label{fig:eda05}
+  \end{subfigure}
+  \caption{Phân tích phân phối đơn biến theo vùng khí hậu và cấu trúc hướng gió thịnh hành tại 4 địa phương đại diện.}
+\end{figure}
+
+Trên Hình~\ref{fig:eda04} và Hình~\ref{fig:eda05}, nhiệt độ các vùng phía Bắc có biên độ phân phối rộng từ dưới 10\textdegree C đến trên 33\textdegree C, còn Nam Bộ tập trung hẹp quanh 26--30\textdegree C; tốc độ gió duyên hải lệch phải và hướng gió phân cực theo mùa. Phân phối các biến có tính phi tuyến và lệch phải là cơ sở để nhóm thử nghiệm cả mô hình tuyến tính lẫn mô hình cây, sau đó đối chiếu hiệu năng trên tập Validation, đồng thời sử dụng cặp biến tuần hoàn sin và cos cho hướng gió.
+
+\subsection{Cầu nối định lượng sang phân cụm khí hậu và dự đoán mưa}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{eda/eda07_climate_clustering_preview_pca.png}
+  \caption{Khảo sát tiền khả thi không gian 22 đặc trưng khí hậu bằng PCA và hồ sơ chuẩn hóa Z-score theo 8 vùng.}
+  \label{fig:eda07}
+\end{figure}
+
+Hình~\ref{fig:eda07} kiểm tra cấu trúc tự nhiên của 63 tỉnh trước khi phân cụm. Chỉ hai thành phần chính đầu tiên của 22 biến khí hậu thuần túy đã giải thích 54,78\% tổng phương sai, trong đó trục thứ nhất 34,02\% phân tách rõ nền nhiệt và biên độ nhiệt năm giữa miền Bắc, Tây Nguyên với miền Nam, còn trục thứ hai 20,76\% tách riêng dải mưa bão Trung Bộ lên vùng cực đại. Hồ sơ Z-score bên phải cho thấy tính đặc trưng riêng biệt của từng vùng, khẳng định bài toán phân cụm không giám sát hoàn toàn khả thi mà không cần đưa thông tin địa lý vào đầu vào.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{eda/eda06_multivariate_correlations_and_rain_drivers.png}
+  \caption{Ma trận tương quan đa biến và độ lệch trung bình chuẩn hóa Z-score của các yếu tố khí quyển trước ngày mưa so với ngày khô.}
+  \label{fig:eda06}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Tương quan tuyến tính Pearson với nhãn mưa ngày kế tiếp và tính bền vững chuỗi mưa (2010--2024).}
+  \label{tab:eda_corr}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lrlr@{}}
+    \toprule
+    \textbf{Biến ngày quan sát $t$} & \textbf{Hệ số $r$} & \textbf{Chỉ tiêu trạng thái chuỗi mưa} & \textbf{Giá trị} \\
+    \midrule
+    Số giờ mưa đo được ($\ge 0{,}1$ mm/h) & $+0{,}5241$ & Tỷ lệ ngày mưa toàn kỳ (2010--2024) & 56,62\% \\
+    Độ ẩm tương đối trung bình ngày & $+0{,}4545$ & Tỉnh mưa ít nhất / nhiều nhất & 40,51\% / 69,97\% \\
+    Tổng cột hơi nước khí quyển (TCWV) & $+0{,}4488$ & $P(\text{mưa}_{t+1} \mid \text{mưa}_t)$ toàn kỳ & 81,51\% \\
+    Độ chênh nhiệt độ điểm sương ($T - T_d$) & $-0{,}4387$ & $P(\text{mưa}_{t+1} \mid \text{khô}_t)$ toàn kỳ & 24,14\% \\
+    Độ che phủ mây trung bình ngày & $+0{,}4018$ & $P(\text{mưa}_{t+1} \mid \text{mưa}_t)$ chỉ trên tập huấn luyện & 81,31\% \\
+    Tổng lượng mưa ngày & $+0{,}3408$ & $P(\text{mưa}_{t+1} \mid \text{khô}_t)$ chỉ trên tập huấn luyện & 24,60\% \\
+    Áp suất mực biển trung bình & $-0{,}2749$ & Xu thế tăng nhiệt độ 2010--2024 & $+0{,}51$\textdegree C/thập kỷ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Hình~\ref{fig:eda06} và Bảng~\ref{tab:eda_corr} làm sáng tỏ hai phát hiện quan trọng cho bài toán dự đoán mưa. Một mặt, số giờ mưa đã lọc nhiễu đạt tương quan cao nhất $+0,5241$, vượt xa tổng lượng mưa $+0,3408$; đồng thời các biến nhiệt động lực khí quyển như tổng cột hơi nước và độ chênh nhiệt độ điểm sương tách biệt rất mạnh giữa ngày trước mưa và ngày trước khô, tạo động lực trực tiếp để xây dựng bộ 75 đặc trưng mở rộng ở Chương 5. Mặt khác, nhiệt độ và điểm sương tương quan nội tại rất cao, do đó dùng hiệu số $T - T_d$ giúp giảm đa cộng tuyến cho mô hình tuyến tính.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{eda/eda08_interannual_trends_and_splits.png}
+    \caption{Xu thế nhiệt độ, mưa 2010--2024 và chia tập thời gian.}
+    \label{fig:eda08}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{eda/eda09_rain_imbalance_and_persistence.png}
+    \caption{Lệch lớp theo tỉnh và xác suất bền vững theo 12 tháng.}
+    \label{fig:eda09}
+  \end{subfigure}
+  \caption{Dịch chuyển phân phối liên năm 2010--2024 và tính bền vững chuỗi ngày mưa định hướng mô hình dự đoán mưa.}
+  \label{fig:eda08_09}
+\end{figure}
+
+Cuối cùng, Hình~\ref{fig:eda08} và Hình~\ref{fig:eda09} chốt hai yêu cầu bắt buộc cho thiết kế thực nghiệm ở Chương 5. Thứ nhất, nhiệt độ trung bình toàn quốc tăng $+0,51$\textdegree C mỗi thập kỷ từ 25,41\textdegree C năm 2010 lên đỉnh 25,93\textdegree C năm 2024 kèm tỷ lệ mưa năm 2024 giảm còn 54,23\% so với 56,77\% của giai đoạn 2010--2021; sự dịch chuyển phân phối này buộc phải chia tập chặt theo thời gian thay vì chia ngẫu nhiên. Thứ hai, xác suất mưa nối tiếp đạt 81,51\% so với 24,14\% khi hôm nay khô, chứng tỏ mô hình quán tính là đường cơ sở mạnh và các đặc trưng trễ cùng trung bình trượt cần được đưa vào tập đầu vào.
+
+% =========================
+% 4. PHÂN CỤM VÙNG KHÍ HẬU VIỆT NAM (TV3)
+% =========================
+\section{Phân cụm không giám sát và diễn giải vùng khí hậu Việt Nam}
+
+\subsection{Tuyển chọn đặc trưng và thiết lập huấn luyện trên 60 ô lưới}
+Từ 22 đặc trưng khí hậu dài hạn của 63 tỉnh thành, toàn bộ thông tin định danh và địa lý gồm tên tỉnh, vùng hành chính, vĩ độ, kinh độ và độ cao đều bị loại bỏ hoàn toàn khỏi ma trận đầu vào. Để tránh trùng lặp thông tin và tránh rò rỉ gián tiếp yếu tố địa hình, nhóm loại bỏ năm biến theo hai quy tắc rõ ràng: loại áp suất bề mặt trung bình năm do tương quan $-0,93$ với độ cao, và loại bốn biến có tương quan tuyệt đối từ 0,95 trở lên gồm nhiệt độ tối thiểu trung bình ($r = 0,976$), độ lệch chuẩn nhiệt độ ngày ($r = 0,999$), tốc độ gió trung bình năm ($r = 0,988$) và phân vị 95\% tốc độ gió ($r = 0,972$). Tập đầu vào cuối cùng gồm 17 đặc trưng khí hậu thuần túy được chuẩn hóa chuẩn tắc.
+
+Nhằm tránh tính trọng số gấp đôi cho ba cặp tỉnh dùng chung ô lưới ERA5, bộ chuẩn hóa và mô hình phân cụm được huấn luyện trên đúng 60 ô lưới độc lập rồi mới suy diễn gán nhãn cho đủ 63 tỉnh thành. Nghiên cứu đối sánh song song K-Means với 50 lần khởi tạo tại seed 42 và phân cụm phân cấp Agglomerative Ward trên dải $k \in \{2, \dots, 7\}$ dựa trên ba chỉ số Silhouette, Davies--Bouldin và Calinski--Harabasz.
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh hiệu năng K-Means và Agglomerative Ward trên 60 ô lưới độc lập với $k = 2 \dots 7$.}
+  \label{tab:clu_compare}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Thuật toán} & \textbf{$k$} & \textbf{Silhouette $\uparrow$} & \textbf{Davies--Bouldin $\downarrow$} & \textbf{Calinski--Harabasz $\uparrow$} & \textbf{Cụm nhỏ nhất} & \textbf{Subsample ARI} \\
+    \midrule
+    K-Means & 2 & 0,2709 & 1,4461 & 21,17 & 24 & 0,9575 \\
+    Agglomerative (Ward) & 2 & 0,2570 & 1,4845 & 19,05 & 23 & --- \\
+    K-Means & 3 & 0,3262 & 1,2053 & 21,49 & 9 & 0,8776 \\
+    Agglomerative (Ward) & 3 & 0,3049 & 1,2321 & 19,39 & 7 & --- \\
+    K-Means & 4 & 0,3585 & 1,0374 & 23,31 & 7 & 0,9258 \\
+    Agglomerative (Ward) & 4 & 0,3375 & 1,0905 & 21,27 & 7 & --- \\
+    \textbf{K-Means (chọn)} & \textbf{5} & \textbf{0,3764} & \textbf{1,0225} & \textbf{23,31} & \textbf{6} & \textbf{0,9294} \\
+    Agglomerative (Ward) & 5 & 0,3599 & 1,0269 & 21,76 & 6 & --- \\
+    K-Means & 6 & 0,3666 & 1,0473 & 22,66 & 4 & 0,8774 \\
+    Agglomerative (Ward) & 6 & 0,3792 & 1,0461 & 22,63 & 5 & --- \\
+    K-Means & 7 & 0,3719 & 1,0420 & 20,78 & 3 & 0,7984 \\
+    Agglomerative (Ward) & 7 & 0,3697 & 0,9458 & 20,87 & 2 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{clustering/clu01_k_selection.png}
+  \caption{Đối chiếu ba chỉ số nội tại và độ ổn định phân cụm của K-Means với Agglomerative Ward trên dải $k = 2 \dots 7$.}
+  \label{fig:clu01}
+\end{figure}
+
+Bảng~\ref{tab:clu_compare} và Hình~\ref{fig:clu01} cho thấy K-Means tại $k = 5$ đạt điểm cân bằng tối ưu nhất giữa chất lượng tách cụm và độ bền vững: Silhouette đạt đỉnh 0,3764 trên 60 ô lưới và 0,3875 trên 63 tỉnh, Davies--Bouldin đạt đáy 1,0225, Calinski--Harabasz giữ mức cao nhất 23,31 và cụm nhỏ nhất vẫn có 6 ô lưới. Khi tăng lên $k = 6$ hoặc $k = 7$, độ ổn định lấy mẫu con giảm mạnh và bắt đầu xuất hiện các cụm rời rạc chỉ gồm 2--4 tỉnh.
+
+\subsection{Kiểm định độ ổn định đa chiều và diễn giải 5 vùng khí hậu}
+Để khẳng định cấu trúc 5 cụm không mang tính ngẫu nhiên, Bảng~\ref{tab:clu_stability} tổng hợp kết quả kiểm định độ ổn định bằng chỉ số Adjusted Rand Index trên cả ba trục: khởi tạo seed, lấy mẫu con--thuật toán và ba lát thời gian 5 năm độc lập.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kiểm định độ ổn định đa chiều của mô hình K-Means ($k = 5$, 17 đặc trưng, 60 ô lưới).}
+  \label{tab:clu_stability}
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    \textbf{Trục kiểm định độ ổn định} & \textbf{Chỉ số ARI} & \textbf{Ý nghĩa đánh giá} \\
+    \midrule
+    30 seed khởi tạo khác nhau (giá trị nhỏ nhất) & 1,0000 & Hội tụ hoàn toàn tất định, không phụ thuộc seed \\
+    200 lần lấy mẫu con ngẫu nhiên 80\% (trung bình) & 0,9294 & Bền vững rất cao trước biến động tập mẫu \\
+    Đối chiếu K-Means với Agglomerative Ward ($k=5$) & 0,9143 & Cấu trúc 5 cụm nhất quán giữa hai họ thuật toán \\
+    Lát 2010--2014 so với toàn kỳ 2010--2024 & 0,9137 & Bền vững cao trong giai đoạn 5 năm đầu \\
+    Lát 2015--2019 so với toàn kỳ 2010--2024 & 0,9643 & Gần như đồng nhất hoàn toàn với mô hình toàn kỳ \\
+    Lát 2020--2024 so với toàn kỳ 2010--2024 & 0,9637 & Duy trì ổn định cả trong giai đoạn ấm lên gần đây \\
+    Trung bình giữa ba cặp lát 5 năm liên tiếp & 0,8951 & Phân vùng khí hậu dài hạn ít biến động theo thời gian \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Năm cụm khí hậu được đánh số tăng dần theo nhiệt độ trung bình năm như trong Bảng~\ref{tab:clu_profiles} và trực quan hóa qua Hình~\ref{fig:clu02}, Hình~\ref{fig:clu03} và Hình~\ref{fig:clu04}. Phép chiếu PCA trên 17 đặc trưng giải thích 55,0\% phương sai ở hai trục đầu. Dù không dùng tọa độ làm đầu vào, kết quả tự nhiên phân tách năm vùng khí hậu rất mạch lạc: Cụm 0 quy tụ 7 tỉnh miền núi cao phía Bắc mát ẩm và mưa dày 234 ngày/năm; Cụm 1 gồm 6 tỉnh Tây Nguyên và miền núi khô có biên độ nhiệt ngày lớn nhất 8,38\textdegree C và 4,5 tháng khô; Cụm 2 gồm 19 tỉnh đồng bằng, trung du Bắc Bộ và Bắc Trung Bộ có biên độ nhiệt năm lớn nhất 13,12\textdegree C; Cụm 3 tách riêng 9 tỉnh dải mưa lớn miền Trung đạt 2.523 mm/năm và không có tháng khô; Cụm 4 tập trung 22 tỉnh Nam Bộ nóng ổn định quanh năm 27,56\textdegree C với biên độ năm chỉ 3,04\textdegree C.
+
+\begin{table}[H]
+  \centering
+  \caption{Hồ sơ khí hậu trung bình của 5 cụm khai phá trên 63 tỉnh/thành Việt Nam (2010--2024).}
+  \label{tab:clu_profiles}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}clcccccc@{}}
+    \toprule
+    \textbf{Cụm} & \textbf{Đặc trưng nổi bật} & \textbf{Số tỉnh} & \textbf{$T_{\text{TB}}$ (\textdegree C)} & \textbf{Biên năm (\textdegree C)} & \textbf{Biên ngày (\textdegree C)} & \textbf{Mưa năm (mm)} & \textbf{Tháng khô} \\
+    \midrule
+    0 & Mát ẩm, nhiều ngày mưa & 7 & 21,17 & 11,36 & 6,72 & 2.099 & 1,1 \\
+    1 & Ít mưa, biên độ nhiệt ngày lớn & 6 & 23,54 & 6,13 & 8,38 & 1.698 & 4,5 \\
+    2 & Biên độ nhiệt năm lớn, ít nắng & 19 & 24,50 & 13,12 & 5,71 & 1.930 & 3,7 \\
+    3 & Mưa nhiều, không có tháng khô & 9 & 25,99 & 8,60 & 4,68 & 2.523 & 0,0 \\
+    4 & Nóng quanh năm, nhiều nắng & 22 & 27,56 & 3,04 & 5,86 & 1.996 & 3,2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{clustering/clu02_pca.png}
+  \caption{Phép chiếu PCA hai thành phần chính trên 17 đặc trưng khí hậu (giải thích 55,0\% phương sai).}
+  \label{fig:clu02}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\textwidth]{clustering/clu03_map.png}
+  \caption{Bản đồ phân bố 5 cụm khí hậu tự nhiên trên 63 tỉnh thành Việt Nam (không sử dụng tọa độ đầu vào).}
+  \label{fig:clu03}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{clustering/clu04_profiles.png}
+  \caption{Hồ sơ chuẩn hóa 17 đặc trưng khí hậu của 5 cụm khai phá.}
+  \label{fig:clu04}
+\end{figure}
+
+% =========================
+% 5. MÔ HÌNH DỰ ĐOÁN MƯA NGÀY KẾ TIẾP (TV4)
+% =========================
+\section{Mô hình dự đoán mưa ngày kế tiếp và đánh giá Holdout}
+
+\subsection{Thiết lập bài toán chống rò rỉ và phân chia theo thời gian}
+Tại mỗi địa điểm $c$ và ngày quan sát $t$, bài toán dự đoán mưa ngày kế tiếp được định nghĩa là bài toán phân lớp nhị phân với biến mục tiêu:
+\begin{equation}
+  y_{c,t} = \mathbb{I}\left[\text{precipitation\_sum}(c, t + 1) \ge 1,0\text{ mm}\right].
+\end{equation}
+Nhãn được ghép tường minh theo khóa lịch ngày $t + 1$ trong từng tỉnh sau khi kiểm tra liên tục từng ngày, loại bỏ hoàn toàn khả năng nhảy qua ngày khuyết hay ghép chéo tỉnh. Vì các biến tích lũy ERA5 khép sổ hoàn toàn tại 23:00 giờ Việt Nam ngày $t$, không tồn tại chồng lấn thời gian với khung của ngày mục tiêu $t + 1$; phân tích độ nhạy dịch lùi một giờ trên tập huấn luyện chỉ làm đổi nhãn 0,87\% số ngày. Dữ liệu được chia cố định theo trục thời gian như trong Bảng~\ref{tab:tv4_splits}, loại bỏ toàn bộ ngày biên có nhãn vắt sang tập kế tiếp và tám ngày đầu năm 2010 để đảm bảo đủ cửa sổ lịch sử 24 giờ cho biến trễ 7 ngày.
+
+\begin{table}[H]
+  \centering
+  \caption{Phân chia tập huấn luyện, thẩm định và kiểm tra độc lập chống rò rỉ biên năm.}
+  \label{tab:tv4_splits}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrrl@{}}
+    \toprule
+    \textbf{Tập dữ liệu} & \textbf{Khoảng ngày quan sát} & \textbf{Số mẫu} & \textbf{Ngày mưa} & \textbf{Tỷ lệ mưa} & \textbf{Kiểm soát biên chống rò rỉ} \\
+    \midrule
+    Huấn luyện & 09/01/2010 -- 30/12/2021 & 275.562 & 156.591 & 56,83\% & Bỏ 8 ngày đầu 2010 và 31/12/2021 \\
+    Thẩm định & 01/01/2022 -- 30/12/2023 & 45.927 & 26.179 & 57,00\% & Bỏ 31/12/2023 có nhãn thuộc 2024 \\
+    Kiểm tra Holdout & 01/01/2024 -- 30/12/2024 & 22.995 & 12.470 & 54,23\% & Niêm phong, chấm đúng 1 lần duy nhất \\
+    Suy luận ngoại mẫu & 31/12/2024 & 63 & --- & --- & Dự báo minh họa cho 01/01/2025 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Hai bộ đặc trưng được khóa trước khi huấn luyện ở độ chính xác dấu phẩy động kép, loại bỏ biến mục tiêu, lượng mưa ngày mai, nhãn vùng và cột định danh, đồng thời dịch lùi một ngày cho mọi phép trượt 3 ngày và 7 ngày trong từng tỉnh. Bộ cơ bản gồm 50 biến trạng thái, chu kỳ lịch, trễ 1--7 ngày và trượt 3--7 ngày; bộ mở rộng gồm 75 biến bổ sung 25 biến nhiệt động lực khí quyển gồm điểm sương, độ chênh nhiệt độ điểm sương, áp suất mực biển, gió trung bình, năng lượng đối lưu cực đại, tổng cột hơi nước và bức xạ mặt trời cùng chuỗi trễ--trượt tương ứng.
+
+\subsection{Tuyển chọn từ lưới 88 cấu hình trên tập thẩm định}
+Trong pha phát triển, toàn bộ dữ liệu từ năm 2024 trở đi bị chặn ngay ở tầng đọc tệp. Nhóm đối sánh 3 mô hình cơ sở với lưới 88 cấu hình học máy tại seed 42 gồm 16 Logistic Regression, 48 Decision Tree và 24 Random Forest trên tập thẩm định 2022--2023. Bảng~\ref{tab:val_top6} tóm tắt đại diện tốt nhất của từng cặp họ mô hình và bộ biến.
+
+\begin{table}[H]
+  \centering
+  \caption{Đại diện tốt nhất của từng cặp họ mô hình và bộ biến trên tập thẩm định 2022--2023 ($n = 45.927$).}
+  \label{tab:val_top6}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llccccccc@{}}
+    \toprule
+    \textbf{Họ mô hình} & \textbf{Bộ biến} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Brier $\downarrow$} & \textbf{F1 (0,50)} & \textbf{Ngưỡng opt} & \textbf{F1 (opt)} & \textbf{Fit (s)} \\
+    \midrule
+    \textbf{Random Forest} & \textbf{Mở rộng (75)} & \textbf{0,9159} & \textbf{0,8962} & \textbf{0,1287} & \textbf{0,8427} & \textbf{0,46} & \textbf{0,8444} & 91,2 \\
+    Random Forest & Cơ bản (50) & 0,9141 & 0,8936 & 0,1301 & 0,8406 & 0,46 & 0,8419 & 74,3 \\
+    Logistic Regression & Mở rộng (75) & 0,9113 & 0,8903 & 0,1335 & 0,8305 & 0,36 & 0,8396 & 7,4 \\
+    Logistic Regression & Cơ bản (50) & 0,9083 & 0,8862 & 0,1359 & 0,8274 & 0,39 & 0,8366 & 2,7 \\
+    Decision Tree & Cơ bản (50) & 0,8989 & 0,8793 & 0,1385 & 0,8313 & 0,43 & 0,8325 & 15,1 \\
+    Decision Tree & Mở rộng (75) & 0,8982 & 0,8797 & 0,1393 & 0,8254 & 0,35 & 0,8354 & 26,6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Áp dụng quy tắc tuyển chọn tất định hai vòng lọc dung sai 0,002 cho PR-AUC và ROC-AUC, mô hình Random Forest 75 biến mở rộng với 120 cây quyết định, độ sâu tối đa 18 và tối thiểu 20 mẫu mỗi lá được chọn và khóa ngưỡng tối ưu F1 tại 0,46 qua phép quét 91 ngưỡng (Hình~\ref{fig:val_sweep}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{prediction/val_pr_and_threshold_sweep.png}
+  \caption{Đường cong Precision--Recall và quét 91 ngưỡng tối ưu hóa chỉ số F1 trên tập thẩm định 2022--2023.}
+  \label{fig:val_sweep}
+\end{figure}
+
+\subsection{Kết quả Holdout năm 2024, phân rã và phân tích lỗi}
+Sau khi niêm phong mô hình và ngưỡng 0,46, tập kiểm tra độc lập năm 2024 gồm 22.995 mẫu được chấm đúng một lần duy nhất.
+
+\textbf{Phát hiện chính:} Random Forest 75 biến vượt cả ba mô hình cơ sở trên năm chỉ số tổng hợp (Bảng~\ref{tab:test_compare}, Hình~\ref{fig:test_eval}--\ref{fig:test_pr_roc}). So với cơ sở lịch sử tỉnh--tháng, PR-AUC tăng +0,0734 và ROC-AUC tăng +0,0801; so với cơ sở quán tính, F1 tăng +0,0211, Accuracy tăng +0,0163 và Brier score giảm 0,0340.
+
+\textbf{Đánh đổi và ma trận nhầm lẫn:} Tại ngưỡng 0,46 tối ưu F1, Recall đạt 0,8828 đổi lấy Precision 0,8173 (thấp hơn nhẹ 0,0105 so với quán tính). Ma trận nhầm lẫn ghi nhận 11.008 dự báo mưa đúng, 8.065 dự báo khô đúng, 2.460 báo động giả và 1.462 trường hợp bỏ sót mưa, với sai số hiệu chỉnh xác suất $\text{ECE} = 0{,}0291$.
+
+\begin{table}[H]
+  \centering
+  \caption{Đối sánh hiệu năng mô hình Random Forest cuối cùng với 3 mô hình cơ sở trên tập kiểm tra độc lập năm 2024 ($n = 22.995$).}
+  \label{tab:test_compare}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Ngưỡng} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} & \textbf{Accuracy} & \textbf{Brier $\downarrow$} \\
+    \midrule
+    \textbf{Random Forest (75 biến)} & \textbf{0,46} & \textbf{0,9201} & \textbf{0,9135} & \textbf{0,8488} & 0,8173 & 0,8828 & \textbf{0,8294} & \textbf{0,1186} \\
+    Quán tính (Persistence) & 0,50 & 0,7786 & 0,8118 & 0,8277 & \textbf{0,8279} & 0,8276 & 0,8132 & 0,1526 \\
+    Lịch sử tỉnh--tháng (mặc định) & 0,50 & 0,8467 & 0,8334 & 0,7825 & 0,7687 & 0,7968 & 0,7598 & 0,1664 \\
+    Lịch sử tỉnh--tháng (tối ưu Val) & 0,42 & 0,8467 & 0,8334 & 0,7751 & 0,6975 & 0,8721 & 0,7255 & 0,1664 \\
+    Lớp đa số (Majority) & 0,50 & 0,5423 & 0,5000 & 0,7032 & 0,5423 & \textbf{1,0000} & 0,5423 & 0,4577 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{prediction/test_confusion_and_baseline_comparison.png}
+  \caption{Ma trận nhầm lẫn tại ngưỡng 0,46 và đối sánh mô hình chính với 3 baseline trên Test 2024.}
+  \label{fig:test_eval}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{prediction/test_pr_roc_curves.png}
+  \caption{Đường cong Precision--Recall và ROC của mô hình Random Forest 75 biến trên tập kiểm tra độc lập năm 2024.}
+  \label{fig:test_pr_roc}
+\end{figure}
+
+Bảng~\ref{tab:test_season_grid} và Bảng~\ref{tab:test_region} trình bày chi tiết phân rã hiệu năng theo 4 mùa, 8 vùng khí hậu và kiểm định độ nhạy 60 ô lưới độc lập. Kết quả cho thấy độ nhạy 60 ô lưới hoàn toàn ổn định với PR-AUC bằng 0,9210 và F1 bằng 0,8499, đồng thời sự phân hóa hiệu năng theo mùa và vùng khớp chặt với quy luật khí tượng đã chỉ ra ở phần khám phá dữ liệu: đạt đỉnh vào mùa mưa Hè với F1 bằng 0,9015 và tại Đồng bằng sông Cửu Long 0,9113, giảm xuống mức thấp nhất ở Bắc Trung Bộ 0,7797 và mùa Đông 0,7476.
+
+\begin{table}[H]
+  \centering
+  \caption{Phân rã hiệu năng trên tập kiểm tra năm 2024 theo 4 mùa và kiểm định độ nhạy 60 ô lưới ERA5.}
+  \label{tab:test_season_grid}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Phân nhóm đánh giá} & \textbf{Số mẫu} & \textbf{Tỷ lệ mưa} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Brier $\downarrow$} \\
+    \midrule
+    Mùa Đông (T12--T2) & 5.670 & 34,02\% & 0,8498 & 0,9134 & 0,7685 & 0,7278 & 0,7476 & 0,1148 \\
+    Mùa Xuân chuyển mùa (T3--T5) & 5.796 & 39,01\% & 0,8429 & 0,8980 & 0,7470 & 0,8147 & 0,7794 & 0,1300 \\
+    Mùa Hè mưa lớn (T6--T8) & 5.796 & 79,55\% & 0,9491 & 0,8428 & 0,8584 & 0,9493 & 0,9015 & 0,1160 \\
+    Mùa Thu (T9--T11) & 5.733 & 64,00\% & 0,9418 & 0,9113 & 0,8305 & 0,9226 & 0,8741 & 0,1134 \\
+    \midrule
+    Độ nhạy 60 ô lưới độc lập & 21.900 & 54,47\% & 0,9210 & 0,9136 & 0,8195 & 0,8826 & 0,8499 & 0,1183 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Hiệu năng dự đoán mưa trên tập kiểm tra năm 2024 phân rã theo 8 vùng khí hậu (hậu kiểm).}
+  \label{tab:test_region}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Vùng khí hậu} & \textbf{Số mẫu} & \textbf{Tỷ lệ mưa} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Brier $\downarrow$} \\
+    \midrule
+    Đồng bằng sông Cửu Long & 4.745 & 56,27\% & 0,9530 & 0,9522 & 0,8671 & 0,9603 & 0,9113 & 0,0805 \\
+    Đông Nam Bộ & 2.190 & 51,96\% & 0,9360 & 0,9436 & 0,8329 & 0,9464 & 0,8861 & 0,0940 \\
+    Tây Nguyên & 1.825 & 51,56\% & 0,9462 & 0,9480 & 0,8559 & 0,9150 & 0,8844 & 0,0892 \\
+    Đông Bắc Bộ & 3.285 & 57,99\% & 0,9247 & 0,9022 & 0,8210 & 0,8740 & 0,8467 & 0,1256 \\
+    Tây Bắc Bộ & 2.190 & 54,89\% & 0,9164 & 0,9030 & 0,8065 & 0,8702 & 0,8371 & 0,1267 \\
+    Duyên hải Nam Trung Bộ & 2.920 & 57,05\% & 0,9022 & 0,8774 & 0,7884 & 0,8655 & 0,8252 & 0,1411 \\
+    Đồng bằng sông Hồng & 3.650 & 49,21\% & 0,8720 & 0,8775 & 0,7746 & 0,7979 & 0,7861 & 0,1439 \\
+    Bắc Trung Bộ & 2.190 & 52,60\% & 0,8664 & 0,8484 & 0,7616 & 0,7986 & 0,7797 & 0,1593 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{prediction/test_season_region_60grid.png}
+  \caption{Phân rã hiệu năng dự đoán mưa theo 4 mùa, 8 vùng khí hậu và kiểm định độ nhạy 60 ô lưới độc lập trên Test 2024.}
+  \label{fig:test_breakdown}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{prediction/test_calibration_and_prob_dist.png}
+  \caption{Độ hiệu chỉnh xác suất ($\text{ECE} = 0{,}0291$) và phân bố xác suất dự đoán mưa theo hai lớp thực tế trên Test 2024.}
+  \label{fig:test_calibration}
+\end{figure}
+
+\textbf{Phân tích vùng lỗi:} Dải xác suất cận ngưỡng $[0{,}36,\, 0{,}56]$ chỉ chiếm 12,42\% số ngày nhưng tập trung tới 32,48\% tổng số lỗi (tỷ lệ sai 44,59\%). Về thời gian, hai tháng giao mùa tháng 5 và tháng 11 có tỷ lệ sai cao nhất năm (21,40\% và 22,80\%), còn cuối mùa khô tháng 4 đạt F1 thấp nhất (0,5607) do tỷ lệ mưa rất thấp (16,77\%).
+
+\textbf{Đóng góp đặc trưng và minh họa ngoại mẫu:} Trên Hình~\ref{fig:test_importance}, 50 biến cơ bản đóng góp 76,03\% độ quan trọng Gini, trong khi 25 biến nhiệt động lực mở rộng đóng góp 23,97\% với bảy đại diện nằm trong nhóm 20 biến hàng đầu (dẫn đầu là lượng mưa ngày hiện tại 16,16\%, trạng thái mưa 11,07\%, số giờ mưa 9,62\%, độ ẩm 4,26\% và độ chênh điểm sương 3,75\%). Minh họa suy luận ngoại mẫu ngày 01/01/2025 dự báo 16/63 tỉnh có mưa, trong đó 12 tỉnh tập trung dọc miền Trung.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{prediction/test_city_performance_and_importance.png}
+  \caption{Xếp hạng chỉ số F1 theo 63 tỉnh thành và nhóm đặc trưng có độ quan trọng Gini cao nhất trong mô hình Random Forest.}
+  \label{fig:test_importance}
+\end{figure}
+
+% =========================
+% 6. TÍCH HỢP DASHBOARD (THU GỌN ĐÚNG TRỌNG TÂM DATA MINING)
+% =========================
+\section{Tích hợp sản phẩm trực quan hóa}
+
+Nhằm đưa toàn bộ kết quả khai phá dữ liệu thành sản phẩm vận hành trực quan, nhóm phát triển một \textbf{Web Dashboard Khí tượng Hải văn nền sáng} xây dựng bằng MapLibre GL, Apache ECharts 5 và ECharts-GL 3D WebGL (khởi chạy ngoại tuyến bằng một lệnh duy nhất \texttt{python3 scripts/run\_web\_dashboard.py} trên gói dữ liệu JSON xuất một lần từ nguồn ERA5 đã chuẩn hóa), đồng thời duy trì bản kiểm nhận Streamlit kiểm tra khóa phiên bản và 3 cặp tỉnh trùng ô lưới.
+
+Bốn màn hình chính của Web Dashboard thực tế được minh họa trực tiếp trên Hình~\ref{fig:dash_map_3d} và Hình~\ref{fig:dash_clu_eval}:
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Bản đồ Khí tượng \& Cảnh báo:} Bản đồ GIS tương tác khóa trong vùng lãnh thổ Việt Nam, Quần đảo Hoàng Sa (Đà Nẵng), Quần đảo Trường Sa (Khánh Hòa) và Biển Đông; tích hợp lớp màu đa biến, dòng gió chuyển động trực tiếp, thanh cảnh báo ngưỡng cực đoan, 12 nút chọn tháng (\texttt{T1-T12}) kèm hoạt ảnh gió mùa, và thẻ soi trạm (Meteogram 12 tháng/15 ngày, hoa gió 15 năm và xu thế 3 giai đoạn).
+  \item \textbf{Phân tích 3D \& Xu thế 15 Năm:} Hai biểu đồ cột 3D WebGL xoay 360\textdegree{} thể hiện phân hóa độ ẩm và gió cực đại theo 8 vùng $\times$ 4 mùa, kết hợp công cụ đối chiếu chu kỳ 12 tháng giữa các tỉnh và đường xu thế ấm lên giai đoạn 2010--2024.
+  \item \textbf{Phân cụm 5 Vùng Khí hậu:} Trình bày 4 chỉ số kiểm định (Silhouette, Davies--Bouldin, Calinski--Harabasz, ARI), biểu đồ radar đa chiều 5 cụm, đường đối chiếu K-Means với Ward và bảng tra cứu 63 tỉnh liên kết ngược về bản đồ.
+  \item \textbf{Hiệu năng Mô hình \& Kiểm định Dữ liệu:} Hiển thị trực quan kết quả tập Holdout năm 2024 (PR-AUC, ROC-AUC, F1, Brier), ma trận nhầm lẫn tại ngưỡng 0,46, đối chiếu 3 baseline, phân rã 4 mùa--8 vùng và kiểm định độ nhạy 60 ô lưới.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.96\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{dashboard/dash01_map.png}
+    \caption{Màn hình Bản đồ Khí tượng tương tác (MapLibre GL + dòng gió động + cảnh báo + Meteogram và hoa gió trạm).}
+  \end{subfigure}
+  \vspace{0.35cm}
+  \begin{subfigure}[b]{0.96\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{dashboard/dash02_eda3d.png}
+    \caption{Màn hình Phân tích 3D WebGL (8 vùng $\times$ 4 mùa) xoay tương tác và xu thế khí hậu 2010--2024.}
+  \end{subfigure}
+  \caption{Ảnh chụp thực tế hai màn hình đầu tiên của Web Dashboard Khí tượng Hải văn Việt Nam.}
+  \label{fig:dash_map_3d}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.96\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{dashboard/dash03_clustering.png}
+    \caption{Màn hình Phân cụm 5 vùng khí hậu (radar đa chiều, đối chiếu số cụm $K$ và danh mục 63 tỉnh liên kết bản đồ).}
+  \end{subfigure}
+  \vspace{0.35cm}
+  \begin{subfigure}[b]{0.96\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{dashboard/dash04_evaluation.png}
+    \caption{Màn hình Hiệu năng Mô hình Dự báo Mưa (Holdout 2024, ma trận nhầm lẫn, 3 baseline và phân rã mùa--vùng).}
+  \end{subfigure}
+  \caption{Ảnh chụp thực tế hai màn hình phân cụm và đánh giá mô hình trên Web Dashboard.}
+  \label{fig:dash_clu_eval}
+\end{figure}
+
+% =========================
+% 7. GIỚI HẠN, KẾT LUẬN VÀ PHÂN CÔNG
+% =========================
+\section{Giới hạn nghiên cứu, kết luận và phân công công việc}
+
+\subsection{Giới hạn và hướng phát triển}
+Nghiên cứu ghi nhận năm giới hạn thực nghiệm cần lưu ý:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Độ phân giải lưới 0,25\textdegree:} Làm trơn địa hình dốc, tạo ra 3 cặp tỉnh dùng chung ô lưới và thiên lệch mưa phùn tái phân tích.
+  \item \textbf{Đặc trưng phân cụm:} Bộ 17 biến hiện tại chưa bao gồm biến tháng đạt đỉnh mưa để tách trọn pha mưa Thu--Đông miền Trung.
+  \item \textbf{Ngưỡng quyết định cố định 0,46:} Còn nhạy với báo động giả vào tháng 4 và tại Bắc Trung Bộ; dải cận ngưỡng $[0{,}36,\, 0{,}56]$ tập trung gần 1/3 tổng số lỗi.
+  \item \textbf{Diễn giải và phạm vi kiểm thử:} Độ quan trọng Gini chia sẻ trọng số giữa các biến trượt tương quan cao, còn tập Holdout chỉ bao phủ một năm 2024.
+\end{itemize}
+
+Ba hướng nâng cấp ưu tiên gồm: (i)~kết hợp trạm quan trắc mặt đất hoặc ERA5-Land 0,1\textdegree{} để hiệu chỉnh mưa phùn và tách 3 cặp tỉnh trùng lưới; (ii)~bổ sung đặc trưng tháng đỉnh mưa cho phân cụm và tối ưu ngưỡng dự báo theo từng vùng khí hậu; và (iii)~tích hợp gradient khí áp kinh tuyến, hội tụ ẩm mực 850 hPa cùng giải thích mô hình bằng TreeSHAP.
+
+\subsection{Kết luận và phân công công việc}
+Đề tài hoàn thiện trọn vẹn đường ống khai phá dữ liệu khí tượng tái lập cho 63 tỉnh/thành Việt Nam giai đoạn 2010--2024: chuẩn hóa 8,28 triệu bản ghi giờ thành 345.177 bản ghi ngày, phân cụm 5 vùng khí hậu bền vững ($\text{ARI} > 0{,}91$), huấn luyện mô hình dự đoán mưa đạt PR-AUC 0,9201 và F1 0,8488 trên Holdout 2024, và đóng gói thành Web Dashboard tương tác kèm 4 màn hình trực quan.
+
+\begin{table}[H]
+  \centering
+  \caption{Phân công trách nhiệm và sản phẩm bàn giao chính của năm thành viên.}
+  \label{tab:team_roles}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}XX@{}}
+    \toprule
+    \textbf{Thành viên} & \textbf{Phạm vi đảm nhiệm} & \textbf{Sản phẩm bàn giao chính} \\
+    \midrule
+    Nguyễn Đức Long & Điều phối tiến độ, kiểm tra và đánh giá chất lượng từng phần (dữ liệu, EDA, phân cụm, dự báo); phát triển Dashboard, biên tập báo cáo và slide & Biên bản kiểm nhận và đối soát số liệu toàn dự án, Web Dashboard tương tác 4 màn hình, bản kiểm nhận Streamlit, báo cáo tổng hợp và slide thuyết trình \\
+    Trần Quang Thái & Kiến trúc hệ thống, quản lý nguồn dữ liệu ERA5, danh mục địa điểm và điều phối tích hợp & Danh mục 63 địa điểm, bản đồ ranh giới GeoJSON, kiểm kê phiên bản dữ liệu và điều phối kiểm nhận \\
+    Lê Hoàng Quân & Kiểm định chất lượng dữ liệu, xây dựng đường ống tiền xử lý chuẩn hóa và phân tích EDA & Bộ mã tiền xử lý chuẩn hóa, bảng dữ liệu ngày và hai gói dữ liệu phân cụm/dự báo kèm lát 3 giai đoạn, 14 biểu đồ DQ/EDA \\
+    Hoàng Quốc Hùng & Tuyển chọn đặc trưng khí hậu, huấn luyện phân cụm không giám sát và diễn giải cụm & Bộ mã phân cụm K-Means và Ward, bảng gán cụm 63 tỉnh, hồ sơ 5 cụm khí hậu, 4 biểu đồ và kiểm định độ ổn định \\
+    Đàm Quang Tiến & Kỹ nghệ đặc trưng chuỗi thời gian, mô hình dự đoán mưa và đánh giá Holdout 2024 & Bộ mã dự đoán mưa chống rò rỉ, mô hình Random Forest 75 biến đã đóng gói, đánh giá Test 2024 và 6 biểu đồ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================
+% TÀI LIỆU THAM KHẢO
+% =========================
+\section*{Tài liệu tham khảo}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+
+\begin{enumerate}[leftmargin=1.8em, label={[\arabic*]}]
+  \item Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Horányi, A., Muñoz-Sabater, J., et al. (2020). \textit{The ERA5 global reanalysis}. Quarterly Journal of the Royal Meteorological Society, 146(730), 1999--2049. Dữ liệu phân phối qua Earth Data Hub / Destination Earth từ Copernicus Climate Change Service (ECMWF), giấy phép CC-BY.
+  \item Open-Meteo Elevation API. \textit{Digital Elevation Model based on Copernicus DEM GLO-90}. Truy xuất cho 63 tọa độ đại diện tỉnh/thành phố Việt Nam.
+  \item Walsh, R. P. D., \& Lawler, D. M. (1981). \textit{Rainfall seasonality: description, spatial patterns and change through time}. Weather, 36(7), 201--208.
+  \item MacQueen, J. (1967). \textit{Some methods for classification and analysis of multivariate observations}. Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability, 1, 281--297.
+  \item Ward, J. H. (1963). \textit{Hierarchical grouping to optimize an objective function}. Journal of the American Statistical Association, 58(301), 236--244.
+  \item Rousseeuw, P. J. (1987). \textit{Silhouettes: a graphical aid to the interpretation and validation of cluster analysis}. Journal of Computational and Applied Mathematics, 20, 53--65.
+  \item Breiman, L. (2001). \textit{Random Forests}. Machine Learning, 45(1), 5--32.
+  \item Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., et al. (2011). \textit{Scikit-learn: Machine Learning in Python}. Journal of Machine Learning Research, 12, 2825--2830.
+  \item Free-GIS-Data Vietnam Administrative Divisions. \textit{Provinces included Paracel and Spratly Islands GeoJSON}. Lưu trữ cục bộ phục vụ trực quan hóa bản đồ 63 tỉnh thành cùng Quần đảo Hoàng Sa và Trường Sa.
+\end{enumerate}
+
+\end{document}

@@ -123,6 +123,29 @@ html, body {
 .header-meta {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-sec);
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.theme-toggle-btn:hover {
+  border-color: var(--sky);
+  color: var(--sky);
+  transform: translateY(-1px);
 }
 
 .live-chip {
@@ -798,3 +821,178 @@ input[type="range"] {
   .map-card { height: 520px; }
   .two-col-grid, .kpi-row-4 { grid-template-columns: 1fr; }
 }
+
+/* =========================================================================
+ * APPLE-WEATHER ATMOSPHERIC TWILIGHT BLUE THEME (Soft Medium-Dark Sky Slate)
+ * ========================================================================= */
+html[data-theme="weather"] {
+  --bg: #294566;
+  --surface: rgba(20, 37, 60, 0.62);
+  --surface-soft: rgba(255, 255, 255, 0.09);
+  --border: rgba(196, 224, 255, 0.20);
+  --border-strong: rgba(196, 224, 255, 0.32);
+  --ink: #f8fafc;
+  --ink-sec: #e2edf8;
+  --ink-muted: #b4cde6;
+  --sky: #56ccf2;
+  --sky-soft: rgba(56, 189, 248, 0.20);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.18);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.20);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.22);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.20);
+  --indigo: #818cf8;
+  --shadow: 0 8px 28px rgba(10, 22, 40, 0.28);
+}
+
+html[data-theme="weather"],
+html[data-theme="weather"] body {
+  background:
+    radial-gradient(circle at 14% 4%, rgba(125, 211, 252, 0.26) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(96, 165, 250, 0.18) 0%, transparent 38%),
+    linear-gradient(160deg, #243d5c 0%, #2f5075 48%, #3c638c 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+html[data-theme="weather"] .topbar {
+  background: rgba(24, 42, 66, 0.78);
+  border-bottom-color: var(--border);
+  box-shadow: 0 4px 18px rgba(10, 22, 40, 0.24);
+}
+
+html[data-theme="weather"] .nav-pills {
+  background: rgba(15, 30, 50, 0.55);
+  border-color: var(--border);
+}
+html[data-theme="weather"] .nav-btn { color: #cbdcf0; }
+html[data-theme="weather"] .nav-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+}
+html[data-theme="weather"] .nav-btn.active {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.26);
+}
+
+html[data-theme="weather"] .live-chip {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(125, 211, 252, 0.34);
+}
+
+html[data-theme="weather"] .theme-toggle-btn {
+  color: #fef3c7;
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+html[data-theme="weather"] .theme-toggle-btn:hover {
+  background: rgba(251, 191, 36, 0.26);
+  color: #ffffff;
+}
+
+html[data-theme="weather"] .panel,
+html[data-theme="weather"] .alert-strip,
+html[data-theme="weather"] .timeline-card,
+html[data-theme="weather"] .kpi-card {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html[data-theme="weather"] .section-banner {
+  background: linear-gradient(125deg, rgba(22, 40, 64, 0.72) 0%, rgba(38, 68, 102, 0.62) 100%);
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme="weather"] .select-input {
+  background: rgba(18, 34, 56, 0.76);
+  color: #f8fafc;
+  border-color: var(--border-strong);
+}
+html[data-theme="weather"] .select-input option {
+  background: #1f3756;
+  color: #f8fafc;
+}
+
+html[data-theme="weather"] .chip-btn,
+html[data-theme="weather"] .mini-evt-btn,
+html[data-theme="weather"] .month-btn,
+html[data-theme="weather"] .step-btn,
+html[data-theme="weather"] .subtab-btn,
+html[data-theme="weather"] .city-tag {
+  background: rgba(255, 255, 255, 0.09);
+  color: #e2edf8;
+  border-color: var(--border);
+}
+html[data-theme="weather"] .chip-btn:hover,
+html[data-theme="weather"] .mini-evt-btn:hover,
+html[data-theme="weather"] .month-btn:hover,
+html[data-theme="weather"] .step-btn:hover {
+  background: rgba(56, 189, 248, 0.20);
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.55);
+}
+html[data-theme="weather"] .chip-btn.active,
+html[data-theme="weather"] .subtab-btn.active,
+html[data-theme="weather"] .city-tag.selected {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: #56ccf2;
+  color: #ffffff;
+}
+html[data-theme="weather"] .month-btn.active {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  border-color: #7dd3fc;
+  color: #082032;
+}
+
+html[data-theme="weather"] .timeline-season-pill {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.20);
+}
+
+html[data-theme="weather"] .pill-red { background: rgba(239, 68, 68, 0.24); color: #fecaca; border-color: rgba(248, 113, 113, 0.42); }
+html[data-theme="weather"] .pill-amber { background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.42); }
+html[data-theme="weather"] .pill-sky,
+html[data-theme="weather"] .pill-blue { background: rgba(56, 189, 248, 0.22); color: #bae6fd; border-color: rgba(125, 211, 252, 0.40); }
+html[data-theme="weather"] .pill-green { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.40); }
+html[data-theme="weather"] .pill-slate { background: rgba(255, 255, 255, 0.12); color: #e2edf8; border-color: rgba(255, 255, 255, 0.22); }
+
+html[data-theme="weather"] .map-card {
+  background: #243e5d;
+  border-color: var(--border-strong);
+}
+html[data-theme="weather"] .map-legend-card,
+html[data-theme="weather"] .map-hover-tip {
+  background: rgba(20, 36, 58, 0.88);
+  border-color: var(--border-strong);
+  color: #f8fafc;
+}
+html[data-theme="weather"] .sovereignty-marker {
+  background: rgba(159, 18, 57, 0.82);
+  border-color: #fda4af;
+  color: #fff1f2;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.30);
+}
+html[data-theme="weather"] .east-sea-label {
+  color: #bae6fd;
+  opacity: 0.72;
+  text-shadow: 0 1px 6px rgba(10, 22, 40, 0.65);
+}
+
+html[data-theme="weather"] .data-table th {
+  background: rgba(16, 32, 54, 0.92);
+  color: #f8fafc;
+  border-bottom-color: var(--border-strong);
+}
+html[data-theme="weather"] .data-table td {
+  border-bottom-color: rgba(196, 224, 255, 0.12);
+  color: #e2edf8;
+}
+html[data-theme="weather"] .data-table tr.clickable-row:hover {
+  background: rgba(56, 189, 248, 0.16);
+}
+html[data-theme="weather"] .app-footer { color: #b4cde6; }

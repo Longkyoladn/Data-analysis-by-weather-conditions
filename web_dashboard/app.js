@@ -85,6 +85,7 @@ let PERIOD_BY_KEY = {};
 let EVENT_BY_ID = {};
 
 const STATE = {
+  theme: "weather", // "weather" (soft Apple-Weather slate blue) | "light"
   tab: "map",
   mode: "monthly",
   layer: "precip_mm",
@@ -135,6 +136,55 @@ function interpColor(scaleArr, t) {
   const g = Math.round(c1[1] + (c2[1] - c1[1]) * frac);
   const b = Math.round(c1[2] + (c2[2] - c1[2]) * frac);
   return `rgb(${r},${g},${b})`;
+}
+
+function getChartTheme() {
+  const dark = STATE.theme === "weather";
+  return {
+    dark,
+    text: dark ? "#e2edf8" : "#334155",
+    strong: dark ? "#f8fafc" : "#0f172a",
+    muted: dark ? "#b4cde6" : "#64748b",
+    axisLine: dark ? "rgba(196,224,255,0.32)" : "#cbd5e1",
+    gridLine: dark ? "rgba(196,224,255,0.14)" : "#eef2f6",
+    polarLine: dark ? "rgba(196,224,255,0.22)" : "#e2e8f0",
+    tooltipBg: dark ? "rgba(18, 34, 56, 0.94)" : "#ffffff",
+    tooltipBorder: dark ? "rgba(125, 211, 252, 0.38)" : "#cbd5e1",
+    bg3d: dark ? "rgba(20, 37, 60, 0.0)" : "#ffffff",
+    radarSplit: dark ? ["rgba(255,255,255,0.04)", "rgba(255,255,255,0.09)"] : ["#f8fafc", "#ffffff"],
+    cmBorder: dark ? "#243e5d" : "#ffffff",
+    barMuted: dark ? "rgba(180, 205, 230, 0.45)" : "#94a3b8",
+    windStroke: dark ? "rgba(232, 246, 255, 0.72)" : "rgba(15, 42, 82, 0.56)",
+    skyAccent: dark ? "#56ccf2" : "#0284c7",
+    amberAccent: dark ? "#fbbf24" : "#d97706",
+    redAccent: dark ? "#fca5a5" : "#b91c1c",
+    greenAccent: dark ? "#34d399" : "#059669",
+  };
+}
+
+function applyMapTheme() {
+  if (!map || !mapReady) return;
+  const dark = STATE.theme === "weather";
+  const layers = map.getStyle()?.layers || [];
+  for (const l of layers) {
+    const id = l.id.toLowerCase();
+    if (l.type === "background") {
+      try { map.setPaintProperty(l.id, "background-color", dark ? "#335073" : "#f2f5f8"); } catch (_) {}
+    } else if (l.type === "fill" && id.includes("water")) {
+      try { map.setPaintProperty(l.id, "fill-color", dark ? "#233d5c" : "#dceefb"); } catch (_) {}
+    } else if (l.type === "fill" && (id.includes("land") || id.includes("park") || id.includes("earth") || id.includes("building"))) {
+      try { map.setPaintProperty(l.id, "fill-color", dark ? "#38577a" : "#edf1f5"); } catch (_) {}
+    } else if (l.type === "line" && !id.startsWith("provinces") && !id.startsWith("island")) {
+      try { map.setPaintProperty(l.id, "line-color", dark ? "#4c6d92" : "#d8e0e8"); } catch (_) {}
+    }
+  }
+  try {
+    map.setPaintProperty("provinces-outline", "line-color", dark ? "#dbeafe" : "#334155");
+    map.setPaintProperty("provinces-outline", "line-opacity", dark ? 0.55 : 0.72);
+    map.setPaintProperty("provinces-selected", "line-color", dark ? "#7dd3fc" : "#0284c7");
+    map.setPaintProperty("island-lines-layer", "line-color", dark ? "#fda4af" : "#be123c");
+    map.setPaintProperty("stations-dots", "circle-stroke-color", ["case", ["==", ["get", "is_selected"], true], "#ffffff", dark ? "#1d3552" : "#0f172a"]);
+  } catch (_) {}
 }
 
 function getOrCreateChart(id) {
@@ -381,7 +431,7 @@ function initMap() {
       if (!city) return;
       map.getCanvas().style.cursor = "pointer";
       const valText = f.properties._val_display || getLiveMetricText(city.city_id);
-      tip.innerHTML = `<strong>${city.province_name}</strong> · ${city.region}<br/>${getCurrentLayerSpec().label}: <strong>${valText}</strong><br/><span style="color:#64748b;font-size:11px;">Nhấn để soi trạm này</span>`;
+      tip.innerHTML = `<strong>${city.province_name}</strong> · ${city.region}<br/>${getCurrentLayerSpec().label}: <strong>${valText}</strong><br/><span style="color:var(--ink-muted);font-size:11px;">Nhấn để soi trạm này</span>`;
       tip.style.display = "block";
       tip.style.left = `${Math.min(e.point.x + 14, map.getContainer().clientWidth - 255)}px`;
       tip.style.top = `${Math.max(10, e.point.y - 18)}px`;
@@ -405,6 +455,7 @@ function initMap() {
 
     map.on("resize", resizeWindCanvas);
     mapReady = true;
+    applyMapTheme();
     resizeWindCanvas();
     updateMapAndInspector();
     startWindLoop();
@@ -640,7 +691,7 @@ function startWindLoop() {
     ctx.globalCompositeOperation = "source-over";
 
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = "rgba(15, 42, 82, 0.56)";
+    ctx.strokeStyle = getChartTheme().windStroke;
     ctx.beginPath();
 
     for (let i = 0; i < windParticles.length; i++) {
@@ -759,26 +810,27 @@ function renderStationMeteogram(cid) {
     if (STATE.mode === "monthly") markIdx = STATE.month - 1;
   }
 
+  const th = getChartTheme();
   chart.setOption({
     animationDuration: 320,
-    tooltip: { trigger: "axis", backgroundColor: "#ffffff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a", fontSize: 11 } },
-    legend: { top: 0, left: 32, itemWidth: 10, itemHeight: 7, textStyle: { fontSize: 10, color: "#475569" } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong, fontSize: 11 } },
+    legend: { top: 0, left: 32, itemWidth: 10, itemHeight: 7, textStyle: { fontSize: 10, color: th.text } },
     grid: { left: 36, right: 34, top: 32, bottom: 24 },
-    xAxis: { type: "category", data: xLabels, axisLabel: { fontSize: 10, color: "#64748b" }, axisLine: { lineStyle: { color: "#cbd5e1" } } },
+    xAxis: { type: "category", data: xLabels, axisLabel: { fontSize: 10, color: th.muted }, axisLine: { lineStyle: { color: th.axisLine } } },
     yAxis: [
-      { type: "value", name: "mm", nameTextStyle: { fontSize: 9, color: "#0284c7" }, axisLabel: { fontSize: 9, color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-      { type: "value", name: "°C/%", nameTextStyle: { fontSize: 9, color: "#d97706" }, axisLabel: { fontSize: 9, color: "#64748b" }, splitLine: { show: false } },
+      { type: "value", name: "mm", nameTextStyle: { fontSize: 9, color: th.skyAccent }, axisLabel: { fontSize: 9, color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
+      { type: "value", name: "°C/%", nameTextStyle: { fontSize: 9, color: th.amberAccent }, axisLabel: { fontSize: 9, color: th.muted }, splitLine: { show: false } },
     ],
     series: [
       {
         name: "Mưa", type: "bar", data: precip,
         itemStyle: {
           borderRadius: [4, 4, 0, 0],
-          color: (p) => (p.dataIndex === markIdx ? "#0284c7" : "#7dd3fc"),
+          color: (p) => (p.dataIndex === markIdx ? "#0ea5e9" : "#7dd3fc"),
         },
       },
-      { name: "Nhiệt °C", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 4, lineStyle: { width: 2.2, color: "#d97706" }, itemStyle: { color: "#d97706" }, data: temp },
-      { name: "Ẩm %", type: "line", yAxisIndex: 1, smooth: true, symbol: "none", lineStyle: { width: 1.6, type: "dashed", color: "#0d9488" }, itemStyle: { color: "#0d9488" }, data: hum },
+      { name: "Nhiệt °C", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 4, lineStyle: { width: 2.2, color: th.amberAccent }, itemStyle: { color: th.amberAccent }, data: temp },
+      { name: "Ẩm %", type: "line", yAxisIndex: 1, smooth: true, symbol: "none", lineStyle: { width: 1.6, type: "dashed", color: "#2dd4bf" }, itemStyle: { color: "#2dd4bf" }, data: hum },
     ],
   }, true);
 }
@@ -786,18 +838,19 @@ function renderStationMeteogram(cid) {
 function renderStationWindRose(cid) {
   const chart = getOrCreateChart("chartWindRose");
   if (!chart) return;
+  const th = getChartTheme();
   const wr = DATA.wind_roses[cid] || { lt15: Array(8).fill(0), b15_25: Array(8).fill(0), ge25: Array(8).fill(0) };
   chart.setOption({
     animationDuration: 300,
-    tooltip: { trigger: "item", formatter: "{b} · {a}: {c}%", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a", fontSize: 11 } },
-    legend: { bottom: 0, itemWidth: 10, itemHeight: 8, textStyle: { fontSize: 10, color: "#475569" } },
+    tooltip: { trigger: "item", formatter: "{b} · {a}: {c}%", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong, fontSize: 11 } },
+    legend: { bottom: 0, itemWidth: 10, itemHeight: 8, textStyle: { fontSize: 10, color: th.text } },
     polar: { center: ["50%", "45%"], radius: "68%" },
-    angleAxis: { type: "category", data: ["B", "ĐB", "Đ", "ĐN", "N", "TN", "T", "TB"], startAngle: 90, clockwise: true, axisLabel: { fontSize: 10, color: "#334155", fontWeight: 600 } },
-    radiusAxis: { axisLabel: { fontSize: 8.5, color: "#64748b", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#e2e8f0" } } },
+    angleAxis: { type: "category", data: ["B", "ĐB", "Đ", "ĐN", "N", "TN", "T", "TB"], startAngle: 90, clockwise: true, axisLabel: { fontSize: 10, color: th.text, fontWeight: 600 }, axisLine: { lineStyle: { color: th.polarLine } } },
+    radiusAxis: { axisLabel: { fontSize: 8.5, color: th.muted, formatter: "{value}%" }, splitLine: { lineStyle: { color: th.polarLine } } },
     series: [
       { type: "bar", coordinateSystem: "polar", stack: "w", name: "<15 km/h", data: wr.lt15, itemStyle: { color: "#7dd3fc" } },
-      { type: "bar", coordinateSystem: "polar", stack: "w", name: "15–25", data: wr.b15_25, itemStyle: { color: "#0284c7" } },
-      { type: "bar", coordinateSystem: "polar", stack: "w", name: "≥25 km/h", data: wr.ge25, itemStyle: { color: "#d97706" } },
+      { type: "bar", coordinateSystem: "polar", stack: "w", name: "15–25", data: wr.b15_25, itemStyle: { color: "#0ea5e9" } },
+      { type: "bar", coordinateSystem: "polar", stack: "w", name: "≥25 km/h", data: wr.ge25, itemStyle: { color: th.amberAccent } },
     ],
   }, true);
 }
@@ -805,22 +858,23 @@ function renderStationWindRose(cid) {
 function renderStationPeriodChart(cid) {
   const chart = getOrCreateChart("chartPeriodShift");
   if (!chart) return;
+  const th = getChartTheme();
   const periods = ["2010-2014", "2015-2019", "2020-2024"];
   const temps = periods.map((p) => (PERIOD_BY_KEY[`${cid}_${p}`] || {}).temp_mean_annual || 0);
   const rains = periods.map((p) => (PERIOD_BY_KEY[`${cid}_${p}`] || {}).precip_annual_mean_mm || 0);
   chart.setOption({
     animationDuration: 300,
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a", fontSize: 11 } },
-    legend: { top: 0, itemWidth: 10, itemHeight: 8, textStyle: { fontSize: 10, color: "#475569" } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong, fontSize: 11 } },
+    legend: { top: 0, itemWidth: 10, itemHeight: 8, textStyle: { fontSize: 10, color: th.text } },
     grid: { left: 42, right: 36, top: 28, bottom: 24 },
-    xAxis: { type: "category", data: periods, axisLabel: { fontSize: 10, color: "#475569" } },
+    xAxis: { type: "category", data: periods, axisLabel: { fontSize: 10, color: th.text } },
     yAxis: [
-      { type: "value", name: "mm", nameTextStyle: { fontSize: 9 }, axisLabel: { fontSize: 9, color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-      { type: "value", name: "°C", scale: true, nameTextStyle: { fontSize: 9 }, axisLabel: { fontSize: 9, color: "#d97706" }, splitLine: { show: false } },
+      { type: "value", name: "mm", nameTextStyle: { fontSize: 9, color: th.muted }, axisLabel: { fontSize: 9, color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
+      { type: "value", name: "°C", scale: true, nameTextStyle: { fontSize: 9, color: th.amberAccent }, axisLabel: { fontSize: 9, color: th.amberAccent }, splitLine: { show: false } },
     ],
     series: [
       { name: "Mưa năm", type: "bar", barWidth: "38%", data: rains, itemStyle: { color: "#38bdf8", borderRadius: [5, 5, 0, 0] } },
-      { name: "Nhiệt TB", type: "line", yAxisIndex: 1, data: temps, symbolSize: 7, lineStyle: { width: 2.4, color: "#ea580c" }, itemStyle: { color: "#ea580c" }, label: { show: true, formatter: "{c}°", fontSize: 10, color: "#c2410c" } },
+      { name: "Nhiệt TB", type: "line", yAxisIndex: 1, data: temps, symbolSize: 7, lineStyle: { width: 2.4, color: "#fb923c" }, itemStyle: { color: "#fb923c" }, label: { show: true, formatter: "{c}°", fontSize: 10, color: th.amberAccent } },
     ],
   }, true);
 }
@@ -853,12 +907,13 @@ function renderTabEda3D() {
     const vmin = Math.min(...vals);
     const vmax = Math.max(...vals);
 
+    const th = getChartTheme();
     chart.setOption({
-      backgroundColor: "#ffffff",
+      backgroundColor: th.bg3d,
       tooltip: {
-        backgroundColor: "rgba(255,255,255,0.96)",
-        borderColor: "#cbd5e1",
-        textStyle: { color: "#0f172a", fontSize: 12 },
+        backgroundColor: th.tooltipBg,
+        borderColor: th.tooltipBorder,
+        textStyle: { color: th.strong, fontSize: 12 },
         formatter: (p) => {
           const [si, ri, val] = p.value;
           return `<strong>${DATA.meta.regions[ri]}</strong> · Mùa ${seasons[si]}<br/>Giá trị: <strong>${val.toFixed(2)} ${s.unit}</strong>`;
@@ -872,21 +927,21 @@ function renderTabEda3D() {
         top: "center",
         itemWidth: 14,
         itemHeight: 160,
-        textStyle: { color: "#475569", fontSize: 11 },
+        textStyle: { color: th.text, fontSize: 11 },
         inRange: { color: s.colors },
       },
-      xAxis3D: { type: "category", data: seasons, name: "Mùa", nameTextStyle: { color: "#334155", fontSize: 11 }, axisLabel: { color: "#334155", fontSize: 11, fontWeight: 600 } },
-      yAxis3D: { type: "category", data: regShort, name: "Vùng", nameGap: 36, nameTextStyle: { color: "#334155", fontSize: 11 }, axisLabel: { color: "#334155", fontSize: 10, interval: 0 } },
-      zAxis3D: { type: "value", min: s.zmin, name: s.unit, nameTextStyle: { color: "#334155", fontSize: 11 }, axisLabel: { color: "#64748b", fontSize: 10 } },
+      xAxis3D: { type: "category", data: seasons, name: "Mùa", nameTextStyle: { color: th.text, fontSize: 11 }, axisLabel: { color: th.text, fontSize: 11, fontWeight: 600 } },
+      yAxis3D: { type: "category", data: regShort, name: "Vùng", nameGap: 36, nameTextStyle: { color: th.text, fontSize: 11 }, axisLabel: { color: th.text, fontSize: 10, interval: 0 } },
+      zAxis3D: { type: "value", min: s.zmin, name: s.unit, nameTextStyle: { color: th.text, fontSize: 11 }, axisLabel: { color: th.muted, fontSize: 10 } },
       grid3D: {
         boxWidth: 85,
         boxDepth: 145,
         boxHeight: 82,
-        axisLine: { lineStyle: { color: "#94a3b8" } },
-        splitLine: { lineStyle: { color: "#e2e8f0" } },
+        axisLine: { lineStyle: { color: th.axisLine } },
+        splitLine: { lineStyle: { color: th.gridLine } },
         light: {
-          main: { intensity: 1.15, shadow: true, alpha: 42, beta: 35 },
-          ambient: { intensity: 0.45 },
+          main: { intensity: 1.2, shadow: true, alpha: 42, beta: 35 },
+          ambient: { intensity: 0.5 },
         },
         viewControl: {
           alpha: 24,
@@ -904,8 +959,8 @@ function renderTabEda3D() {
           bevelSize: 0.15,
           barSize: [14, 13],
           emphasis: {
-            label: { show: true, formatter: (p) => `${p.value[2].toFixed(1)}`, textStyle: { color: "#0f172a", fontSize: 12, backgroundColor: "rgba(255,255,255,0.85)" } },
-            itemStyle: { color: "#0284c7" },
+            label: { show: true, formatter: (p) => `${p.value[2].toFixed(1)}`, textStyle: { color: th.strong, fontSize: 12, backgroundColor: th.tooltipBg } },
+            itemStyle: { color: "#38bdf8" },
           },
         },
       ],
@@ -919,8 +974,9 @@ function renderTabEda3D() {
 function renderCityCompareChart() {
   const chart = getOrCreateChart("chartCityCompare");
   if (!chart) return;
+  const th = getChartTheme();
   const col = document.getElementById("cmpVarSelect").value;
-  const palette = ["#0284c7", "#d97706", "#0d9488", "#e11d48", "#6366f1"];
+  const palette = ["#38bdf8", "#fbbf24", "#2dd4bf", "#fb7185", "#a5b4fc"];
   const series = STATE.cmpCities.map((cid, i) => {
     const data = [];
     for (let m = 1; m <= 12; m++) data.push((MONTHLY_BY_KEY[`${cid}_${m}`] || {})[col] || 0);
@@ -935,11 +991,11 @@ function renderCityCompareChart() {
     };
   });
   chart.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { top: 0, textStyle: { color: "#334155", fontSize: 11 } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { top: 0, textStyle: { color: th.text, fontSize: 11 } },
     grid: { left: 48, right: 20, top: 36, bottom: 28 },
-    xAxis: { type: "category", data: Array.from({ length: 12 }, (_, i) => `T${i + 1}`), axisLabel: { color: "#475569" } },
-    yAxis: { type: "value", axisLabel: { color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
+    xAxis: { type: "category", data: Array.from({ length: 12 }, (_, i) => `T${i + 1}`), axisLabel: { color: th.text } },
+    yAxis: { type: "value", axisLabel: { color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
     series,
   }, true);
 }
@@ -947,21 +1003,22 @@ function renderCityCompareChart() {
 function renderYearlyTrendChart() {
   const chart = getOrCreateChart("chartYearlyTrend");
   if (!chart) return;
+  const th = getChartTheme();
   const yrs = DATA.yearly_national.map((d) => String(d.year));
   const temps = DATA.yearly_national.map((d) => d.temp_mean);
   const rains = DATA.yearly_national.map((d) => Math.round(d.precip_annual));
   chart.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { top: 0, textStyle: { color: "#334155", fontSize: 11 } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { top: 0, textStyle: { color: th.text, fontSize: 11 } },
     grid: { left: 52, right: 44, top: 36, bottom: 28 },
-    xAxis: { type: "category", data: yrs, axisLabel: { color: "#475569" } },
+    xAxis: { type: "category", data: yrs, axisLabel: { color: th.text } },
     yAxis: [
-      { type: "value", name: "mm/năm", axisLabel: { color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-      { type: "value", name: "°C", min: 23.5, max: 26.5, axisLabel: { color: "#ea580c" }, splitLine: { show: false } },
+      { type: "value", name: "mm/năm", nameTextStyle: { color: th.muted }, axisLabel: { color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
+      { type: "value", name: "°C", min: 23.5, max: 26.5, nameTextStyle: { color: th.amberAccent }, axisLabel: { color: th.amberAccent }, splitLine: { show: false } },
     ],
     series: [
-      { name: "Tổng mưa năm TB", type: "bar", data: rains, itemStyle: { color: "#93c5fd", borderRadius: [5, 5, 0, 0] } },
-      { name: "Nhiệt độ TB toàn quốc", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 7, lineStyle: { width: 2.6, color: "#dc2626" }, itemStyle: { color: "#dc2626" }, data: temps },
+      { name: "Tổng mưa năm TB", type: "bar", data: rains, itemStyle: { color: "#7dd3fc", borderRadius: [5, 5, 0, 0] } },
+      { name: "Nhiệt độ TB toàn quốc", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 7, lineStyle: { width: 2.6, color: "#f87171" }, itemStyle: { color: "#f87171" }, data: temps },
     ],
   }, true);
 }
@@ -993,15 +1050,18 @@ function renderTabCluster() {
     mins[k] = Math.min(...arr);
     maxs[k] = Math.max(...arr);
   }
+  const th = getChartTheme();
   radar.setOption({
-    tooltip: { backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { bottom: 0, textStyle: { fontSize: 10.5, color: "#334155" } },
+    tooltip: { backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { bottom: 0, textStyle: { fontSize: 10.5, color: th.text } },
     radar: {
       center: ["50%", "44%"],
       radius: "62%",
       indicator: dims.map(([, name]) => ({ name, max: 1 })),
-      axisName: { color: "#334155", fontWeight: 600, fontSize: 11 },
-      splitArea: { areaStyle: { color: ["#f8fafc", "#ffffff"] } },
+      axisName: { color: th.text, fontWeight: 600, fontSize: 11 },
+      splitLine: { lineStyle: { color: th.polarLine } },
+      axisLine: { lineStyle: { color: th.polarLine } },
+      splitArea: { areaStyle: { color: th.radarSplit } },
     },
     series: [
       {
@@ -1011,7 +1071,7 @@ function renderTabCluster() {
           value: dims.map(([k]) => +((p[k] - mins[k]) / Math.max(maxs[k] - mins[k], 1e-6)).toFixed(2)),
           lineStyle: { width: 2.2, color: CLUSTER_COLORS[p.cluster_id] },
           itemStyle: { color: CLUSTER_COLORS[p.cluster_id] },
-          areaStyle: { opacity: 0.14, color: CLUSTER_COLORS[p.cluster_id] },
+          areaStyle: { opacity: 0.18, color: CLUSTER_COLORS[p.cluster_id] },
         })),
       },
     ],
@@ -1025,18 +1085,18 @@ function renderTabCluster() {
   const stabByK = {};
   for (const s of DATA.clustering.stability) stabByK[s.k] = s;
   ck.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { top: 0, textStyle: { fontSize: 11, color: "#334155" } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { top: 0, textStyle: { fontSize: 11, color: th.text } },
     grid: { left: 46, right: 44, top: 38, bottom: 28 },
-    xAxis: { type: "category", data: ks, axisLabel: { color: "#475569", fontWeight: 600 } },
+    xAxis: { type: "category", data: ks, axisLabel: { color: th.text, fontWeight: 600 } },
     yAxis: [
-      { type: "value", name: "Silhouette", min: 0.2, max: 0.45, axisLabel: { color: "#0284c7" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-      { type: "value", name: "ARI", min: 0.6, max: 1.05, axisLabel: { color: "#059669" }, splitLine: { show: false } },
+      { type: "value", name: "Silhouette", min: 0.2, max: 0.45, nameTextStyle: { color: th.skyAccent }, axisLabel: { color: th.skyAccent }, splitLine: { lineStyle: { color: th.gridLine } } },
+      { type: "value", name: "ARI", min: 0.6, max: 1.05, nameTextStyle: { color: th.greenAccent }, axisLabel: { color: th.greenAccent }, splitLine: { show: false } },
     ],
     series: [
-      { name: "KMeans Silhouette", type: "bar", data: kmRows.map((r) => r.silhouette), itemStyle: { color: "#0284c7", borderRadius: [5, 5, 0, 0] } },
-      { name: "Ward Silhouette", type: "bar", data: wardRows.map((r) => r.silhouette), itemStyle: { color: "#94a3b8", borderRadius: [5, 5, 0, 0] } },
-      { name: "ARI ổn định lấy mẫu con", type: "line", yAxisIndex: 1, data: kmRows.map((r) => stabByK[r.k]?.subsample_ari_mean || null), symbolSize: 7, lineStyle: { width: 2.5, color: "#059669" }, itemStyle: { color: "#059669" } },
+      { name: "KMeans Silhouette", type: "bar", data: kmRows.map((r) => r.silhouette), itemStyle: { color: "#0ea5e9", borderRadius: [5, 5, 0, 0] } },
+      { name: "Ward Silhouette", type: "bar", data: wardRows.map((r) => r.silhouette), itemStyle: { color: th.barMuted, borderRadius: [5, 5, 0, 0] } },
+      { name: "ARI ổn định lấy mẫu con", type: "line", yAxisIndex: 1, data: kmRows.map((r) => stabByK[r.k]?.subsample_ari_mean || null), symbolSize: 7, lineStyle: { width: 2.5, color: th.greenAccent }, itemStyle: { color: th.greenAccent } },
     ],
   }, true);
 
@@ -1079,17 +1139,17 @@ function renderClusterTable() {
 // ---------------------------------------------------------------------------
 
 function renderTabEval() {
+  const th = getChartTheme();
   const ev = DATA.evaluation;
   const cm = ev.confusion;
   const tot = cm.tn + cm.fp + cm.fn + cm.tp;
 
-  // Confusion Matrix (crisp light-mode, ZERO overlap!)
   const cmChart = getOrCreateChart("chartConfusion");
   cmChart.setOption({
     tooltip: { show: false },
     grid: { left: 118, right: 20, top: 20, bottom: 42 },
-    xAxis: { type: "category", data: ["Dự báo: Khô", "Dự báo: Mưa"], axisLabel: { color: "#334155", fontWeight: 700 } },
-    yAxis: { type: "category", data: ["Thực tế: Mưa", "Thực tế: Khô"], axisLabel: { color: "#334155", fontWeight: 700 } },
+    xAxis: { type: "category", data: ["Dự báo: Khô", "Dự báo: Mưa"], axisLabel: { color: th.text, fontWeight: 700 } },
+    yAxis: { type: "category", data: ["Thực tế: Mưa", "Thực tế: Khô"], axisLabel: { color: th.text, fontWeight: 700 } },
     visualMap: { min: 1000, max: 11500, show: false, inRange: { color: ["#e0f2fe", "#38bdf8", "#0284c7"] } },
     series: [
       {
@@ -1107,7 +1167,7 @@ function renderTabEval() {
           fontWeight: 700,
           lineHeight: 20,
         },
-        itemStyle: { borderColor: "#ffffff", borderWidth: 3, borderRadius: 8 },
+        itemStyle: { borderColor: th.cmBorder, borderWidth: 3, borderRadius: 8 },
       },
     ],
   }, true);
@@ -1117,29 +1177,29 @@ function renderTabEval() {
   // Season Performance
   const sChart = getOrCreateChart("chartSeasonEval");
   sChart.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { top: 0, textStyle: { fontSize: 11, color: "#334155" } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { top: 0, textStyle: { fontSize: 11, color: th.text } },
     grid: { left: 46, right: 16, top: 38, bottom: 32 },
-    xAxis: { type: "category", data: ev.by_season.map((s) => s.season), axisLabel: { color: "#475569", fontSize: 11 } },
-    yAxis: { type: "value", min: 0.65, max: 1.0, axisLabel: { color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
+    xAxis: { type: "category", data: ev.by_season.map((s) => s.season), axisLabel: { color: th.text, fontSize: 11 } },
+    yAxis: { type: "value", min: 0.65, max: 1.0, axisLabel: { color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
     series: [
-      { name: "PR AUC", type: "bar", data: ev.by_season.map((s) => s.pr_auc), itemStyle: { color: "#0284c7", borderRadius: [5, 5, 0, 0] } },
-      { name: "Điểm F1", type: "bar", data: ev.by_season.map((s) => s.f1), itemStyle: { color: "#0d9488", borderRadius: [5, 5, 0, 0] } },
-      { name: "Recall", type: "bar", data: ev.by_season.map((s) => s.recall), itemStyle: { color: "#f59e0b", borderRadius: [5, 5, 0, 0] } },
+      { name: "PR AUC", type: "bar", data: ev.by_season.map((s) => s.pr_auc), itemStyle: { color: "#38bdf8", borderRadius: [5, 5, 0, 0] } },
+      { name: "Điểm F1", type: "bar", data: ev.by_season.map((s) => s.f1), itemStyle: { color: "#2dd4bf", borderRadius: [5, 5, 0, 0] } },
+      { name: "Recall", type: "bar", data: ev.by_season.map((s) => s.recall), itemStyle: { color: "#fbbf24", borderRadius: [5, 5, 0, 0] } },
     ],
   }, true);
 
   // Region Performance
   const rChart = getOrCreateChart("chartRegionEval");
   rChart.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    legend: { top: 0, textStyle: { fontSize: 11, color: "#334155" } },
-    grid: { left: 128, right: 32, top: 38, bottom: 28 },
-    xAxis: { type: "value", min: 0.72, max: 1.0, axisLabel: { color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-    yAxis: { type: "category", inverse: true, data: ev.by_region.map((r) => r.region), axisLabel: { color: "#334155", fontSize: 11 } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    legend: { top: 0, textStyle: { fontSize: 11, color: th.text } },
+    grid: { left: 128, right: 40, top: 38, bottom: 28 },
+    xAxis: { type: "value", min: 0.72, max: 1.0, axisLabel: { color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
+    yAxis: { type: "category", inverse: true, data: ev.by_region.map((r) => r.region), axisLabel: { color: th.text, fontSize: 11 } },
     series: [
       { name: "Điểm F1", type: "bar", barWidth: 14, data: ev.by_region.map((r) => r.f1), itemStyle: { color: "#38bdf8", borderRadius: [0, 5, 5, 0] } },
-      { name: "PR AUC", type: "scatter", symbol: "diamond", symbolSize: 11, data: ev.by_region.map((r) => r.pr_auc), itemStyle: { color: "#dc2626" }, label: { show: true, position: "right", fontSize: 10, color: "#b91c1c" } },
+      { name: "PR AUC", type: "scatter", symbol: "diamond", symbolSize: 11, data: ev.by_region.map((r) => r.pr_auc), itemStyle: { color: "#f87171" }, label: { show: true, position: "right", fontSize: 10, color: th.redAccent } },
     ],
   }, true);
 }
@@ -1147,22 +1207,23 @@ function renderTabEval() {
 function renderBaselineChart() {
   const chart = getOrCreateChart("chartBaselines");
   if (!chart) return;
+  const th = getChartTheme();
   const metric = document.getElementById("evalMetricSelect").value;
   const bls = DATA.evaluation.baselines;
   chart.setOption({
-    tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a" } },
-    grid: { left: 138, right: 56, top: 20, bottom: 28 },
-    xAxis: { type: "value", axisLabel: { color: "#64748b" }, splitLine: { lineStyle: { color: "#eef2f6" } } },
-    yAxis: { type: "category", inverse: true, data: bls.map((b) => b.name), axisLabel: { color: "#334155", fontWeight: 600 } },
+    tooltip: { trigger: "axis", backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.strong } },
+    grid: { left: 162, right: 56, top: 20, bottom: 28 },
+    xAxis: { type: "value", axisLabel: { color: th.muted }, splitLine: { lineStyle: { color: th.gridLine } } },
+    yAxis: { type: "category", inverse: true, data: bls.map((b) => b.name), axisLabel: { color: th.text, fontWeight: 600, fontSize: 11 } },
     series: [
       {
         type: "bar",
         barWidth: 24,
         data: bls.map((b, i) => ({
           value: b[metric],
-          itemStyle: { color: i === 0 ? "#0284c7" : "#94a3b8", borderRadius: [0, 6, 6, 0] },
+          itemStyle: { color: i === 0 ? "#0ea5e9" : th.barMuted, borderRadius: [0, 6, 6, 0] },
         })),
-        label: { show: true, position: "right", formatter: (p) => Number(p.value).toFixed(4), fontFamily: "JetBrains Mono", fontSize: 11, color: "#0f172a", fontWeight: 700 },
+        label: { show: true, position: "right", formatter: (p) => Number(p.value).toFixed(4), fontFamily: "JetBrains Mono", fontSize: 11, color: th.strong, fontWeight: 700 },
       },
     ],
   }, true);
@@ -1198,6 +1259,26 @@ function switchTab(tabId) {
 
 function wireControls() {
   document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // Theme Toggle: Atmospheric Apple-Weather Twilight Blue <-> Crisp Light
+  const themeBtn = document.getElementById("btnThemeToggle");
+  const syncThemeUI = () => {
+    document.documentElement.dataset.theme = STATE.theme;
+    if (themeBtn) {
+      themeBtn.textContent = STATE.theme === "weather" ? "☀️ Nền sáng" : "⛅ Nền khí tượng";
+    }
+    applyMapTheme();
+    updateMapAndInspector();
+    if (STATE.tab === "eda3d") renderTabEda3D();
+    if (STATE.tab === "cluster") renderTabCluster();
+    if (STATE.tab === "eval") renderTabEval();
+  };
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      STATE.theme = STATE.theme === "weather" ? "light" : "weather";
+      syncThemeUI();
+    });
+  }
 
   // Populate city search, region zoom, events, cluster filter, compare city chips
   const citySel = document.getElementById("citySearchSelect");
