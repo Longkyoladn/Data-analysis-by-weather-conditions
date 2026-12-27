@@ -86,6 +86,14 @@ python3 scripts/run_web_dashboard.py
 
 *(Tùy chọn: thêm `--rebuild` để xuất lại gói `web_dashboard/data/weather_dashboard_bundle.json` từ `data/PROCESSED/` và `models/clustering/`, hoặc `--port 8503` để đổi cổng.)*
 
+### Giao diện 4 trang chính của Web Dashboard
+
+| 1. Bản đồ Khí tượng & Cảnh báo (MapLibre GL + Dòng gió động) | 2. Phân tích 3D (8 Vùng × 4 Mùa) & Xu thế 15 Năm |
+| :---: | :---: |
+| ![Bản đồ Khí tượng](reports/figures/dashboard/dash01_map.png) | ![Phân tích 3D & 15 Năm](reports/figures/dashboard/dash02_eda3d.png) |
+| **3. Phân cụm 5 Vùng Khí hậu Tự nhiên** | **4. Hiệu năng Mô hình Dự báo & Kiểm định Dữ liệu** |
+| ![Phân cụm 5 Vùng](reports/figures/dashboard/dash03_clustering.png) | ![Hiệu năng & Dữ liệu](reports/figures/dashboard/dash04_evaluation.png) |
+
 ## Chạy Dashboard Streamlit và Kiểm nhận Bàn giao (TV5)
 
 Dashboard vận hành hoàn toàn **offline và chỉ đọc** (`H04`, `H05`, `H06`), không tự huấn luyện lại mô hình, không tự fit lại phân cụm và không chấm lại Holdout `Test 2024`.
