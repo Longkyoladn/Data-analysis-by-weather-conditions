@@ -1,8 +1,8 @@
 # Ma Trận Đối Chiếu Số Liệu Toàn Dự Án (`Number Reconciliation Matrix`)
 
 > **Người nắm giữ & duy trì:** Thành viên 5 (**TV5** — theo phân công tại `docs/data_artifact_delivery.md` dòng 159 và `task.md` Mục 10.3 `DOC-01..03`).
-> **Mục đích:** Bảo đảm **100% số liệu định lượng** xuất hiện trên **Dashboard (`app/`)**, **Báo cáo tổng kết (`docs/final_report.md`)** và **Slide thuyết trình (`docs/slide_deck.md`)** khớp tuyệt đối với hiện vật dữ liệu gốc (`quality_report.json`, `split_summary.csv`, `manifest.json`, `locations.csv`) và các báo cáo chuyên môn đã bàn giao (`docs/tv2_report_section.md`, `docs/tv4_report_section.md`).
-> **Quy tắc bất biến:** Không tự ý làm tròn lệch quy ước, không trộn số liệu giữa các phiên bản và **tuyệt đối không điền số ước đoán** cho các gói đang chờ bàn giao (`H05/H07` của TV3 và `H07` của TV1).
+> **Mục đích:** Bảo đảm **100% số liệu định lượng** xuất hiện trên **Dashboard (`app/`)**, **Báo cáo tổng kết (`docs/final_report.md`)** và **Slide thuyết trình (`docs/slide_deck.md`)** khớp tuyệt đối với hiện vật dữ liệu gốc (`METADATA/manifest.json` nguồn, `quality_report.json`, `split_summary.csv`, `data/PROCESSED/manifest.json`, `locations.csv`) và các báo cáo chuyên môn đã bàn giao (`docs/tv1_report_section.md`, `docs/tv2_report_section.md`, `docs/tv4_report_section.md`).
+> **Quy tắc bất biến:** Không tự ý làm tròn lệch quy ước, không trộn số liệu giữa các phiên bản và **tuyệt đối không điền số ước đoán** cho các gói đang chờ tích hợp (`H05/H07` của TV3 sau review).
 
 ---
 
@@ -56,7 +56,10 @@ TV2 gắn cột `split` theo năm lịch trên các ngày có nhãn `rain_tomorr
 
 | Chỉ tiêu / Đại lượng | Giá trị chuẩn xác | Tệp hiện vật nguồn (`JSON/CSV/Code`) | Báo cáo chuyên môn (`TV2/TV4`) | Dashboard (`app/`) | Báo cáo tổng (`final_report.md`) | Slide (`slide_deck.md`) | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| Mã phiên bản dữ liệu (`dataset_version`) | `era5_hourly_vietnam_63_locations_2010_2024_v1` | `quality_report.json`, `manifest.json` | TV2 Đầu trang, TV4 Đầu trang | `app/config.py:31` | Chương 1–6 | Slide 2, 4, 11, 14 | **KHỚP 100%** |
+| Mã phiên bản dữ liệu (`dataset_version`) | `era5_hourly_vietnam_63_locations_2010_2024_v1` | `Drive METADATA/manifest.json`, `quality_report.json`, `data/PROCESSED/manifest.json` | TV1, TV2, TV4 | `app/config.py:31` | Chương 1–6 | Slide 2, 3, 4, 11, 14 | **KHỚP 100%** |
+| Vân tay đặc tả nguồn (`spec_fingerprint`) & số trường nguồn | `e06a8bff69a373e3...` (`57` trường nguồn = `29` SL + `7×4` PL `850/700/500/300 hPa`, gồm `4` biến thay thế Zarr `skt, ptype, swvl1, swvl2`) | `Drive METADATA/manifest.json`, `variable_catalog.csv` | TV1 Mục 1.1 & 3.2 | Metadata TV1 | Chương 2 (Mục 2.4) | Slide 3 | **KHỚP 100%** |
+| Quy mô kho nguồn `H01` (`1.910` tệp manifest nguồn) | **`15` Parquet Hourly** = `822.835.809 B` (**`784,72 MiB`** / `0,766 GiB`); **`1.890` RAW `jsonl.gz`** = `1.852.870.172 B` (**`1,726 GiB`**); `5` METADATA = `76.134 B`; tổng **`2,492 GiB`** (`0` lỗi SHA-256) | `Drive METADATA/manifest.json`, `checksums.sha256`, `reports/handoff_receipts/H01_receipt.md` | TV1 Mục 5.1–5.2 | Metadata TV1 | Chương 2 (Mục 2.4) | Slide 3 | **KHỚP 100%** |
+| Khoảng cách ánh xạ lưới ERA5 & mặt đất áp suất (`below_terrain`) | Khoảng cách tới tâm lưới gần nhất: `min 1,85 km / mean 10,41 km / max 17,16 km`; số dòng pressure-level bị mask dưới địa hình: **`0`** trên cả 4 tầng | `Drive METADATA/grid_mapping.csv`, `Drive METADATA/quality_report.json` | TV1 Mục 3.1 & 3.3 | Metadata TV1 | Chương 2 (Mục 2.4) | Slide 3 | **KHỚP 100%** |
 | Số tỉnh/thành phố (`city_id`) | **`63`** (`an_giang` .. `yen_bai`) | `configs/locations.csv` (64 dòng cả header) | TV2 Mục 1, TV4 Mục 1 | `EXPECTED_CITY_COUNT = 63` | Chương 1, 2, 3, 5, 6 | Slide 2, 4, 6, 12 | **KHỚP 100%** |
 | Số ô lưới ERA5 duy nhất (`0,25° × 0,25°`) | **`60`** ô lưới (`3` cặp tỉnh trùng lưới) | `src/prediction/config.py:42-47` | TV2 Mục 5.1, TV4 Mục 1 & 5.5 | `EXPECTED_GRID_COUNT = 60` | Chương 1, 2, 3, 5, 6, 7 | Slide 2, 5, 13, 15 | **KHỚP 100%** |
 | Tọa độ 3 cặp tỉnh trùng lưới ERA5 | Bình Dương–Đồng Nai `(11,00°N, 106,75°E)`; Nam Định–Thái Bình `(20,50°N, 106,25°E)`; Phú Thọ–Vĩnh Phúc `(21,25°N, 105,50°E)` | `configs/locations.csv` | TV2 Mục 5.1, TV4 Mục 5.5 | `DUPLICATE_GRID_COORDS` (`app/config.py:48-52`) | Chương 3, 5, 6 | Slide 5, 13 | **KHỚP 100%** |
@@ -132,7 +135,7 @@ TV2 gắn cột `split` theo năm lịch trên các ngày có nhãn `rain_tomorr
 1. **Khi nhận gói `H05` & `H07` từ TV3:**
    - TV5 chạy `python scripts/verify_tv5_handoffs.py` để xác thực `cluster_assignments.csv` (`63` tỉnh), `cluster_profiles.csv` và `metrics.json` (`dataset_version == "era5_hourly_vietnam_63_locations_2010_2024_v1"`).
    - Bổ sung các con số thực nghiệm đã được TV4 review của TV3 (`k`, `Silhouette`, `Davies–Bouldin`, `Calinski–Harabasz`, kích thước từng cụm) vào Mục 2.3 của bảng này trước khi điền vào Chương 4 `docs/final_report.md` và Slide 8–9 `docs/slide_deck.md`.
-2. **Khi nhận `H07` từ TV1:**
-   - Đối chiếu mã SHA-256 của 15 tệp hourly nguồn và thông tin môi trường chuẩn trong Chương 2 `docs/final_report.md` và Slide 3 `docs/slide_deck.md`.
+2. **Gói `H07` từ TV1 (`ĐÃ HOÀN TẤT — 2026-12-27`):**
+   - Đã đối chiếu `100%` `15` mã SHA-256 của tệp `era5_hourly_2010..2024.parquet`, `5` tệp `METADATA/*`, `2` tệp `configs/*` và thông tin môi trường chuẩn từ [`docs/tv1_report_section.md`](tv1_report_section.md) và [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md) vào Chương 2 [`docs/final_report.md`](final_report.md) và Slide 3 [`docs/slide_deck.md`](slide_deck.md).
 3. **Ký xác nhận chéo (`Sign-off`):**
    - Từng thành viên `TV1–TV4` đối chiếu lại cột số liệu thuộc phạm vi sở hữu của mình trên bảng này và ký xác nhận vào Phụ lục B của `docs/final_report.md` trước khi đóng gói `H08`.

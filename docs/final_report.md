@@ -11,7 +11,7 @@
 
 > **Trạng thái tích hợp hiện hành của báo cáo (tuân thủ Mục 10.3 & Mục 13 `task.md`):**
 > - **Chương 1, Chương 6, Chương 7:** Hoàn thành (`TV5` biên soạn).
-> - **Chương 2 (Phạm vi `TV1`):** **`[BLOCKED / CHỜ BÀN GIAO H07 TỪ TV1]`** — Đã dựng khung chuẩn xác theo `manifest.json` và hợp đồng `task.md`, chờ `TV1` bổ sung bảng mã băm 15 tệp nguồn và ký duyệt.
+> - **Chương 2 (Phạm vi `TV1`):** Đã tích hợp đầy đủ `100%` nội dung nguồn dữ liệu, bảng SHA-256 `15` tệp hourly gốc, quy trình khôi phục và đối chiếu môi trường từ [`docs/tv1_report_section.md`](tv1_report_section.md) — **TV1 đã đối chiếu và ký xác nhận (`2026-12-27`)**.
 > - **Chương 3 (Phạm vi `TV2`):** Đã tích hợp đầy đủ `100%` số liệu và biểu đồ từ [`docs/tv2_report_section.md`](tv2_report_section.md) — **`[CHỜ TV2 XÁC NHẬN SAU BIÊN TẬP]`**.
 > - **Chương 4 (Phạm vi `TV3`):** **`[BLOCKED / CHỜ BÀN GIAO H05 & H07 TỪ TV3]`** — Tuân thủ kỷ luật không suy đoán số liệu phân cụm; đã chuẩn bị sẵn cơ sở định lượng đầu vào và khung nghiệm thu để ghép ngay khi nhận `docs/tv3_report_section.md`.
 > - **Chương 5 (Phạm vi `TV4`):** Đã tích hợp đầy đủ `100%` số liệu và biểu đồ từ [`docs/tv4_report_section.md`](tv4_report_section.md) — **`[CHỜ TV4 XÁC NHẬN SAU BIÊN TẬP]`**.
@@ -51,8 +51,8 @@ Theo Mục 2.2 của `task.md`, nghiên cứu xác lập rõ các ranh giới k�
 
 ## Chương 2. Nguồn Dữ Liệu, Giấy Phép, Kiến Trúc Hệ Thống Và Quản Lý Phiên Bản
 
-> **`[BLOCKED / CHỜ BÀN GIAO H07 TỪ TV1]`**
-> *Ghi chú biên tập của TV5:* Phần thông tin định danh snapshot, nguồn gốc khoa học của dữ liệu, danh mục `63` tỉnh / `60` ô lưới và kiến trúc bàn giao nội bộ dưới đây đã được trích xuất chính xác từ `manifest.json`, `configs/locations.csv`, `task.md` và phần đối chiếu nguồn đã xác thực ở báo cáo TV2/TV4. Các mục chi tiết thuộc phạm vi sở hữu riêng của **TV1** (checksum SHA-256 của 15 tệp hourly gốc trong `H01`, quy trình thu thập/khôi phục snapshot và bảng chốt môi trường liên thành phần) được đánh dấu tại Mục 2.4 để **TV1** điền và ký duyệt trước cổng `G5 Final Submission`.
+> **Tác giả chuyên môn:** Thành viên 1 (**TV1 — `congacdum`** — tích hợp đầy đủ từ [`docs/tv1_report_section.md`](tv1_report_section.md), [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md), [`notebooks/00_era5_hourly_collection.ipynb`](../notebooks/00_era5_hourly_collection.ipynb) và manifest nguồn `METADATA/manifest.json` trên [Google Drive (`DataMining_Weather`)](https://drive.google.com/drive/folders/1nfA9NsyfveGL9USiYKue1nkuztyOK5Z1)).
+> **Trạng thái duyệt sau biên tập:** **TV1 đã hoàn tất bàn giao `H07` và ký xác nhận nội dung Chương 2 (`2026-12-27`)**.
 
 ### 2.1. Nguồn dữ liệu, giấy phép và ghi nhận tác quyền (Provenance & Attribution)
 Dự án kết hợp ba nguồn dữ liệu và bản đồ có xuất xứ rõ ràng, tuyệt đối không gộp chung nguồn khí tượng tái phân tích với API độ cao:
@@ -94,13 +94,38 @@ flowchart LR
 
 - **Quản lý mã băm hiện vật đầu ra TV2 (`data/PROCESSED/manifest.json`):** Khóa chặt phiên bản `era5_hourly_vietnam_63_locations_2010_2024_v1` với mã SHA-256 cho `weather_daily.parquet` (`4ce61712...`), `city_climate_profiles.parquet` (`dcd0c988...`), `monthly_climatology.parquet` (`95659e69...`), `city_metadata.csv` (`e304bd94...`), `daily_prediction_dataset.parquet` (`b916c788...`) và `split_summary.csv` (`372e9b6c...`).
 
-### 2.4. Khung nội dung chờ TV1 bàn giao và ký duyệt (`[BLOCKED — H07 TV1]`)
+### 2.4. Manifest nguồn `H01`, quy trình khôi phục snapshot và đối chiếu môi trường (`TV1`)
 
-| Hạng mục bắt buộc theo Mục 6.5 & 6.6 `task.md` | Trạng thái | Nội dung cụ thể TV1 cần cung cấp trong `H07` |
-|---|---|---|
-| **1. Manifest nguồn & SHA-256 của 15 tệp hourly (`H01`)** | `[CHỜ TV1]` | Bảng checksum SHA-256 của `era5_hourly_2010.parquet .. era5_hourly_2024.parquet` (phân biệt rõ với manifest đầu ra TV2) và biên bản xác nhận `ACCEPTED` từ TV2. |
-| **2. Quy trình trích xuất / khôi phục snapshot gốc** | `[CHỜ TV1]` | Tham số truy vấn Earth Data Hub / DestinE (danh sách 82 biến gốc, cơ chế tải an toàn qua tệp tạm/retry nếu có collector) và hướng dẫn đặt tệp chuẩn trên Linux/macOS/Windows (`PROCESSED` vs `processed`). |
-| **3. Môi trường thư viện chuẩn & điều phối tích hợp** | `[CHỜ TV1]` | Đối chiếu tương thích phiên bản Python / `scikit-learn` / `pandas` / `pyarrow` / `joblib` / `streamlit` giữa máy tạo model của TV4 (Python `3.13.9`, `scikit-learn 1.7.2`) và máy chạy demo `H08`. |
+1. **Manifest nguồn & bảng checksum SHA-256 của `15` tệp hourly gốc (`H01`):**
+   - Toàn bộ kho lưu trữ nguồn (`spec_fingerprint = e06a8bff69a373e39e59238976aca05a7b85328ddd54044b6e49aa9cf8893b23`, `status = FULL_COMPLETE`, `Final QA = PASS`) gồm **`1.910` tệp (`2,492 GiB`)**: `1.890` tệp `RAW` định dạng `.jsonl.gz` (`1,726 GiB`), `15` tệp `PROCESSED/hourly/era5_hourly_2010..2024.parquet` (`8.284.248` dòng, `822.835.809 B` = `784,72 MiB`) và `5` tệp `METADATA/*` được băm SHA-256. Kho lưu trữ chỉ đọc đặt tại [Google Drive (`DataMining_Weather`)](https://drive.google.com/drive/folders/1nfA9NsyfveGL9USiYKue1nkuztyOK5Z1) (tách biệt hoàn toàn với manifest đầu ra ngày của TV2 tại `data/PROCESSED/manifest.json`):
+
+| Năm | Tệp (`PROCESSED/hourly/`) | Số dòng | Dung lượng (`MiB`) | Mã băm `SHA-256` |
+|---|---|---:|---:|---|
+| `2010` | `era5_hourly_2010.parquet` | `551.880` | `51,93` | `eb35e9e88952988ddeebc92064a266a46846ba4f62e15cb82749ffd671bd2f3d` |
+| `2011` | `era5_hourly_2011.parquet` | `551.880` | `52,41` | `db6d46073ab7804fc6633922d57160356a79edb5fe506194629f705a1a0fded6` |
+| `2012` | `era5_hourly_2012.parquet` | `553.392` | `52,48` | `468d4534638a29a60df1d42b15d2f5f28d114931a110dc64af82fdf973a4c9b8` |
+| `2013` | `era5_hourly_2013.parquet` | `551.880` | `52,48` | `afd9d0d88e282001bb6303d7ffbf508591fcea0ad69a24e53756403f4b8e24e3` |
+| `2014` | `era5_hourly_2014.parquet` | `551.880` | `52,43` | `7a83973f0285db29d2b4171b314051aeec020cd3bce5e5aa36f429f5111521d0` |
+| `2015` | `era5_hourly_2015.parquet` | `551.880` | `52,39` | `c39dd24dcecfd2b9338cb3a9cd2af07fd4196ecb8d9868bfe5e5dfccc62825c9` |
+| `2016` | `era5_hourly_2016.parquet` | `553.392` | `52,31` | `9760487bfeab25e67a1ff691f6d2ae0beb751ddd861e734eb17a4cc6c967fdc3` |
+| `2017` | `era5_hourly_2017.parquet` | `551.880` | `52,32` | `361bf32d19a2b93cfeae824cf8f6c5a3d914f2084d78713db6eb0bcd2113b88e` |
+| `2018` | `era5_hourly_2018.parquet` | `551.880` | `52,20` | `a73d19d6a9072e7efebb8fe51f22336602b2510076b55592a5e8148b154643e2` |
+| `2019` | `era5_hourly_2019.parquet` | `551.880` | `52,29` | `4d3b6b2cf07898fc050cb8d6d7cf08148f1d97675e37789406bdc4284f1c9cdd` |
+| `2020` | `era5_hourly_2020.parquet` | `553.392` | `52,43` | `9c467cf45a9d070b09a83a66c3aeebf39f7db91493ab705ad5a31f6231b07bea` |
+| `2021` | `era5_hourly_2021.parquet` | `551.880` | `52,13` | `01210c985ca4a51fc56db6fbf6a8f9a42370c5b5d68c2245adbe9b8d5a3fa214` |
+| `2022` | `era5_hourly_2022.parquet` | `551.880` | `52,33` | `5307829a0b2518e3e7f82fce3c8db0fe3df4e34b1ab28ccdd3a0af66ffa1c114` |
+| `2023` | `era5_hourly_2023.parquet` | `551.880` | `52,13` | `ede000cfb2fc003074c8fc14b1bf34e5087ef7858c568cb86302a9a9e832b4ec` |
+| `2024` | `era5_hourly_2024.parquet` | `553.392` | `52,46` | `0aaf98c46915c677a193f5dd8c820c21fed740be8f37849fd16913ddd512ccf2` |
+
+   - Biên bản bàn giao đầy đủ (kèm SHA-256 của `5` tệp `METADATA/*` và `2` tệp `configs/*`) được lưu tại [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md); TV2 đã tiêu thụ thành công gói `H01` để xuất `data/PROCESSED/manifest.json` (`8.284.248` dòng, `0` lỗi) và đang chờ ký xác nhận `ACCEPTED` chính thức trên biên bản.
+
+2. **Quy trình trích xuất và khôi phục snapshot gốc (`PIPE-01`):**
+   - Toàn bộ quá trình truy xuất `57` trường nguồn (`29` Single Levels + `7 × 4` Pressure Levels tại `850, 700, 500, 300 hPa`, trong đó `4` biến không có trên mirror Zarr được thay minh bạch bằng `skt`, `ptype`, `swvl1`, `swvl2` và xuất ra `82` cột Parquet Hourly UTC) được tái lập trong [`notebooks/00_era5_hourly_collection.ipynb`](../notebooks/00_era5_hourly_collection.ipynb) với cơ chế xác thực qua biến môi trường `EDH_API_KEY`, cổng an toàn `PILOT → FULL`, ghi nguyên tử (staging → rename), retry mạng, resume theo năm và `Final QA`. Khoảng cách tới tâm lưới ERA5 gần nhất nằm trong `1,85–17,16 km` (trung bình `10,41 km`), `0` dòng pressure-level bị mask dưới địa hình.
+   - Để khôi phục trên máy cục bộ mà không tải lại từ Earth Data Hub, tải `15` tệp từ thư mục `PROCESSED/hourly/` trên Google Drive vào `<repo>/data/PROCESSED/hourly/` và kiểm tra SHA-256. Trên Linux/macOS (phân biệt hoa/thường), lưu ý giữ nguyên chữ hoa `data/PROCESSED/hourly/` cho nguồn hourly TV1, phân biệt với thư mục đầu ra mặc định `data/processed/` của TV2.
+
+3. **Đối chiếu môi trường thư viện chuẩn & điều phối tích hợp (`INT-01`):**
+   - Tệp [`requirements.txt`](../requirements.txt) ở gốc repo hợp nhất đủ `25` thư viện cho cả 5 thành viên (bao gồm nhóm `xarray`/`zarr`/`dask`/`aiohttp` của TV1 và nhóm tiền xử lý/mô hình/Streamlit của TV2–TV5), đã kiểm chứng sạch trên **Python `3.13`** (`84/84 pytest PASSED` và CI `.github/workflows/ci.yml`).
+   - **Lưu ý tương thích `scikit-learn` trên máy demo `H08`:** Bundle `rain_model_bundle.joblib` của TV4 được niêm phong trên **`Python 3.13.9` + `scikit-learn 1.7.2` + `joblib 1.5.2`**, trong khi `requirements.txt` dùng ràng buộc mở `scikit-learn>=1.5` (cài mới nhận `1.10.0`; TV3 chạy `Python 3.14.7` + `scikit-learn 1.10.0` nhưng Dashboard chỉ đọc CSV/JSON của `H05`, không nạp `.joblib`). Trên máy trình chiếu nạp `H06`, kiểm chứng trực tiếp bằng `python scripts/verify_tv5_handoffs.py --strict-exit-code` và ưu tiên cố định `scikit-learn==1.7.2 joblib==1.5.2` nếu phát sinh cảnh báo lệch phiên bản khi nạp bundle. Chi tiết đầy đủ xem tại [`docs/tv1_report_section.md`](tv1_report_section.md) và [`reports/handoff_receipts/TV1_integration_and_handoff_tracker.md`](../reports/handoff_receipts/TV1_integration_and_handoff_tracker.md).
 
 ---
 
@@ -299,7 +324,7 @@ Nhìn xuyên suốt từ kiểm định dữ liệu thô đến mô hình hóa v
 2. **Suy giảm độ chính xác tại vùng giao mùa và Bắc Trung Bộ:** Tại ngưỡng cố định toàn quốc `threshold = 0,46`, mô hình nhạy với báo động giả (`FP`) vào cuối mùa khô (tháng `4/2024`, `F1 = 0,5607`) và tại vùng Bắc Trung Bộ (`F1 = 0,7797`), đồng thời `Precision` tổng thể thấp hơn nhẹ so với `BL-3 Persistence` (`0,8173` vs `0,8279`).
 3. **Vùng bất định cận ngưỡng `[0,36, 0,56]`:** Chiếm `12,42%` số ngày nhưng tập trung `32,48%` tổng số lỗi phân loại nhị phân.
 4. **Giới hạn diễn giải nhân quả và đánh giá một năm Holdout:** Độ quan trọng `Gini` có hiện tượng chia sẻ trọng số giữa các biến trượt tương quan cao; kết quả Holdout trên một năm `2024` xác nhận mô hình vận hành tốt trên năm kiểm tra độc lập nhưng chưa thay thế kiểm định nhiều chu kỳ ENSO khác nhau.
-5. **Hạng mục đang chờ đồng bộ cuối cùng:** Báo cáo tổng hợp vẫn giữ trạng thái chờ nhận gói `H05/H07` từ TV3 (Chương 4) và `H07` từ TV1 (Chương 2) để hoàn tất cổng `G5 Final Submission`.
+5. **Hạng mục đang chờ đồng bộ cuối cùng:** Báo cáo tổng hợp đã hoàn tất tích hợp Chương 2 (`H07` từ TV1), Chương 3 (`TV2`) và Chương 5 (`TV4`), hiện còn chờ TV5 đồng bộ Chương 4 sau khi TV4 review gói `H05/H07` từ TV3 và ký xác nhận chung của cả nhóm để chốt cổng `G5 Final Submission`.
 
 ### 7.3. Kết luận và hướng phát triển
 Đề tài đã thiết lập thành công một quy trình Data Mining chuẩn mực trên `15` năm dữ liệu khí tượng toàn quốc (`2010–2024`): từ kiểm định chất lượng `8,28 triệu` bản ghi giờ, chuẩn hóa hợp đồng dữ liệu ngày `345.177 × 22`, khám phá toàn diện cấu trúc hoàn lưu – mùa vụ Việt Nam, xây dựng mô hình dự đoán mưa ngày kế tiếp tuân thủ kỷ luật chống rò rỉ và niêm phong Holdout nghiêm ngặt (`PR-AUC = 0,9201`, `F1 = 0,8488`), đến triển khai Dashboard Streamlit 5 trang chạy hoàn toàn offline và minh bạch hóa rủi ro xác suất.
@@ -331,7 +356,7 @@ Theo Mục 10.3 (`DOC-01..03`), Mục 11 và Mục 15 của `task.md`, không th
 
 | Thành viên | Chương / Phạm vi chuyên môn sở hữu | Tài liệu gốc đối chiếu | Trạng thái tích hợp hiện tại | Xác nhận của tác giả sau biên tập (`ACCEPTED` / Ngày ký) |
 |---|---|---|---|---|
-| **TV1** | Chương 2 — Nguồn dữ liệu, giấy phép, manifest nguồn `H01`, môi trường & điều phối | `configs/locations.csv`, manifest nguồn `H01` | **`[BLOCKED — CHỜ TV1 GIAO H07]`** | *[Chờ TV1 điền Mục 2.4 & ký xác nhận]* |
+| **TV1** | Chương 2 — Nguồn dữ liệu, giấy phép, manifest nguồn `H01`, môi trường & điều phối | [`docs/tv1_report_section.md`](tv1_report_section.md), [`reports/handoff_receipts/H01_receipt.md`](../reports/handoff_receipts/H01_receipt.md), `configs/locations.csv` | **Đã tích hợp đầy đủ `100%` nội dung & `15` SHA-256 nguồn** | **`ACCEPTED` — TV1 (`congacdum`) đã đối chiếu & ký xác nhận (`2026-12-27`)** |
 | **TV2** | Chương 3 — Kiểm định chất lượng, tiền xử lý `weather_daily` (`22` cột) & EDA (`14` PNG + `1` HTML) | [`docs/tv2_report_section.md`](tv2_report_section.md), `quality_report.json`, `split_summary.csv` | **Đã tích hợp đầy đủ `100%` số liệu** | *[Chờ TV2 rà soát Chương 3 & ký xác nhận]* |
 | **TV3** | Chương 4 — Tuyển chọn đặc trưng khí hậu, phân cụm, độ ổn định & diễn giải vùng khí hậu | `docs/tv3_report_section.md`, `models/clustering/*` (`H05`) | **`[BLOCKED — CHỜ TV3 GIAO H05 & H07]`** | *[Chờ TV4 review `H05` & TV3 ký xác nhận]* |
 | **TV4** | Chương 5 — Đặc trưng trễ/trượt, chọn mô hình/ngưỡng Validation & Holdout `Test 2024` (`12` tệp + `6` PNG) | [`docs/tv4_report_section.md`](tv4_report_section.md), `locked_selection.json`, `metrics.json` | **Đã tích hợp đầy đủ `100%` số liệu** | *[Chờ TV4 rà soát Chương 5 & ký xác nhận]* |
