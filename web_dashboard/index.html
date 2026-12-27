@@ -8,9 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
-<body>
+<body class="tab-map-active">
+  <!-- Living Atmospheric Sky Backdrop for Liquid Glass Refraction -->
+  <div class="ambient-sky" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
   <!-- Top Editorial Light-Mode Command Header -->
   <header class="topbar">
     <div class="brand">
@@ -29,6 +35,7 @@
     </div>
 
     <nav class="nav-pills" id="mainNav">
+      <span class="nav-glider" id="navGlider" aria-hidden="true"></span>
       <button class="nav-btn active" data-tab="map">Bản đồ Khí tượng</button>
       <button class="nav-btn" data-tab="eda3d">Phân tích 3D &amp; 15 Năm</button>
       <button class="nav-btn" data-tab="cluster">Phân cụm 5 Vùng</button>
@@ -47,81 +54,127 @@
     <section class="tab-panel active" id="tab-map">
       <!-- WMO CAP Alert Strip -->
       <div class="alert-strip" id="capAlertStrip">
-        <span class="alert-label">TRUNG TÂM CẢNH BÁO</span>
+        <span class="alert-label">CẢNH BÁO</span>
         <div class="alert-chips" id="capAlertChips">
           <span class="pill pill-blue">Đang nạp dữ liệu khí tượng...</span>
+        </div>
+        <div class="alert-help-wrap" id="alertHelpWrap">
+          <button type="button" class="alert-help-btn" id="btnAlertHelp" aria-expanded="false" title="Xem bảng ngưỡng & ý nghĩa màu vòng cảnh báo">? Ngưỡng</button>
+          <div class="alert-help-popover" id="alertHelpPopover" role="dialog" aria-label="Bảng ngưỡng cảnh báo khí tượng">
+            <div class="ahp-title">Quy ước vòng cảnh báo trên bản đồ</div>
+            <div class="ahp-row"><span class="ahp-ring" style="border-color:#dc2626;background:rgba(220,38,38,0.22);"></span><div><strong>Mưa to / Gió mạnh</strong><span>Mưa ≥50 mm/ngày (≥300 mm/tháng) · Gió ≥39 km/h (≥cấp 6)</span></div></div>
+            <div class="ahp-row"><span class="ahp-ring" style="border-color:#f59e0b;background:rgba(245,158,11,0.22);"></span><div><strong>Nắng nóng</strong><span>Nhiệt cực đại ≥37°C (ngày) hoặc ≥33°C (TB tháng)</span></div></div>
+            <div class="ahp-row"><span class="ahp-ring" style="border-color:#38bdf8;background:rgba(56,189,248,0.24);"></span><div><strong>Rét đậm / Ẩm cao</strong><span>Nhiệt thấp nhất ≤10°C (rét đậm–hại) · Độ ẩm ≥85%</span></div></div>
+            <div class="ahp-foot">Vòng tròn trên bản đồ tự lọc theo <strong>biến khí tượng</strong> đang chọn. Bấm vào thẻ cảnh báo để chuyển nhanh sang biến tương ứng.</div>
+          </div>
         </div>
       </div>
 
       <div class="map-grid">
-        <!-- Left Control Sidebar -->
+        <!-- Left Control Sidebar (Scientific 4-Block GIS Hierarchy: What -> Where -> How -> Quick Presets) -->
         <aside class="panel control-panel">
-          <div class="panel-head">Điều khiển Lớp &amp; Phóng đại</div>
+          <!-- Block 1: Data & Meteorological Variable (WHAT) -->
+          <div class="ctrl-group">
+            <div class="ctrl-head"><span class="ctrl-step">1</span>Dữ liệu &amp; Biến khí tượng</div>
 
-          <div class="field">
-            <label for="modeSelect">Chế độ dữ liệu</label>
-            <select id="modeSelect" class="select-input">
-              <option value="monthly">Khí hậu 12 tháng (2010–2024)</option>
-              <option value="event">Sự kiện cực đoan thực tế</option>
-              <option value="period">Biến động 3 giai đoạn 5 năm</option>
-              <option value="cluster">Phân cụm 5 vùng khí hậu</option>
-            </select>
-          </div>
-
-          <div class="field" id="layerField">
-            <label for="layerSelect">Lớp bản đồ khí tượng</label>
-            <select id="layerSelect" class="select-input"></select>
-          </div>
-
-          <div class="field" id="eventField" style="display:none;">
-            <label for="eventSelect">Chọn đợt thiên tai / ngày thực đo</label>
-            <select id="eventSelect" class="select-input"></select>
-          </div>
-
-          <div class="field" id="periodField" style="display:none;">
-            <label for="periodSelect">Chọn giai đoạn</label>
-            <select id="periodSelect" class="select-input">
-              <option value="2010-2014">Giai đoạn 2010–2014</option>
-              <option value="2015-2019">Giai đoạn 2015–2019</option>
-              <option value="2020-2024" selected>Giai đoạn 2020–2024</option>
-              <option value="delta">Biến đổi (2020–24 so với 2010–14)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <div class="field-row">
-              <label for="opacitySlider">Độ mờ lớp màu</label>
-              <span class="mono-val" id="opacityVal">80%</span>
+            <div class="field">
+              <label for="modeSelect">Chế độ dữ liệu</label>
+              <select id="modeSelect" class="select-input">
+                <option value="monthly">Khí hậu 12 tháng (TB 15 năm)</option>
+                <option value="event">Sự kiện thiên tai thực tế</option>
+                <option value="period">Biến đổi theo 3 giai đoạn 5 năm</option>
+                <option value="cluster">Bản đồ 5 vùng khí hậu (Phân cụm)</option>
+              </select>
             </div>
-            <input type="range" id="opacitySlider" min="35" max="95" value="80" step="5" />
+
+            <div class="field" id="eventField" style="display:none;">
+              <label for="eventSelect">Đợt thiên tai / Ngày thực đo</label>
+              <select id="eventSelect" class="select-input"></select>
+            </div>
+
+            <div class="field" id="periodField" style="display:none;">
+              <label for="periodSelect">Giai đoạn so sánh</label>
+              <select id="periodSelect" class="select-input">
+                <option value="2010-2014">Giai đoạn 2010–2014</option>
+                <option value="2015-2019">Giai đoạn 2015–2019</option>
+                <option value="2020-2024" selected>Giai đoạn 2020–2024</option>
+                <option value="delta">Biến đổi (2020–24 so với 2010–14)</option>
+              </select>
+            </div>
+
+            <div class="field field-last" id="layerField">
+              <label for="layerSelect">Biến khí tượng hiển thị</label>
+              <select id="layerSelect" class="select-input"></select>
+            </div>
           </div>
 
-          <div class="toggle-group">
-            <label class="toggle-item"><input type="checkbox" id="chkWindFlow" checked /> <span>Dòng gió chuyển động (Live)</span></label>
-            <label class="toggle-item"><input type="checkbox" id="chkStations" checked /> <span>63 điểm trạm tỉnh thành</span></label>
-            <label class="toggle-item"><input type="checkbox" id="chkAlerts" checked /> <span>Vòng cảnh báo cực đoan</span></label>
+          <!-- Block 2: Spatial Framing / 3-Level GIS Zoom (WHERE) -->
+          <div class="ctrl-group">
+            <div class="ctrl-head"><span class="ctrl-step">2</span>Khung nhìn GIS</div>
+            <div class="zoom-seg-bar" id="zoomSegBar">
+              <span class="zoom-glider" id="zoomGlider" aria-hidden="true"></span>
+              <button type="button" class="zoom-seg-btn active" id="zoomNational" data-level="national">1 · Cả nước</button>
+              <button type="button" class="zoom-seg-btn" id="zoomRegion" data-level="region">2 · Vùng</button>
+              <button type="button" class="zoom-seg-btn" id="zoomSelected" data-level="city">3 · Tỉnh</button>
+            </div>
+            <div class="zoom-drawer" id="zoomRegionDrawer">
+              <select id="regionZoomSelect" class="select-input">
+                <option value="">— Chọn 1 trong 8 vùng khí hậu —</option>
+              </select>
+            </div>
+            <div class="zoom-city-chip" id="zoomCityChip" style="display:none;">
+              <span id="zoomChipLabel">Cận cảnh:</span>
+              <strong id="zoomCityName">Đà Nẵng</strong>
+            </div>
           </div>
 
-          <div class="divider"></div>
-          <div class="panel-head">Phóng đại 3 Cấp độ GIS</div>
-          <div class="zoom-btns">
-            <button class="chip-btn active" id="zoomNational">Cấp 1 · Toàn quốc &amp; Biển Đông</button>
-            <button class="chip-btn" id="zoomSelected">Cấp 3 · Cận cảnh tỉnh đang chọn</button>
-          </div>
-          <div class="field" style="margin-top:8px;">
-            <label for="regionZoomSelect">Cấp 2 · Phóng tới Vùng khí hậu</label>
-            <select id="regionZoomSelect" class="select-input">
-              <option value="">— Chọn 1 trong 8 vùng —</option>
-            </select>
+          <!-- Block 3: Map Overlays & Visual Style (HOW) -->
+          <div class="ctrl-group">
+            <div class="ctrl-head"><span class="ctrl-step">3</span>Lớp phủ &amp; Hiển thị</div>
+            <div class="switch-list">
+              <label class="switch-row" for="chkWindFlow">
+                <span>Dòng gió chuyển động</span>
+                <span class="switch-pill"><input type="checkbox" id="chkWindFlow" checked /><span class="switch-track"></span></span>
+              </label>
+              <label class="switch-row" for="chkStations">
+                <span>63 điểm trạm tỉnh thành</span>
+                <span class="switch-pill"><input type="checkbox" id="chkStations" checked /><span class="switch-track"></span></span>
+              </label>
+              <label class="switch-row" for="chkAlerts">
+                <span>Vòng cảnh báo cực đoan</span>
+                <span class="switch-pill"><input type="checkbox" id="chkAlerts" checked /><span class="switch-track"></span></span>
+              </label>
+            </div>
+            <div class="field field-last" style="margin-top:9px;">
+              <div class="field-row">
+                <label for="opacitySlider">Độ mờ lớp màu</label>
+                <span class="mono-val" id="opacityVal">80%</span>
+              </div>
+              <input type="range" id="opacitySlider" min="35" max="95" value="80" step="5" />
+            </div>
           </div>
 
-          <div class="divider"></div>
-          <div class="panel-head">Mốc nhanh nổi bật</div>
-          <div class="quick-events">
-            <button class="mini-evt-btn" data-event="storm_2024">🌀 Bão Yagi 07/09/2024</button>
-            <button class="mini-evt-btn" data-event="rain_2020">⛈ Mưa lũ 17/10/2020</button>
-            <button class="mini-evt-btn" data-event="heat_2023">☀️ Nắng nóng 06/05/2023</button>
-            <button class="mini-evt-btn" data-event="cold_2016">❄️ Rét đậm 24/01/2016</button>
+          <!-- Block 4: 1-Click Historic Extreme Presets (SHORTCUTS) -->
+          <div class="ctrl-group ctrl-group-last">
+            <div class="ctrl-head"><span class="ctrl-step">4</span>Sự kiện lịch sử nổi bật</div>
+            <div class="quick-events-grid">
+              <button type="button" class="mini-evt-btn" data-event="storm_2024">
+                <span class="evt-title">🌀 Bão Yagi</span>
+                <span class="evt-date">07/09/2024</span>
+              </button>
+              <button type="button" class="mini-evt-btn" data-event="rain_2020">
+                <span class="evt-title">⛈ Mưa lũ MT</span>
+                <span class="evt-date">17/10/2020</span>
+              </button>
+              <button type="button" class="mini-evt-btn" data-event="heat_2023">
+                <span class="evt-title">☀️ Nắng nóng</span>
+                <span class="evt-date">06/05/2023</span>
+              </button>
+              <button type="button" class="mini-evt-btn" data-event="cold_2016">
+                <span class="evt-title">❄️ Rét đậm</span>
+                <span class="evt-date">24/01/2016</span>
+              </button>
+            </div>
           </div>
         </aside>
 
@@ -139,10 +192,11 @@
                 <span>0</span><span>150</span><span>300</span><span>500+</span>
               </div>
               <div class="legend-cats" id="legendCats" style="display:none;"></div>
+              <div class="legend-alert-note" id="legendAlertNote" style="display:none;"></div>
             </div>
 
             <!-- Floating Hover Tooltip -->
-            <div class="map-hover-tip" id="mapHoverTip" style="display:none;"></div>
+            <div class="map-hover-tip" id="mapHoverTip"></div>
           </div>
 
           <!-- Synchronized Timeline Player -->
@@ -155,6 +209,7 @@
                 <span class="timeline-season-pill" id="timelineSeasonPill">Mùa Thu · Mưa bão Trung Bộ</span>
               </div>
               <div class="month-btn-bar" id="monthBtnBar">
+                <span class="month-glider" id="monthGlider" aria-hidden="true"></span>
                 <button class="month-btn" data-month="1">T1</button>
                 <button class="month-btn" data-month="2">T2</button>
                 <button class="month-btn" data-month="3">T3</button>
@@ -168,34 +223,49 @@
                 <button class="month-btn" data-month="11">T11</button>
                 <button class="month-btn" data-month="12">T12</button>
               </div>
+              <div class="event-day-bar" id="eventDayBar" style="display:none;"></div>
             </div>
             <button class="step-btn" id="btnNextMonth">▶</button>
           </div>
         </div>
 
-        <!-- Right Contextual Station Inspector -->
+        <!-- Right Contextual Station / Region / National Inspector -->
         <aside class="panel inspector-panel">
-          <div class="panel-head">Hồ sơ Trạm Quan trắc</div>
+          <div class="panel-head" id="inspectorPanelHead">Hồ sơ Khí hậu Toàn quốc</div>
           <div class="field">
-            <select id="citySearchSelect" class="select-input"></select>
+            <div class="search-select-shell" id="stationSearchShell">
+              <select id="citySearchSelect" class="select-input"></select>
+              <div class="glass-search-pill">
+                <button type="button" class="glass-search-trigger" aria-label="Tìm kiếm tỉnh thành" title="Tìm nhanh 63 tỉnh thành (hỗ trợ không dấu)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <input type="text" class="glass-search-input" placeholder="Tìm tỉnh, vùng hoặc cụm (vd: Hà Nội, Huế, Cụm 3)..." autocomplete="off" spellcheck="false" />
+                <button type="button" class="glass-search-clear" aria-label="Xóa từ khóa" title="Xóa">×</button>
+              </div>
+              <div class="glass-search-menu" role="listbox"></div>
+            </div>
           </div>
 
           <div class="station-header">
             <div>
               <h2 class="station-name" id="stName">Đà Nẵng</h2>
-              <div class="station-sub" id="stCoords">Nam Trung Bộ · 16.00°B, 108.25°Đ · Cao 1 m</div>
+              <div class="station-sub" id="stCoords">
+                <span class="station-region-line">Duyên hải Nam Trung Bộ · Cao 1 m</span>
+                <span class="station-coord-line">Tọa độ: 16.00°B, 108.25°Đ</span>
+              </div>
             </div>
             <span class="pill pill-red" id="stAlertPill">Cảnh báo</span>
           </div>
           <div class="station-badges">
             <span class="pill pill-sky" id="stClusterPill">Cụm 3</span>
-            <span class="pill pill-slate" id="stGridPill">Ô lưới độc lập</span>
+            <span class="pill pill-slate" id="stGridPill" style="display:none;"></span>
           </div>
+          <div class="region-top-cities" id="regionTopCities" style="display:none;"></div>
 
           <div class="kpi-mini-grid">
-            <div class="kpi-mini kpi-amber"><span class="k-lbl">Nhiệt độ</span><strong class="k-val" id="stTemp">—</strong></div>
-            <div class="kpi-mini kpi-sky"><span class="k-lbl">Lượng mưa</span><strong class="k-val" id="stPrecip">—</strong></div>
-            <div class="kpi-mini kpi-teal"><span class="k-lbl">Độ ẩm</span><strong class="k-val" id="stHum">—</strong></div>
+            <div class="kpi-mini kpi-amber"><span class="k-lbl" id="stTempLbl">Nhiệt độ</span><strong class="k-val" id="stTemp">—</strong></div>
+            <div class="kpi-mini kpi-sky"><span class="k-lbl" id="stPrecipLbl">Lượng mưa</span><strong class="k-val" id="stPrecip">—</strong></div>
+            <div class="kpi-mini kpi-teal"><span class="k-lbl" id="stHumLbl">Độ ẩm</span><strong class="k-val" id="stHum">—</strong></div>
             <div class="kpi-mini kpi-indigo"><span class="k-lbl" id="stFourthLbl">Áp suất</span><strong class="k-val" id="stFourth">—</strong></div>
           </div>
 
@@ -204,12 +274,15 @@
             <div id="chartMeteogram" class="echart-sm"></div>
           </div>
 
-          <div class="subtab-bar">
+          <div class="subtab-bar" id="subtabBar">
+            <span class="subtab-glider" id="subtabGlider" aria-hidden="true"></span>
             <button class="subtab-btn active" data-sub="wind">Hoa gió 15 năm</button>
-            <button class="subtab-btn" data-sub="period">Biến đổi 3 giai đoạn</button>
+            <button class="subtab-btn" data-sub="period">3 giai đoạn</button>
+            <button class="subtab-btn" data-sub="rank" id="btnSubRank">Top 5 tỉnh</button>
           </div>
           <div id="chartWindRose" class="echart-xs"></div>
           <div id="chartPeriodShift" class="echart-xs" style="display:none;"></div>
+          <div id="chartTopRanking" class="echart-xs" style="display:none;"></div>
         </aside>
       </div>
     </section>
@@ -217,49 +290,66 @@
     <!-- ==================== TAB 2: 3D ANALYSIS & 15-YEAR EDA ==================== -->
     <section class="tab-panel" id="tab-eda3d">
       <div class="section-banner">
-        <div>
+        <div class="banner-title-group banner-title-inline">
           <h1>Phân hóa Không gian–Mùa vụ 3D &amp; Xu thế Khí hậu 15 Năm</h1>
-          <p>Biểu đồ cột 3D tương tác xoay 360° theo 8 vùng × 4 mùa từ 345.177 bản ghi ERA5 thực tế (giữ nguyên phong cách khoa học EDA) cùng đối chiếu đa tỉnh.</p>
-        </div>
-        <div class="banner-actions">
-          <select id="eda3dPairSelect" class="select-input compact-select">
-            <option value="hum_wind">Cặp 3D: Độ ẩm (%) &amp; Gió cực đại (km/h)</option>
-            <option value="rain_temp">Cặp 3D: Lượng mưa (mm/ngày) &amp; Nhiệt độ (°C)</option>
-          </select>
-          <button class="chip-btn" id="btnToggleAutoRotate">🔄 Tự xoay 3D: Tắt</button>
-        </div>
-      </div>
-
-      <div class="two-col-grid">
-        <div class="panel chart-card">
-          <div class="panel-head" id="title3dLeft">(a) Độ ẩm tương đối TB theo 8 Vùng × 4 Mùa (%)</div>
-          <div id="chart3dLeft" class="echart-3d"></div>
-        </div>
-        <div class="panel chart-card">
-          <div class="panel-head" id="title3dRight">(b) Tốc độ gió cực đại TB theo 8 Vùng × 4 Mùa (km/h)</div>
-          <div id="chart3dRight" class="echart-3d"></div>
-        </div>
-      </div>
-
-      <div class="two-col-grid" style="margin-top:14px;">
-        <div class="panel chart-card">
-          <div class="card-head-row">
-            <div class="panel-head">Đối chiếu chu kỳ 12 tháng giữa các tỉnh</div>
-            <select id="cmpVarSelect" class="select-input compact-select">
-              <option value="precip_mm">Lượng mưa tháng (mm)</option>
-              <option value="temp_mean">Nhiệt độ TB (°C)</option>
-              <option value="humidity_mean">Độ ẩm TB (%)</option>
-              <option value="wind_speed_max">Tốc độ gió cực đại (m/s)</option>
-              <option value="pressure_msl_mean">Áp suất mực biển (hPa)</option>
+          <div id="eda3dControls" style="display:flex;align-items:center;">
+            <select id="eda3dPairSelect" class="select-input compact-select">
+              <option value="hum_wind">Cặp 3D: Độ ẩm (%) &amp; Gió cực đại (km/h)</option>
+              <option value="rain_temp">Cặp 3D: Lượng mưa (mm/ngày) &amp; Nhiệt độ (°C)</option>
             </select>
           </div>
-          <div class="city-pill-picker" id="cmpCityPicker"></div>
-          <div id="chartCityCompare" class="echart-md"></div>
         </div>
+        <div class="view-switch-bar" id="subNavEda3d" data-subnav="eda3d">
+          <span class="view-glider" id="subGliderEda3d" aria-hidden="true"></span>
+          <button type="button" class="view-switch-btn active" data-subview="3d">Biểu đồ 3D (8 Vùng × 4 Mùa)</button>
+          <button type="button" class="view-switch-btn" data-subview="compare">Đối chiếu Tỉnh &amp; Xu thế 15 Năm</button>
+        </div>
+      </div>
 
-        <div class="panel chart-card">
-          <div class="panel-head">Xu thế ấm lên &amp; Lượng mưa toàn quốc 2010–2024</div>
-          <div id="chartYearlyTrend" class="echart-md"></div>
+      <div class="subview-pane active" data-subpane="eda3d:3d">
+        <div class="two-col-grid">
+          <div class="panel chart-card">
+            <div class="panel-head" id="title3dLeft">(a) Độ ẩm tương đối TB theo 8 Vùng × 4 Mùa (%)</div>
+            <div id="chart3dLeft" class="echart-3d"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-head" id="title3dRight">(b) Tốc độ gió cực đại TB theo 8 Vùng × 4 Mùa (km/h)</div>
+            <div id="chart3dRight" class="echart-3d"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview-pane" data-subpane="eda3d:compare">
+        <div class="two-col-grid">
+          <div class="panel chart-card">
+            <div class="card-head-row">
+              <div class="panel-head">Đối chiếu chu kỳ 12 tháng giữa các tỉnh</div>
+              <select id="cmpVarSelect" class="select-input compact-select">
+                <option value="precip_mm">Lượng mưa tháng (mm)</option>
+                <option value="temp_mean">Nhiệt độ TB (°C)</option>
+                <option value="humidity_mean">Độ ẩm TB (%)</option>
+                <option value="wind_speed_max">Tốc độ gió cực đại (m/s)</option>
+                <option value="pressure_msl_mean">Áp suất mực biển (hPa)</option>
+              </select>
+            </div>
+            <div class="search-select-shell cmp-search-shell" id="cmpSearchShell">
+              <div class="city-pill-picker" id="cmpCityPicker"></div>
+              <div class="glass-search-pill">
+                <button type="button" class="glass-search-trigger" aria-label="Tìm thêm tỉnh so sánh" title="Tìm trong 63 tỉnh để thêm/bỏ so sánh (tối đa 5)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <input type="text" class="glass-search-input" placeholder="Tìm &amp; ghim tỉnh trong 63 tỉnh để đối chiếu (tối đa 5 đường)..." autocomplete="off" spellcheck="false" />
+                <button type="button" class="glass-search-clear" aria-label="Xóa từ khóa" title="Xóa">×</button>
+              </div>
+              <div class="glass-search-menu" role="listbox"></div>
+            </div>
+            <div id="chartCityCompare" class="echart-lg"></div>
+          </div>
+
+          <div class="panel chart-card">
+            <div class="panel-head">Xu thế ấm lên &amp; Lượng mưa toàn quốc 2010–2024</div>
+            <div id="chartYearlyTrend" class="echart-lg"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -267,92 +357,124 @@
     <!-- ==================== TAB 3: CLUSTERING (5 NATURAL ZONES) ==================== -->
     <section class="tab-panel" id="tab-cluster">
       <div class="section-banner">
-        <div>
+        <div class="banner-title-group">
           <h1>Phân cụm 5 Vùng Khí hậu Tự nhiên Việt Nam</h1>
-          <p>Phân loại không giám sát trên 17 đặc trưng khí tượng chuẩn hóa (không dùng tọa độ địa lý), kiểm định ổn định hạt giống ARI = 1.00.</p>
+        </div>
+        <div class="view-switch-bar" id="subNavCluster" data-subnav="cluster">
+          <span class="view-glider" id="subGliderCluster" aria-hidden="true"></span>
+          <button type="button" class="view-switch-btn active" data-subview="charts">Biểu đồ Phân cụm (Radar &amp; K)</button>
+          <button type="button" class="view-switch-btn" data-subview="table">Danh mục 63 Tỉnh theo 5 Cụm</button>
         </div>
       </div>
 
       <div class="kpi-row-4">
-        <div class="kpi-card accent-sky"><span class="k-lbl">Chỉ số Silhouette</span><strong class="k-big" id="cluSil">0.3764</strong><span class="k-sub">Tách biệt cụm trên 60 ô lưới</span></div>
-        <div class="kpi-card accent-teal"><span class="k-lbl">Davies–Bouldin</span><strong class="k-big" id="cluDB">1.0225</strong><span class="k-sub">Càng thấp càng rõ ranh giới</span></div>
-        <div class="kpi-card accent-indigo"><span class="k-lbl">Calinski–Harabasz</span><strong class="k-big" id="cluCH">23.31</strong><span class="k-sub">Tỷ số phương sai giữa/trong cụm</span></div>
-        <div class="kpi-card accent-green"><span class="k-lbl">Độ ổn định phân cụm</span><strong class="k-big">ARI 1.00</strong><span class="k-sub">Lấy mẫu con 0.929 · Ward 0.914</span></div>
+        <div class="kpi-card accent-sky"><span class="k-lbl">Chỉ số Silhouette</span><strong class="k-big" id="cluSil">0.3764</strong></div>
+        <div class="kpi-card accent-teal"><span class="k-lbl">Davies–Bouldin</span><strong class="k-big" id="cluDB">1.0225</strong></div>
+        <div class="kpi-card accent-indigo"><span class="k-lbl">Calinski–Harabasz</span><strong class="k-big" id="cluCH">23.31</strong></div>
+        <div class="kpi-card accent-green"><span class="k-lbl">Độ ổn định phân cụm</span><strong class="k-big">ARI 1.00</strong></div>
       </div>
 
-      <div class="two-col-grid" style="margin-top:14px;">
-        <div class="panel chart-card">
-          <div class="panel-head">So sánh đa chiều 5 cụm khí hậu (Chuẩn hóa 0–1)</div>
-          <div id="chartClusterRadar" class="echart-md"></div>
-        </div>
-        <div class="panel chart-card">
-          <div class="panel-head">Lựa chọn số cụm K &amp; Độ ổn định thuật toán</div>
-          <div id="chartClusterK" class="echart-md"></div>
+      <div class="subview-pane active" data-subpane="cluster:charts" style="margin-top:12px;">
+        <div class="two-col-grid">
+          <div class="panel chart-card">
+            <div class="card-head-row">
+              <div class="panel-head">So sánh đa chiều 5 cụm khí hậu (Chuẩn hóa 0–1)</div>
+              <div class="cluster-map-jumps" id="clusterMapJumps"></div>
+            </div>
+            <div id="chartClusterRadar" class="echart-md"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-head">Lựa chọn số cụm K &amp; Độ ổn định thuật toán</div>
+            <div id="chartClusterK" class="echart-md"></div>
+          </div>
         </div>
       </div>
 
-      <div class="panel table-card" style="margin-top:14px;">
-        <div class="card-head-row">
-          <div class="panel-head">Danh mục 63 tỉnh thành theo 5 cụm khí hậu (Nhấn vào dòng để nhảy tới bản đồ)</div>
-          <select id="clusterFilterSelect" class="select-input compact-select">
-            <option value="ALL">Tất cả 5 cụm (63 tỉnh)</option>
-          </select>
+      <div class="subview-pane" data-subpane="cluster:table" style="margin-top:12px;">
+        <div class="panel table-card">
+          <div class="card-head-row">
+            <div class="panel-head">Danh mục 63 tỉnh thành theo 5 cụm khí hậu</div>
+            <div class="table-head-tools">
+              <button type="button" class="cluster-jump-btn" id="btnViewClusterOnMap" style="display:none;" title="Mở Tab Bản đồ và khoanh sáng các tỉnh thuộc cụm đang lọc">Xem cụm trên bản đồ ↗</button>
+              <div class="search-select-shell compact-search-shell" id="clusterSearchShell">
+              <select id="clusterFilterSelect" class="select-input compact-select">
+                <option value="ALL">Tất cả 5 cụm (63 tỉnh)</option>
+              </select>
+              <div class="glass-search-pill">
+                <button type="button" class="glass-search-trigger" aria-label="Tìm tỉnh trong bảng" title="Lọc nhanh tỉnh thành hoặc vùng trong bảng">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <input type="text" class="glass-search-input" placeholder="Lọc theo cụm từ: tên tỉnh, vùng hoặc Cụm 0–4..." autocomplete="off" spellcheck="false" />
+                <button type="button" class="glass-search-clear" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">×</button>
+              </div>
+              <div class="glass-search-menu" role="listbox"></div>
+            </div>
+            </div>
+          </div>
+          <div class="table-scroll table-scroll-tall" id="clusterTableWrap"></div>
         </div>
-        <div class="table-scroll" id="clusterTableWrap"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 4: MODEL EVALUATION & DATA QUALITY ==================== -->
     <section class="tab-panel" id="tab-eval">
       <div class="section-banner">
-        <div>
+        <div class="banner-title-group">
           <h1>Hiệu năng Mô hình Dự báo Mưa &amp; Kiểm định Dữ liệu 15 Năm</h1>
-          <p>Đánh giá độc lập trên tập kiểm thử năm 2024 (22.995 mẫu) cùng kiểm định độ nhạy 60 ô lưới và 8,28 triệu bản ghi theo giờ.</p>
+        </div>
+        <div class="view-switch-bar" id="subNavEval" data-subnav="eval">
+          <span class="view-glider" id="subGliderEval" aria-hidden="true"></span>
+          <button type="button" class="view-switch-btn active" data-subview="model">Hiệu năng Mô hình (Test 2024)</button>
+          <button type="button" class="view-switch-btn" data-subview="breakdown">Theo Mùa / Vùng &amp; Dữ liệu</button>
         </div>
       </div>
 
-      <div class="kpi-row-4">
-        <div class="kpi-card accent-sky"><span class="k-lbl">Chỉ số PR AUC</span><strong class="k-big">92.01%</strong><span class="k-sub">Vượt trội trên tập kiểm thử 2024</span></div>
-        <div class="kpi-card accent-teal"><span class="k-lbl">Chỉ số ROC AUC</span><strong class="k-big">91.35%</strong><span class="k-sub">Phân tách rõ ngày mưa và khô</span></div>
-        <div class="kpi-card accent-green"><span class="k-lbl">Điểm F1</span><strong class="k-big">84.88%</strong><span class="k-sub">Tại ngưỡng quyết định 0.46</span></div>
-        <div class="kpi-card accent-amber"><span class="k-lbl">Sai số Brier</span><strong class="k-big">0.1186</strong><span class="k-sub">Hiệu chỉnh xác suất tin cậy</span></div>
-      </div>
-
-      <div class="two-col-grid" style="margin-top:14px;">
-        <div class="panel chart-card">
-          <div class="panel-head">Ma trận nhầm lẫn tại ngưỡng 0.46 (22.995 mẫu)</div>
-          <div id="chartConfusion" class="echart-md"></div>
+      <div class="subview-pane active" data-subpane="eval:model">
+        <div class="kpi-row-4">
+          <div class="kpi-card accent-sky"><span class="k-lbl">Chỉ số PR AUC</span><strong class="k-big">92.01%</strong></div>
+          <div class="kpi-card accent-teal"><span class="k-lbl">Chỉ số ROC AUC</span><strong class="k-big">91.35%</strong></div>
+          <div class="kpi-card accent-green"><span class="k-lbl">Điểm F1</span><strong class="k-big">84.88%</strong></div>
+          <div class="kpi-card accent-amber"><span class="k-lbl">Sai số Brier</span><strong class="k-big">0.1186</strong></div>
         </div>
-        <div class="panel chart-card">
-          <div class="card-head-row">
-            <div class="panel-head">Đối chiếu với 3 phương pháp cơ sở</div>
-            <select id="evalMetricSelect" class="select-input compact-select">
-              <option value="pr_auc">PR AUC</option>
-              <option value="roc_auc">ROC AUC</option>
-              <option value="f1">Điểm F1</option>
-              <option value="brier">Sai số Brier</option>
-            </select>
+
+        <div class="two-col-grid" style="margin-top:12px;">
+          <div class="panel chart-card">
+            <div class="panel-head">Ma trận nhầm lẫn tại ngưỡng 0.46 (22.995 mẫu)</div>
+            <div id="chartConfusion" class="echart-md"></div>
           </div>
-          <div id="chartBaselines" class="echart-md"></div>
+          <div class="panel chart-card">
+            <div class="card-head-row">
+              <div class="panel-head">Đối chiếu với 3 phương pháp cơ sở</div>
+              <select id="evalMetricSelect" class="select-input compact-select">
+                <option value="pr_auc">PR AUC</option>
+                <option value="roc_auc">ROC AUC</option>
+                <option value="f1">Điểm F1</option>
+                <option value="brier">Sai số Brier</option>
+              </select>
+            </div>
+            <div id="chartBaselines" class="echart-md"></div>
+          </div>
         </div>
       </div>
 
-      <div class="two-col-grid" style="margin-top:14px;">
-        <div class="panel chart-card">
-          <div class="panel-head">Hiệu năng dự báo qua bốn mùa khí tượng năm 2024</div>
-          <div id="chartSeasonEval" class="echart-md"></div>
+      <div class="subview-pane" data-subpane="eval:breakdown">
+        <div class="kpi-row-4">
+          <div class="kpi-card accent-sky"><span class="k-lbl">Bản ghi theo giờ</span><strong class="k-big">8,284,248</strong></div>
+          <div class="kpi-card accent-teal"><span class="k-lbl">Bản ghi cấp ngày</span><strong class="k-big">345,177</strong></div>
+          <div class="kpi-card accent-amber"><span class="k-lbl">Hiệu chỉnh độ ẩm</span><strong class="k-big">1,645 giờ</strong></div>
+          <div class="kpi-card accent-green"><span class="k-lbl">Độ nhạy 60 ô lưới</span><strong class="k-big">92.10%</strong></div>
         </div>
-        <div class="panel chart-card">
-          <div class="panel-head">So sánh điểm F1 và PR AUC trên tám vùng khí hậu</div>
-          <div id="chartRegionEval" class="echart-md"></div>
-        </div>
-      </div>
 
-      <div class="kpi-row-4" style="margin-top:14px;">
-        <div class="kpi-card accent-sky"><span class="k-lbl">Bản ghi theo giờ</span><strong class="k-big">8,284,248</strong><span class="k-sub">15 năm · 63 tỉnh · 82 biến</span></div>
-        <div class="kpi-card accent-teal"><span class="k-lbl">Bản ghi cấp ngày</span><strong class="k-big">345,177</strong><span class="k-sub">5.479 ngày · 22 biến chuẩn</span></div>
-        <div class="kpi-card accent-amber"><span class="k-lbl">Hiệu chỉnh độ ẩm</span><strong class="k-big">1,645 giờ</strong><span class="k-sub">Chuẩn hóa vượt trần 100% vùng núi</span></div>
-        <div class="kpi-card accent-green"><span class="k-lbl">Độ nhạy 60 ô lưới</span><strong class="k-big">92.10%</strong><span class="k-sub">Chênh chỉ 0.09% so với 63 tỉnh</span></div>
+        <div class="two-col-grid" style="margin-top:12px;">
+          <div class="panel chart-card">
+            <div class="panel-head">Hiệu năng dự báo qua bốn mùa khí tượng năm 2024</div>
+            <div id="chartSeasonEval" class="echart-md"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-head">So sánh điểm F1 và PR AUC trên tám vùng khí hậu</div>
+            <div id="chartRegionEval" class="echart-md"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -365,6 +487,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=27"></script>
 </body>
 </html>
