@@ -138,6 +138,8 @@ Các biến môi trường tương ứng: `TV5_PROCESSED_DIR`, `TV5_CLUSTERING_D
 
 - [Đặc tả và phân công](task.md)
 - [Quy trình và biên bản bàn giao nội bộ](docs/data_artifact_delivery.md)
+- [Báo cáo chuyên môn TV1 (Nguồn dữ liệu ERA5, Manifest H01 & Điều phối kỹ thuật)](docs/tv1_report_section.md)
+- [Biên bản bàn giao H01 (TV1 → TV2) & Hồ sơ điều phối H01–H08](reports/handoff_receipts/TV1_integration_and_handoff_tracker.md)
 - [Báo cáo chuyên môn TV2 (Chất lượng dữ liệu & EDA)](docs/tv2_report_section.md)
 - [Báo cáo chuyên môn TV3 (Phân cụm khí hậu)](docs/tv3_report_section.md)
 - [Báo cáo chuyên môn TV4 (Dự đoán mưa ngày kế tiếp)](docs/tv4_report_section.md)
